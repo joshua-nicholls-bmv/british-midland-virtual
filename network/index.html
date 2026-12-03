@@ -16,16 +16,13 @@
         rel="stylesheet"
     >
 
-    <link
-        rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    >
+    
 
     <link rel="stylesheet" href="/assets/css/base.css?v=6">
 
     <link
         rel="stylesheet"
-        href="/assets/css/network.css?v=13"
+        href="/assets/css/route-directory.css?v=1"
     >
 
 <link rel="stylesheet" href="/assets/css/navigation.css?v=1">
@@ -53,82 +50,126 @@
 </header>
 
 
-<main>
-
-
-<!-- =========================================================
-     NETWORK HERO
-========================================================= -->
-
-<section class="network-hero">
-
-    <div class="container">
-
-        <p class="hero-kicker">
-
-            BRITISH MIDLAND • ROUTE NETWORK
-
-        </p>
-
-        <h1>
-
-            The Heart of Britain. Connected.
-
-        </h1>
-
-        <div class="hero-divider"></div>
-
-        <p class="hero-copy">
-
-            Explore our Autumn 2026 short-haul services from Birmingham, London Heathrow and Manchester, alongside our regional and long-haul networks.
-
-        </p>
-
-    </div>
-
+<main class="route-directory" id="main-content">
+<section class="route-heading"><div class="container"><h1>Route Network</h1><p>Browse scheduled flights across British Midland Virtual, British Midland Regional and European Cargo Virtual.</p><p class="route-date">ACARS schedule snapshot · 3 December 2026</p></div></section>
+<div class="container route-content">
+<nav class="route-shortcuts" aria-label="Network sections"><a href="#beating-heart">Beating Heart · short haul <span>36</span></a><a href="#pioneer">Pioneer · long haul <span>10</span></a><a href="#foundry">British Midland Regional <span>18</span></a><a href="#cargo-hubs">European Cargo Virtual <span>18</span></a></nav>
+<form class="route-filters" role="search" aria-label="Filter the schedule" hidden>
+<label>Search routes<input name="q" type="search" placeholder="Flight number, airport or aircraft"></label>
+<label>Departure<select name="base"><option value="">All departures</option><option value="EGBB">Birmingham (EGBB)</option><option value="EGHH">Bournemouth (EGHH)</option><option value="EGFF">Cardiff (EGFF)</option><option value="EGNX">East Midlands (EGNX)</option><option value="EGLL">London Heathrow (EGLL)</option><option value="EGCC">Manchester (EGCC)</option><option value="EGNV">Teesside (EGNV)</option></select></label>
+<label>Operation<select name="operation"><option value="">All operations</option><option value="beating-heart">Beating Heart · short haul</option><option value="pioneer">Pioneer · long haul</option><option value="foundry">British Midland Regional</option><option value="cargo-hubs">European Cargo Virtual</option></select></label>
+<button class="primary-button" type="reset">Clear filters</button>
+</form>
+<p class="route-note">Each row shows one outbound and return pair. Block times are shown as hours and minutes. Where ACARS assigns a fleet class, check aircraft eligibility in the app.</p>
+<p id="route-results" role="status" hidden></p>
+<section id="beating-heart" class="route-section" data-operation="beating-heart">
+  <div class="route-section-heading"><h2>Beating Heart · short haul</h2><p><span data-count>36</span> route pairs</p></div>
+  <div class="route-scroll" tabindex="0" role="region" aria-label="Beating Heart · short haul schedule">
+    <table><thead><tr><th scope="col">Flight pair</th><th scope="col">Departure</th><th scope="col">Destination</th><th scope="col">Aircraft / class</th><th scope="col">Block out / back</th></tr></thead>
+    <tbody><tr data-base="EGBB"><th scope="row">BMA201<small>BMA202</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Amsterdam<small>EHAM</small></td><td>A320</td><td>1:15 / 1:15</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA221<small>BMA222</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Paris Charles de Gaulle<small>LFPG</small></td><td>A320</td><td>1:30 / 1:30</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA271<small>BMA272</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Zurich<small>LSZH</small></td><td>A320</td><td>1:55 / 1:55</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA311<small>BMA312</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Vienna<small>LOWW</small></td><td>A320</td><td>1:55 / 1:55</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA331<small>BMA332</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Palma de Mallorca<small>LEPA</small></td><td>A321</td><td>2:20 / 2:20</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA351<small>BMA352</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Rome Fiumicino<small>LIRF</small></td><td>A321</td><td>2:25 / 2:25</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA361<small>BMA362</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Prague<small>LKPR</small></td><td>A319</td><td>1:55 / 1:55</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA391<small>BMA392</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Alicante<small>LEAL</small></td><td>A321</td><td>2:45 / 2:45</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA401<small>BMA402</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Málaga<small>LEMG</small></td><td>A321</td><td>3:10 / 3:10</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA411<small>BMA412</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Tenerife South<small>GCTS</small></td><td>A321</td><td>4:40 / 4:40</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA421<small>BMA422</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Gran Canaria<small>GCLP</small></td><td>A321</td><td>4:35 / 4:35</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA461<small>BMA462</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Malta<small>LMML</small></td><td>A320</td><td>3:30 / 3:30</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA491<small>BMA492</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Antalya<small>LTAI</small></td><td>A321</td><td>4:25 / 4:25</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA501<small>BMA502</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Barcelona<small>LEBL</small></td><td>A320</td><td>2:20 / 2:20</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA524<small>BMA525</small></th><td>Birmingham<small>EGBB</small></td><td>Madeira<small>LPMA</small></td><td>A320</td><td>3:55 / 3:35</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA535<small>BMA536</small></th><td>Birmingham<small>EGBB</small></td><td>Corfu<small>LGKR</small></td><td>A320</td><td>3:15 / 3:35</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA538<small>BMA539</small></th><td>Birmingham<small>EGBB</small></td><td>Split<small>LDSP</small></td><td>Beating Heart</td><td>2:45 / 3:00</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA859<small>BMA860</small></th><td>Birmingham<small>EGBB</small></td><td>Frankfurt<small>EDDF</small></td><td>Beating Heart</td><td>1:35 / 1:30</td></tr>
+<tr data-base="EGCC"><th scope="row">BMA251<small>BMA252</small></th><td>Manchester Airport<small>EGCC</small></td><td>Salzburg<small>LOWS</small></td><td>A319</td><td>2:10 / 2:10</td></tr>
+<tr data-base="EGCC"><th scope="row">BMA261<small>BMA262</small></th><td>Manchester Airport<small>EGCC</small></td><td>Chambéry<small>LFLB</small></td><td>A319</td><td>1:55 / 1:55</td></tr>
+<tr data-base="EGCC"><th scope="row">BMA291<small>BMA292</small></th><td>Manchester Airport<small>EGCC</small></td><td>Tromsø<small>ENTC</small></td><td>A319</td><td>3:25 / 3:25</td></tr>
+<tr data-base="EGCC"><th scope="row">BMA301<small>BMA302</small></th><td>Manchester Airport<small>EGCC</small></td><td>Keflavík<small>BIKF</small></td><td>A320</td><td>3:05 / 3:05</td></tr>
+<tr data-base="EGCC"><th scope="row">BMA321<small>BMA322</small></th><td>Manchester Airport<small>EGCC</small></td><td>Fuerteventura<small>GCFV</small></td><td>A321</td><td>4:30 / 4:30</td></tr>
+<tr data-base="EGCC"><th scope="row">BMA371<small>BMA372</small></th><td>Manchester Airport<small>EGCC</small></td><td>Innsbruck<small>LOWI</small></td><td>A319</td><td>2:00 / 2:00</td></tr>
+<tr data-base="EGCC"><th scope="row">BMA382<small>BMA383</small></th><td>Manchester Airport<small>EGCC</small></td><td>Geneva<small>LSGG</small></td><td>A319</td><td>1:50 / 1:50</td></tr>
+<tr data-base="EGCC"><th scope="row">BMA451<small>BMA452</small></th><td>Manchester Airport<small>EGCC</small></td><td>Kraków<small>EPKK</small></td><td>A320</td><td>2:30 / 2:30</td></tr>
+<tr data-base="EGCC"><th scope="row">BMA511<small>BMA512</small></th><td>Manchester Airport<small>EGCC</small></td><td>Rovaniemi<small>EFRO</small></td><td>A320</td><td>3:20 / 3:20</td></tr>
+<tr data-base="EGLL"><th scope="row">BMA212<small>BMA213</small></th><td>London Heathrow<small>EGLL</small></td><td>Lyon<small>LFLL</small></td><td>A319</td><td>1:50 / 1:50</td></tr>
+<tr data-base="EGLL"><th scope="row">BMA232<small>BMA233</small></th><td>London Heathrow<small>EGLL</small></td><td>Berlin Brandenburg<small>EDDB</small></td><td>A320</td><td>2:00 / 2:00</td></tr>
+<tr data-base="EGLL"><th scope="row">BMA242<small>BMA243</small></th><td>London Heathrow<small>EGLL</small></td><td>Budapest<small>LHBP</small></td><td>A320</td><td>2:45 / 2:45</td></tr>
+<tr data-base="EGLL"><th scope="row">BMA282<small>BMA283</small></th><td>London Heathrow<small>EGLL</small></td><td>Copenhagen<small>EKCH</small></td><td>A320</td><td>1:50 / 1:50</td></tr>
+<tr data-base="EGLL"><th scope="row">BMA342<small>BMA343</small></th><td>London Heathrow<small>EGLL</small></td><td>Turin<small>LIMF</small></td><td>A320</td><td>2:05 / 2:05</td></tr>
+<tr data-base="EGLL"><th scope="row">BMA432<small>BMA433</small></th><td>London Heathrow<small>EGLL</small></td><td>Lanzarote<small>GCRR</small></td><td>A321</td><td>4:40 / 4:40</td></tr>
+<tr data-base="EGLL"><th scope="row">BMA442<small>BMA443</small></th><td>London Heathrow<small>EGLL</small></td><td>Faro<small>LPFR</small></td><td>A321</td><td>3:00 / 3:00</td></tr>
+<tr data-base="EGLL"><th scope="row">BMA472<small>BMA473</small></th><td>London Heathrow<small>EGLL</small></td><td>Marrakech<small>GMMX</small></td><td>A320</td><td>3:45 / 3:45</td></tr>
+<tr data-base="EGLL"><th scope="row">BMA482<small>BMA483</small></th><td>London Heathrow<small>EGLL</small></td><td>Agadir<small>GMAD</small></td><td>A321</td><td>4:00 / 4:00</td></tr></tbody></table>
+  </div>
 </section>
-
-
-<!-- =========================================================
-     NETWORK MAP
-========================================================= -->
-
-<section class="network-map-section">
-
-    <div class="container">
-
-        <div class="network-section-heading">
-
-            <span class="section-kicker">
-                OUR NETWORK
-            </span>
-
-            <h2>
-                The Heart of Britain
-            </h2>
-
-            <p>
-                Three passenger classes, plus European Cargo hubs across the UK, China and Austria.
-            </p>
-
-        </div>
-
-        <div class="network-filters" role="group" aria-label="Map class filter"><button type="button" data-filter="all" aria-pressed="true">All networks</button><button type="button" data-filter="beating-heart" aria-pressed="false" style="--class-colour:#c62828"><span class="legend-dot" aria-hidden="true"></span>Beating Heart</button><button type="button" data-filter="foundry" aria-pressed="false" style="--class-colour:#a65328"><span class="legend-dot" aria-hidden="true"></span>Foundry</button><button type="button" data-filter="pioneer" aria-pressed="false" style="--class-colour:#947019"><span class="legend-dot" aria-hidden="true"></span>Pioneer</button><button type="button" data-filter="cargo" aria-pressed="false" style="--class-colour:#526175"><span class="legend-dot" aria-hidden="true"></span>Cargo hubs</button></div><div id="network-map" role="region" aria-label="Interactive route map"></div><p id="map-status" role="status"></p>
-
-    </div>
-
+<section id="pioneer" class="route-section" data-operation="pioneer">
+  <div class="route-section-heading"><h2>Pioneer · long haul</h2><p><span data-count>10</span> route pairs</p></div>
+  <div class="route-scroll" tabindex="0" role="region" aria-label="Pioneer · long haul schedule">
+    <table><thead><tr><th scope="col">Flight pair</th><th scope="col">Departure</th><th scope="col">Destination</th><th scope="col">Aircraft / class</th><th scope="col">Block out / back</th></tr></thead>
+    <tbody><tr data-base="EGBB"><th scope="row">BMA1<small>BMA2</small></th><td>Birmingham Airport<small>EGBB</small></td><td>New York John F Kennedy<small>KJFK</small></td><td>Pioneer</td><td>8:00 / 8:00</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA3<small>BMA4</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Chicago O'Hare<small>KORD</small></td><td>Pioneer</td><td>8:15 / 8:15</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA5<small>BMA6</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Orlando<small>KMCO</small></td><td>Pioneer</td><td>8:45 / 8:45</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA7<small>BMA8</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Punta Cana<small>MDPC</small></td><td>Pioneer</td><td>9:00 / 9:00</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA9<small>BMA10</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Cancún<small>MMUN</small></td><td>Pioneer</td><td>9:05 / 9:05</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA11<small>BMA12</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Toronto Pearson<small>CYYZ</small></td><td>Pioneer</td><td>7:45 / 7:45</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA13<small>BMA14</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Boston Logan<small>KBOS</small></td><td>Pioneer</td><td>7:30 / 7:30</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA15<small>BMA16</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Dubai<small>OMDB</small></td><td>Pioneer</td><td>7:00 / 7:00</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA17<small>BMA18</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Doha Hamad<small>OTHH</small></td><td>Pioneer</td><td>6:50 / 6:50</td></tr>
+<tr data-base="EGBB"><th scope="row">BMA19<small>BMA20</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Bangkok Suvarnabhumi<small>VTBS</small></td><td>Pioneer</td><td>11:40 / 11:40</td></tr></tbody></table>
+  </div>
 </section>
-
-
-<!-- =========================================================
-     BEATING HEART CLASS
-========================================================= -->
-
-<section class="network-class-section beating-heart-section" id="beating-heart"><div class="container"><div class="network-class-header"><div><span class="section-kicker">BEATING HEART CLASS</span><h2>Short-Haul Network</h2><p>Our Autumn 2026 network connects Birmingham, London Heathrow and Manchester with Europe, the Mediterranean and North Africa.</p><p class="schedule-date">Effective: Autumn 2026</p></div><div class="network-class-stat"><strong>32</strong><span>DESTINATIONS</span></div></div><div class="network-filters" role="group" aria-label="Short-haul departure base"><button type="button" data-base="all" aria-pressed="true">All bases · 32</button><button type="button" data-base="BHX" aria-pressed="false">Birmingham · 14</button><button type="button" data-base="LHR" aria-pressed="false">London Heathrow · 9</button><button type="button" data-base="MAN" aria-pressed="false">Manchester · 9</button></div><p id="schedule-status" role="status">32 routes across 3 departure bases</p><p class="schedule-note">Return flight numbers are outbound +1. Block times below are outbound estimates in hours:minutes.</p><section class="schedule-base" data-schedule-base="BHX" aria-labelledby="schedule-BHX"><h3 class="base-heading" id="schedule-BHX">Birmingham (BHX / EGBB) <span>14 routes</span></h3><div class="schedule-scroll" role="region" aria-label="Birmingham schedule" tabindex="0"><table class="schedule-table"><caption>Birmingham short-haul schedule · Effective Autumn 2026</caption><thead><tr><th scope="col">Outbound flight</th><th scope="col">Destination</th><th scope="col">Aircraft</th><th scope="col">Est. block</th><th scope="col">Return flight</th><th scope="col">Route map</th></tr></thead><tbody id="schedule-BHX-body"></tbody></table></div></section>
-<section class="schedule-base" data-schedule-base="LHR" aria-labelledby="schedule-LHR"><h3 class="base-heading" id="schedule-LHR">London Heathrow (LHR / EGLL) <span>9 routes</span></h3><div class="schedule-scroll" role="region" aria-label="London Heathrow schedule" tabindex="0"><table class="schedule-table"><caption>London Heathrow short-haul schedule · Effective Autumn 2026</caption><thead><tr><th scope="col">Outbound flight</th><th scope="col">Destination</th><th scope="col">Aircraft</th><th scope="col">Est. block</th><th scope="col">Return flight</th><th scope="col">Route map</th></tr></thead><tbody id="schedule-LHR-body"></tbody></table></div></section>
-<section class="schedule-base" data-schedule-base="MAN" aria-labelledby="schedule-MAN"><h3 class="base-heading" id="schedule-MAN">Manchester (MAN / EGCC) <span>9 routes</span></h3><div class="schedule-scroll" role="region" aria-label="Manchester schedule" tabindex="0"><table class="schedule-table"><caption>Manchester short-haul schedule · Effective Autumn 2026</caption><thead><tr><th scope="col">Outbound flight</th><th scope="col">Destination</th><th scope="col">Aircraft</th><th scope="col">Est. block</th><th scope="col">Return flight</th><th scope="col">Route map</th></tr></thead><tbody id="schedule-MAN-body"></tbody></table></div></section></div></section>
-<section class="network-class-section foundry-section" id="foundry"><div class="container"><div class="network-class-header"><div><span class="section-kicker">FOUNDRY CLASS</span><h2>Regional Network</h2><p>Regional connections from Birmingham, East Midlands and London Heathrow. Fly our regional fleet of Fokker 100, ATR 72 and Embraer E190 aircraft.</p><p class="schedule-date">Effective: 9 August 2026</p></div><div class="network-class-stat"><strong>16</strong><span>ROUTES · 3 BASES</span></div></div><h3 class="base-heading">Birmingham (BHX) <span>6 routes</span></h3><div id="foundry-BHX-grid" class="route-grid"></div><h3 class="base-heading">East Midlands (EMA) <span>6 routes</span></h3><div id="foundry-EMA-grid" class="route-grid"></div><h3 class="base-heading">London Heathrow (LHR) <span>4 routes</span></h3><div id="foundry-LHR-grid" class="route-grid"></div></div></section>
-<section class="network-class-section pioneer-section" id="pioneer"><div class="container"><div class="network-class-header"><div><span class="section-kicker">PIONEER CLASS</span><h2>Long-Haul Network</h2><p>Our Airbus A350-1000 connects Birmingham with North America, the Caribbean, the Middle East and Asia.</p><p class="schedule-date">Effective: 22 September 2026</p></div><div class="network-class-stat"><strong>10</strong><span>DESTINATIONS</span></div></div><div id="pioneer-grid" class="route-grid"></div></div></section><section class="network-class-section cargo-hubs-section" id="cargo-hubs"><div class="container"><div class="network-class-header"><div><span class="section-kicker">EUROPEAN CARGO</span><h2>Our cargo hubs</h2><p>Eight hubs across the United Kingdom, China and Austria, supporting European Cargo under British Midland Group management. Explore hub locations on the map; cargo routes are not shown.</p></div><div class="network-class-stat"><strong>8</strong><span>CARGO HUBS</span></div></div><div class="route-grid"><article class="destination-card cargo-hub-card" id="hub-EGFF"><span class="destination-status cargo-hub-badge">CARGO HUB</span><h3>Cardiff</h3><p class="airport">EGFF · United Kingdom</p><p class="destination-description">European Cargo Virtual</p><button class="map-route-button" type="button" data-cargo-hub="EGFF">View hub on map</button></article><article class="destination-card cargo-hub-card" id="hub-EGHH"><span class="destination-status cargo-hub-badge">CARGO HUB</span><h3>Bournemouth</h3><p class="airport">EGHH · United Kingdom</p><p class="destination-description">European Cargo Virtual</p><button class="map-route-button" type="button" data-cargo-hub="EGHH">View hub on map</button></article><article class="destination-card cargo-hub-card" id="hub-EGNV"><span class="destination-status cargo-hub-badge">CARGO HUB</span><h3>Teesside</h3><p class="airport">EGNV · United Kingdom</p><p class="destination-description">European Cargo Virtual</p><button class="map-route-button" type="button" data-cargo-hub="EGNV">View hub on map</button></article><article class="destination-card cargo-hub-card" id="hub-ZUUU"><span class="destination-status cargo-hub-badge">CARGO HUB</span><h3>Chengdu</h3><p class="airport">ZUUU · China</p><p class="destination-description">European Cargo Virtual</p><button class="map-route-button" type="button" data-cargo-hub="ZUUU">View hub on map</button></article><article class="destination-card cargo-hub-card" id="hub-ZUCK"><span class="destination-status cargo-hub-badge">CARGO HUB</span><h3>Chongqing</h3><p class="airport">ZUCK · China</p><p class="destination-description">European Cargo Virtual</p><button class="map-route-button" type="button" data-cargo-hub="ZUCK">View hub on map</button></article><article class="destination-card cargo-hub-card" id="hub-ZJHK"><span class="destination-status cargo-hub-badge">CARGO HUB</span><h3>Haikou</h3><p class="airport">ZJHK · China</p><p class="destination-description">European Cargo Virtual</p><button class="map-route-button" type="button" data-cargo-hub="ZJHK">View hub on map</button></article><article class="destination-card cargo-hub-card" id="hub-ZWWW"><span class="destination-status cargo-hub-badge">CARGO HUB</span><h3>Ürümqi</h3><p class="airport">ZWWW · China</p><p class="destination-description">European Cargo Virtual</p><button class="map-route-button" type="button" data-cargo-hub="ZWWW">View hub on map</button></article><article class="destination-card cargo-hub-card" id="hub-LOWW"><span class="destination-status cargo-hub-badge">CARGO HUB</span><h3>Vienna</h3><p class="airport">LOWW · Austria</p><p class="destination-description">European Cargo Virtual</p><button class="map-route-button" type="button" data-cargo-hub="LOWW">View hub on map</button></article></div></div></section><p class="network-disclaimer">Estimated block times · Schedules subject to change · For flight simulation only</p><noscript><p>Enable JavaScript to view route cards and the interactive map.</p></noscript>
+<section id="foundry" class="route-section" data-operation="foundry">
+  <div class="route-section-heading"><h2>British Midland Regional</h2><p><span data-count>18</span> route pairs</p></div>
+  <div class="route-scroll" tabindex="0" role="region" aria-label="British Midland Regional schedule">
+    <table><thead><tr><th scope="col">Flight pair</th><th scope="col">Departure</th><th scope="col">Destination</th><th scope="col">Aircraft / class</th><th scope="col">Block out / back</th></tr></thead>
+    <tbody><tr data-base="EGBB"><th scope="row">BMR561<small>BMR562</small></th><td>Birmingham<small>EGBB</small></td><td>Edinburgh<small>EGPH</small></td><td>Beating Heart</td><td>0:55 / 0:55</td></tr>
+<tr data-base="EGBB"><th scope="row">BMR301<small>BMR302</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Isle of Man<small>EGNS</small></td><td>Foundry</td><td>0:55 / 0:55</td></tr>
+<tr data-base="EGBB"><th scope="row">BMR303<small>BMR304</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Southampton<small>EGHI</small></td><td>Foundry</td><td>1:10 / 1:10</td></tr>
+<tr data-base="EGBB"><th scope="row">BMR305<small>BMR306</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Exeter<small>EGTE</small></td><td>Foundry</td><td>1:05 / 1:05</td></tr>
+<tr data-base="EGBB"><th scope="row">BMR307<small>BMR308</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Cardiff Airport<small>EGFF</small></td><td>Foundry</td><td>0:45 / 0:45</td></tr>
+<tr data-base="EGBB"><th scope="row">BMR309<small>BMR310</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Newquay<small>EGHQ</small></td><td>Foundry</td><td>1:15 / 1:15</td></tr>
+<tr data-base="EGBB"><th scope="row">BMR311<small>BMR312</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Jersey<small>EGJJ</small></td><td>Foundry</td><td>1:00 / 1:00</td></tr>
+<tr data-base="EGBB"><th scope="row">BMR571<small>BMR572</small></th><td>Birmingham<small>EGBB</small></td><td>Inverness<small>EGPE</small></td><td>Foundry</td><td>1:50 / 1:50</td></tr>
+<tr data-base="EGLL"><th scope="row">BMR325<small>BMR326</small></th><td>London Heathrow<small>EGLL</small></td><td>Southampton<small>EGHI</small></td><td>Foundry</td><td>0:50 / 0:50</td></tr>
+<tr data-base="EGLL"><th scope="row">BMR327<small>BMR328</small></th><td>London Heathrow<small>EGLL</small></td><td>Exeter<small>EGTE</small></td><td>Foundry</td><td>0:55 / 0:55</td></tr>
+<tr data-base="EGLL"><th scope="row">BMR329<small>BMR330</small></th><td>London Heathrow<small>EGLL</small></td><td>Jersey<small>EGJJ</small></td><td>Foundry</td><td>0:55 / 0:55</td></tr>
+<tr data-base="EGLL"><th scope="row">BMR331<small>BMR332</small></th><td>London Heathrow<small>EGLL</small></td><td>Isle of Man<small>EGNS</small></td><td>Foundry</td><td>0:50 / 0:50</td></tr>
+<tr data-base="EGNX"><th scope="row">BMR313<small>BMR314</small></th><td>East Midlands Airport<small>EGNX</small></td><td>Isle of Man<small>EGNS</small></td><td>Foundry</td><td>0:55 / 0:55</td></tr>
+<tr data-base="EGNX"><th scope="row">BMR315<small>BMR316</small></th><td>East Midlands Airport<small>EGNX</small></td><td>Southampton<small>EGHI</small></td><td>Foundry</td><td>1:10 / 1:10</td></tr>
+<tr data-base="EGNX"><th scope="row">BMR317<small>BMR318</small></th><td>East Midlands Airport<small>EGNX</small></td><td>Exeter<small>EGTE</small></td><td>Foundry</td><td>1:05 / 1:05</td></tr>
+<tr data-base="EGNX"><th scope="row">BMR319<small>BMR320</small></th><td>East Midlands Airport<small>EGNX</small></td><td>Cardiff Airport<small>EGFF</small></td><td>Foundry</td><td>0:45 / 0:45</td></tr>
+<tr data-base="EGNX"><th scope="row">BMR321<small>BMR322</small></th><td>East Midlands Airport<small>EGNX</small></td><td>Newquay<small>EGHQ</small></td><td>Foundry</td><td>1:15 / 1:15</td></tr>
+<tr data-base="EGNX"><th scope="row">BMR323<small>BMR324</small></th><td>East Midlands Airport<small>EGNX</small></td><td>Jersey<small>EGJJ</small></td><td>Foundry</td><td>1:00 / 1:00</td></tr></tbody></table>
+  </div>
+</section>
+<section id="cargo-hubs" class="route-section" data-operation="cargo-hubs">
+  <div class="route-section-heading"><h2>European Cargo Virtual</h2><p><span data-count>18</span> route pairs</p></div>
+  <div class="route-scroll" tabindex="0" role="region" aria-label="European Cargo Virtual schedule">
+    <table><thead><tr><th scope="col">Flight pair</th><th scope="col">Departure</th><th scope="col">Destination</th><th scope="col">Aircraft / class</th><th scope="col">Block out / back</th></tr></thead>
+    <tbody><tr data-base="EGBB"><th scope="row">ECV301<small>ECV302</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Chengdu Shuangliu<small>ZUUU</small></td><td>A340</td><td>11:10 / 12:05</td></tr>
+<tr data-base="EGBB"><th scope="row">ECV311<small>ECV312</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Chongqing Jiangbei<small>ZUCK</small></td><td>A340</td><td>12:00 / 12:50</td></tr>
+<tr data-base="EGBB"><th scope="row">ECV321<small>ECV322</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Urumqi<small>ZWWW</small></td><td>A340</td><td>9:20 / 10:15</td></tr>
+<tr data-base="EGBB"><th scope="row">ECV331<small>ECV332</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Vienna<small>LOWW</small></td><td>A340</td><td>2:40 / 3:10</td></tr>
+<tr data-base="EGBB"><th scope="row">ECV521<small>ECV522</small></th><td>Birmingham Airport<small>EGBB</small></td><td>Billund<small>EKBI</small></td><td>A321F</td><td>1:35 / 1:35</td></tr>
+<tr data-base="EGFF"><th scope="row">ECV101<small>ECV102</small></th><td>Cardiff Airport<small>EGFF</small></td><td>Urumqi<small>ZWWW</small></td><td>A340</td><td>9:45 / 10:30</td></tr>
+<tr data-base="EGFF"><th scope="row">ECV111<small>ECV112</small></th><td>Cardiff Airport<small>EGFF</small></td><td>Vienna<small>LOWW</small></td><td>A340</td><td>2:50 / 3:15</td></tr>
+<tr data-base="EGFF"><th scope="row">ECV501<small>ECV502</small></th><td>Cardiff Airport<small>EGFF</small></td><td>Frankfurt<small>EDDF</small></td><td>A321F</td><td>1:30 / 1:35</td></tr>
+<tr data-base="EGHH"><th scope="row">ECV201<small>ECV202</small></th><td>Bournemouth<small>EGHH</small></td><td>Chongqing Jiangbei<small>ZUCK</small></td><td>A340</td><td>12:00 / 12:45</td></tr>
+<tr data-base="EGHH"><th scope="row">ECV211<small>ECV212</small></th><td>Bournemouth<small>EGHH</small></td><td>Chengdu Shuangliu<small>ZUUU</small></td><td>A340</td><td>11:15 / 12:10</td></tr>
+<tr data-base="EGHH"><th scope="row">ECV221<small>ECV222</small></th><td>Bournemouth<small>EGHH</small></td><td>Urumqi<small>ZWWW</small></td><td>A340</td><td>9:40 / 10:25</td></tr>
+<tr data-base="EGHH"><th scope="row">ECV231<small>ECV232</small></th><td>Bournemouth<small>EGHH</small></td><td>Haikou Meilan<small>ZJHK</small></td><td>A340</td><td>12:20 / 13:10</td></tr>
+<tr data-base="EGHH"><th scope="row">ECV241<small>ECV242</small></th><td>Bournemouth<small>EGHH</small></td><td>Vienna<small>LOWW</small></td><td>A340</td><td>2:45 / 3:15</td></tr>
+<tr data-base="EGHH"><th scope="row">ECV511<small>ECV512</small></th><td>Bournemouth<small>EGHH</small></td><td>Liège<small>EBLG</small></td><td>A321F</td><td>1:10 / 1:10</td></tr>
+<tr data-base="EGNV"><th scope="row">ECV401<small>ECV402</small></th><td>Teesside<small>EGNV</small></td><td>Chengdu Shuangliu<small>ZUUU</small></td><td>A340</td><td>11:20 / 12:15</td></tr>
+<tr data-base="EGNV"><th scope="row">ECV411<small>ECV412</small></th><td>Teesside<small>EGNV</small></td><td>Urumqi<small>ZWWW</small></td><td>A340</td><td>9:30 / 10:25</td></tr>
+<tr data-base="EGNV"><th scope="row">ECV421<small>ECV422</small></th><td>Teesside<small>EGNV</small></td><td>Haikou Meilan<small>ZJHK</small></td><td>A340</td><td>12:30 / 13:20</td></tr>
+<tr data-base="EGNV"><th scope="row">ECV531<small>ECV532</small></th><td>Teesside<small>EGNV</small></td><td>Cologne/Bonn<small>EDDK</small></td><td>A321F</td><td>1:30 / 1:30</td></tr></tbody></table>
+  </div>
+</section>
+<p class="route-note">Midland Aero Club and British Midland Executive offer unscheduled flying. Explore both on the <a href="/group/">Group page</a>.</p>
+</div>
 </main>
 
 
@@ -170,15 +211,12 @@
      SCRIPTS
 ========================================================= -->
 
-<script
-    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
-</script>
-
-<script
-    src="/assets/js/network.js?v=13">
-</script>
 
 
+
+
+
+<script src="/assets/js/route-directory.js?v=1" defer></script>
 </body>
 
 </html>
