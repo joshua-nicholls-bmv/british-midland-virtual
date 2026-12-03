@@ -1,9 +1,124 @@
 [
   {
+    "id": 21,
+    "published": "2026-12-03",
+    "author": "British Midland Group",
+    "featured": true,
+    "title": "British Midland Executive opens for charter flying",
+    "category": "Operations",
+    "image": "/assets/images/group/executive.jpg",
+    "summary": "Executive charter dispatch and Free Flight are available in BMAcars v1.14.",
+    "tags": [
+      "Executive",
+      "Global 6000",
+      "BMAcars"
+    ],
+    "content": [
+      "British Midland Executive is now available in My Flight. It brings on-demand charter flying to the Group, with trips planned around the charter rather than a fixed airline timetable.",
+      "Choose Executive and ask Dispatcher Karlos for a charter, or choose Free Flight. The charter brief guides you into SimBrief with the Global 6000 profile and the registration you selected. Karlos uses approved airports, including London City.",
+      "<a href=\"/fleet/#executive-fleet\">See the Global 6000</a> or <a href=\"/bmacars/#whats-new\">explore Executive dispatch in BMAcars</a>."
+    ]
+  },
+  {
+    "id": 22,
+    "published": "2026-12-03",
+    "author": "British Midland Group",
+    "featured": false,
+    "title": "Explore 82 route pairs in the refreshed Network directory",
+    "category": "Operations",
+    "image": "/assets/images/group/mainline-showcase.jpg",
+    "summary": "Find active ACARS routes by departure, flight number or operation.",
+    "tags": [
+      "Network",
+      "Schedules"
+    ],
+    "content": [
+      "The Network page now shows 82 active outbound and return route pairs from the 3 December ACARS schedule snapshot. The directory includes both flight numbers and block times, and shows aircraft or fleet class as specified in ACARS.",
+      "The snapshot includes 36 Mainline short-haul pairs, 10 Pioneer long-haul pairs, 18 Regional pairs and 18 European Cargo Virtual pairs. Regional departures are from Birmingham, East Midlands and London Heathrow. Manchester features in the Mainline short-haul schedule.",
+      "Look up Madeira (BMA524), Split (BMA538) or Corfu (BMA535), or use the departure filter to find what you can fly from your chosen airport. <a href=\"/network/\">Browse the Network directory</a>."
+    ]
+  },
+  {
+    "id": 23,
+    "published": "2026-12-03",
+    "author": "British Midland Group",
+    "featured": false,
+    "title": "BMAcars gets a dedicated home on the website",
+    "category": "Development",
+    "image": "/assets/images/group/pioneer-showcase.jpg",
+    "summary": "Find the Windows downloads, requirements and release notes in one place.",
+    "tags": [
+      "BMAcars",
+      "Website"
+    ],
+    "content": [
+      "Pilots can now find BMAcars under Flight Operations. The page links to the official Windows installer and portable package, explains the supported setup and summarises recent releases.",
+      "New pilots can use the page to learn how flight planning, tracking, rosters, debriefing and the logbook fit together. Existing members can go straight to the download or check what changed before updating.",
+      "<a href=\"/bmacars/\">Explore BMAcars</a> or <a href=\"/bmacars/#download\">go to the downloads</a>."
+    ]
+  },
+  {
+    "id": 24,
+    "published": "2026-12-03",
+    "author": "British Midland Group",
+    "featured": false,
+    "title": "Take a local flight with Midland Aero Club",
+    "category": "Community",
+    "image": "/assets/images/group/aero-club.jpg",
+    "summary": "Club flying is available in BMAcars from Halfpenny Green and beyond.",
+    "tags": [
+      "Midland Aero Club",
+      "General aviation"
+    ],
+    "content": [
+      "Midland Aero Club gives British Midland pilots a way to fly general aviation around Shropshire, Staffordshire and beyond. Its home is Wolverhampton Halfpenny Green (EGBO).",
+      "British Midland Virtual members can choose a club aircraft by registration in BMAcars and enter their departure and destination. A local flight can return to the same airfield, and there’s no need for a scheduled flight number or SimBrief plan.",
+      "<a href=\"/midland-aero-club/\">Explore the club and its aircraft</a>."
+    ]
+  },
+  {
+    "id": 25,
+    "published": "2026-12-03",
+    "author": "British Midland Group",
+    "featured": false,
+    "title": "A refreshed website for British Midland Group",
+    "category": "Group",
+    "image": "/assets/images/group/regional-showcase.jpg",
+    "summary": "Find each operation, its fleet and the tools you need to fly.",
+    "tags": [
+      "Website",
+      "British Midland Group"
+    ],
+    "content": [
+      "The Our Group menu brings Mainline, Regional, European Cargo Virtual, Midland Aero Club and Executive into one place. The Group overview introduces each operation and links to its routes or flying tools.",
+      "The updated Fleet page groups aircraft by operation and puts live fleet status within easy reach. The Pilot Roster and Events pages make it easier to find people and upcoming flights, and the Newsroom brings recent changes together.",
+      "<a href=\"/group/\">Explore the Group</a>, <a href=\"/fleet/\">browse the fleet</a> or <a href=\"/events/\">see upcoming events</a>."
+    ]
+  },
+  {
+    "id": 26,
+    "published": "2026-12-03",
+    "author": "British Midland Group",
+    "featured": false,
+    "title": "Technical Operations dispatch is available to rostered pilots",
+    "category": "Operations",
+    "image": "/assets/images/news/technical-operations-alpha.png",
+    "summary": "Claim support jobs through My Flight and prepare the assigned aircraft and flight number.",
+    "tags": [
+      "Technical Operations",
+      "BMAcars"
+    ],
+    "content": [
+      "Since the original Alpha announcement, BMAcars has added Tech Ops dispatch for rostered pilots. Choose the Tech Ops flight purpose to find a management job and prepare the assigned aircraft and support flight number.",
+      "Managers maintain the Tech Ops roster and can manage jobs alongside fleet records. The current Tech Ops fleet includes the Cessna Citation CJ4 and Citation X.",
+      "<a href=\"/fleet/#tech-ops\">View Technical Operations aircraft</a> or <a href=\"/bmacars/\">explore the BMAcars features</a>."
+    ]
+  },
+  {
     "id": 16,
     "published": "2026-10-19",
     "author": "British Midland Group",
-    "featured": true,
+    "featured": false,
     "title": "Two Special Liveries Celebrate British Midland Heritage",
     "category": "Fleet",
     "image": "/assets/images/news/g-bmfp-heritage.png",
@@ -19,7 +134,7 @@
       "<strong>G-BMFP — Special Heritage Livery Pack</strong><br>The heritage pack revisits the British Midland look, with a deep blue fuselage and familiar bmi branding. It brings a recognisable part of the airline’s past into today’s virtual flying.",
       "<a href=\"https://flightsim.to/addon/116770/special-livery-pack-british-midland-virtual\" target=\"_blank\" rel=\"noopener noreferrer\">Download the G-BMFP Special Heritage Livery Pack</a>",
       "<strong>G-BMFW — Royal Leamington Spa</strong><br>Named for Royal Leamington Spa, G-BMFW celebrates our Midlands roots with a blue-and-white livery, red accents and a distinctive bmi tail design.",
-      "<img class=\"news-inline-image\" src=\"assets/images/news/g-bmfw-leamington.png\" alt=\"G-BMFW Royal Leamington Spa in its special blue, white and red bmi livery\" loading=\"lazy\">",
+      "<img class=\"news-inline-image\" src=\"/assets/images/news/g-bmfw-leamington.png\" alt=\"G-BMFW Royal Leamington Spa in its special blue, white and red bmi livery\" loading=\"lazy\">",
       "<a href=\"https://flightsim.to/addon/116894/royal-leamington-spa-g-bmfw-british-midland-virtual\" target=\"_blank\" rel=\"noopener noreferrer\">Download G-BMFW Royal Leamington Spa</a>",
       "Check each download page for the required aircraft add-on and installation instructions. We look forward to seeing both liveries across the British Midland network."
     ]
@@ -90,8 +205,8 @@
       "<strong>How a mission begins</strong><br>Management can place an aircraft on TECH HOLD when it requires engineering attention. That registration becomes unavailable at its current location, and a Tech Ops mission can be dispatched to support it.",
       "An issue identified during PIREP review can therefore affect the wider airline and create a new mission for another pilot. After the support mission and required checks, management decides when the grounded aircraft returns to service.",
       "<strong>Testing with selected pilots</strong><br>Tech Ops flights are recorded through ACARS and linked to the aircraft requiring support. The Alpha phase lets us test these connections and refine the process before wider availability.",
-      "<img class=\"news-inline-image\" src=\"assets/images/news/technical-operations-alpha.png\" alt=\"British Midland Technical Operations overview showing its fleet, mission process and selected-pilot Alpha programme\" loading=\"lazy\">",
-      "<a href=\"assets/images/news/technical-operations-alpha.png\" target=\"_blank\" rel=\"noopener noreferrer\">View the full Technical Operations overview</a>",
+      "<img class=\"news-inline-image\" src=\"/assets/images/news/technical-operations-alpha.png\" alt=\"British Midland Technical Operations overview showing its fleet, mission process and selected-pilot Alpha programme\" loading=\"lazy\">",
+      "<a href=\"/assets/images/news/technical-operations-alpha.png\" target=\"_blank\" rel=\"noopener noreferrer\">View the full Technical Operations overview</a>",
       "Pilots interested in taking part can contact management through Discord. Participation remains limited during Alpha."
     ]
   },

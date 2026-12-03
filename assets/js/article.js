@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const params = new URLSearchParams(window.location.search);
         const id = Number(params.get("id"));
 
-        const response = await fetch("/assets/data/news.json");
+        const response = await fetch("/assets/data/news.json?v=20261203");
         const articles = await response.json();
 
         const article = articles.find(a => a.id === id);

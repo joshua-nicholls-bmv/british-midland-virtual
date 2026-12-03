@@ -12,7 +12,7 @@
         MAINTENANCE:['MAINTENANCE','Unavailable — undergoing maintenance.'],
         NOT_IN_SERVICE:['NOT IN SERVICE','Unavailable — not currently in service.']
     };
-    const classes = {BEATING_HEART:'Beating Heart',PIONEER:'Pioneer',FOUNDRY:'Foundry',TECH_OPS:'Technical Operations'};
+    const classes = {BEATING_HEART:'Beating Heart',PIONEER:'Pioneer',FOUNDRY:'Foundry',TECH_OPS:'Technical Operations',EXECUTIVE:'Executive',MAC:'Midland Aero Club','EUROPEAN CARGO':'European Cargo Virtual'};
     let rows = [], busy = false, lastSuccess = 0, timer;
     const render = () => {
         const term = $('fsSearch').value.trim().toLowerCase();
@@ -51,7 +51,7 @@
             if (!response.ok) throw new Error('Status request failed');
             const data = await response.json();
             if (!Array.isArray(data) || data.some(r=>!r || typeof r.registration !== 'string' || typeof r.operational_status !== 'string')) throw new Error('Invalid fleet response');
-            rows = data;
+            rows = data.filter(aircraft => !/^(?:DHC[- ]?6|.*Twin Otter)/i.test(String(aircraft.aircraft_type).trim()));
             lastSuccess = Date.now();
             $('fsNotice').textContent = '';
             $('fsUpdated').textContent = `Last checked ${new Date(lastSuccess).toLocaleTimeString('en-GB',{timeZone:'UTC'})} UTC`;

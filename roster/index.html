@@ -6,8 +6,9 @@
 <link rel="stylesheet" href="/assets/css/base.css?v=6"><link rel="stylesheet" href="/assets/css/roster.css?v=1">
 <script src="/assets/js/roster.js?v=3" defer></script><link rel="stylesheet" href="/assets/css/navigation.css?v=1">
 <script src="/assets/js/navigation.js?v=1" defer></script>
+<link rel="stylesheet" href="/assets/css/site-refresh.css?v=1">
 </head>
-<body class="roster-page"><a class="skip-link" href="#main-content">Skip to pilot roster</a>
+<body class="roster-page site-refresh"><a class="skip-link" href="#main-content">Skip to pilot roster</a>
 <header class="site-header bmv-header">
     <nav class="bmv-nav container" aria-label="Main navigation">
         <a class="bmv-brand" href="/" aria-label="British Midland Virtual home"><img src="/assets/images/logo.png" alt="British Midland Virtual"></a>
@@ -23,19 +24,19 @@
 </header>
 <main id="main-content"><section class="roster-hero"><div class="container">
 <p class="roster-kicker">Our people · Our airline</p><h1>Pilot roster</h1>
-<p>The people carrying the British Midland spirit forward. Explore our membership and flight activity across British Midland and British Midland Regional.</p>
+<p>Find a pilot by name or pilot number and view recorded British Midland and British Midland Regional flight activity.</p>
 </div></section><div class="container roster-content">
 <p class="roster-refresh">Updates automatically every minute while this page is visible.</p>
 <div class="roster-controls"><label for="roster-search">Find a pilot<input id="roster-search" type="search" placeholder="Pilot number or display name" autocomplete="off" disabled></label>
 <label for="roster-status">Membership status<select id="roster-status" disabled><option value="">All statuses</option><option>Active</option><option>On leave</option><option>Inactive</option></select></label></div>
 <p id="roster-message" role="status" aria-live="polite">Loading pilot roster…</p><button id="roster-retry" class="primary-button" type="button" hidden>Try again</button>
 <noscript><p>JavaScript is needed to load the current pilot roster.</p></noscript>
-<div class="roster-table-wrap"><table class="roster-table" id="roster-table" hidden>
+<div class="roster-table-wrap" tabindex="0" role="region" aria-label="Pilot roster table"><table class="roster-table" id="roster-table" hidden>
 <caption>British Midland membership · airline flights · dates in UTC</caption>
 <thead><tr><th scope="col">Pilot number</th><th scope="col">Display name</th><th scope="col">Rank</th><th scope="col">Status</th><th scope="col">Completed flights</th><th scope="col">Flight hours</th><th scope="col">Last flight</th><th scope="col">VATSIM flights</th></tr></thead><tbody id="roster-body"></tbody></table></div>
 <div class="roster-notes"><p><strong>Flight activity.</strong> Totals include recorded British Midland and British Midland Regional flights, excluding flights rejected by management. Flight hours use recorded block time. Last flight uses the arrival date, in UTC.</p>
 <p><strong>VATSIM flights.</strong> Flights recorded with VATSIM as their ATC provider during the last 60 days.</p>
-<p><strong>Your public profile.</strong> This roster shows your chosen public name or existing nickname. To change it or request removal from the roster, contact management privately at <a href="mailto:britishmidlandvirtual@gmail.com">britishmidlandvirtual@gmail.com</a>. Read our <a href="/privacy/#public-roster">roster privacy information</a>.</p></div>
+<p><strong>Your public profile.</strong> This roster shows your chosen public name or existing nickname. To change it or request removal from the roster, contact management privately at <a href="mailto:britishmidlandvirtual@gmail.com">britishmidlandvirtual@gmail.com</a>. Read our <a href="/privacy/#public-title">roster privacy information</a>.</p></div>
 </div></main><footer class="site-footer">
     <div class="container footer-grid">
         <div class="footer-brand"><img src="/assets/images/logo.png" alt="British Midland Virtual"><p>The Heart of Britain.<br>Connected to the World.</p></div>
