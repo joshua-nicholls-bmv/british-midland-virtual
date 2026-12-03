@@ -18,3 +18,40 @@
     .group-overview .group-business-content { order: 0; }
     .group-overview .group-business-panel { order: 1; }
 }
+.group-overview { background: #06162b; color: #fff; }
+.group-overview .group-heading { background: linear-gradient(115deg,#06152b,#153c65); }
+.group-overview .group-heading h1 { font-size: clamp(2.3rem, 5.8vw, 5.25rem); letter-spacing: -.05em; }
+.group-overview .group-heading h1::before {
+    content: ""; display: block; width: 52px; height: 4px; background: #f05155; margin-bottom: 22px;
+}
+.group-overview .group-directory { background: #102b49; border-color: #48617c; color: #fff; }
+.group-overview .group-directory a { border-bottom: 2px solid transparent; }
+.group-overview .group-directory a:hover, .group-overview .group-directory a:focus-visible { border-bottom-color: #ff7777; }
+.group-overview .group-business { background: #081b32; }
+.group-overview .group-business:nth-of-type(odd) { background: #102944; }
+.group-overview .group-business > .container { border-color: #47617b; }
+.group-overview .group-business-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; }
+.group-overview .group-business-content h2 { color: white; font-size: clamp(2rem, 4vw, 3.7rem); letter-spacing: -.04em; }
+.group-overview .group-business-content p,
+.group-overview .group-business-content .text-link,
+.group-overview .regional-bases span { color: #e0e9f5; }
+.group-overview .group-business-content .section-kicker { color: #ff9797; }
+.group-overview .class-detail, .group-overview .regional-bases li { border-color: #47617b; }
+.group-overview .group-business-panel { border-radius: 4px; border-bottom: 4px solid #d92e36; }
+.group-overview .group-business-image { aspect-ratio: 16 / 9; }
+@media (min-width: 761px) {
+    .group-overview #pioneer .group-business-grid,
+    .group-overview #european-cargo .group-business-grid,
+    .group-overview #executive .group-business-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+    .group-overview #pioneer .group-business-content,
+    .group-overview #european-cargo .group-business-content,
+    .group-overview #executive .group-business-content { grid-column: 2; }
+    .group-overview #pioneer .group-business-panel,
+    .group-overview #european-cargo .group-business-panel,
+    .group-overview #executive .group-business-panel { grid-column: 1; }
+}
+@media (max-width: 760px) {
+    .group-overview .group-business-grid { grid-template-columns: minmax(0, 1fr); }
+    .group-overview .group-business-panel { order: -1; }
+    .group-overview .group-directory .container { gap: 0 18px; }
+}
