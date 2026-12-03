@@ -11,7 +11,7 @@ for(const page of pages){
         <a class="bmv-brand" href="/" aria-label="British Midland Virtual home"${page==='index.html'?' aria-current="page"':''}><img src="/assets/images/logo.png" alt="British Midland Virtual"></a>
         <button class="bmv-menu-toggle" type="button" aria-expanded="false" aria-controls="bmv-primary-menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg><span>Menu</span></button>
         <ul class="bmv-primary" id="bmv-primary-menu">
-            ${group('Our Airline',[['/vision.html','Our Vision'],['/midland-aero-club.html','Midland Aero Club'],['/group.html','British Midland Group'],['/partnerships.html','Partnerships'],['/policies/','Policies & Operations']])}
+            ${group('Our Group',[["/group.html","Group Overview"],["/group.html#mainline","British Midland Virtual"],["/group.html#regional","British Midland Regional"],["/group.html#european-cargo","European Cargo Virtual"],["/midland-aero-club.html","Midland Aero Club"],["/group.html#executive","British Midland Executive"]])}
             ${group('Flight Operations',[['/fleet.html','Fleet'],['/network.html','Route Network'],['/operations.html','Live Operations'],['/bmacars/','BMAcars']])}
             ${group('Community',[['/roster','Pilot Roster'],['/events','Events']])}
             <li>${link('/news.html','News')}</li>
