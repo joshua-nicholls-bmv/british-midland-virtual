@@ -128,7 +128,7 @@ function renderEvidence() {
             "Evidence / decision"
         ],
         rows.map(r => [
-            `<a href="report.html?id=${encodeURIComponent(r.id)}">${esc(r.flight_number || r.id)}</a>`,
+            `<a href="/management/report/?id=${encodeURIComponent(r.id)}">${esc(r.flight_number || r.id)}</a>`,
             `${esc(r.pilot_code)} · ${esc(r.nickname)}<br>${esc(r.cid || "No valid CID")}`,
             esc(r.actual_callsign || "Not recorded"),
             `${esc(r.departure)} → ${esc(r.arrival)}`,

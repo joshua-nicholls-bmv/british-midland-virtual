@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const params = new URLSearchParams(window.location.search);
         const id = Number(params.get("id"));
 
-        const response = await fetch("assets/data/news.json");
+        const response = await fetch("/assets/data/news.json");
         const articles = await response.json();
 
         const article = articles.find(a => a.id === id);
@@ -20,7 +20,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         <h1>Article not found</h1>
                         <p>The article you're looking for doesn't exist.</p>
 
-                        <a href="news.html" class="back-link">
+                        <a href="/news/" class="back-link">
                             ← Back to News
                         </a>
                     </div>
@@ -78,7 +78,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 <div class="container narrow">
 
-                    <a href="news.html" class="back-link">
+                    <a href="/news/" class="back-link">
                         ← Back to News
                     </a>
 
@@ -112,7 +112,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         We couldn't load this article.
                     </p>
 
-                    <a href="news.html" class="back-link">
+                    <a href="/news/" class="back-link">
                         ← Back to News
                     </a>
 

@@ -34,7 +34,7 @@
         return `<span class="badge ${style}">${escape(label(value))}</span>`;
     }
     function pirepLink(id) {
-        return id == null ? 'None' : `<a href="pirep.html?id=${encodeURIComponent(id)}">PIREP #${escape(id)}</a>`;
+        return id == null ? 'None' : `<a href="/management/pirep/?id=${encodeURIComponent(id)}">PIREP #${escape(id)}</a>`;
     }
     function render() {
         const current = fleet.filter(r => r.lifecycle_status === 'CURRENT');

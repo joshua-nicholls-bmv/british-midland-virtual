@@ -516,7 +516,7 @@ function renderRoster(rows) {
 
 
                         window.location.href =
-                            `/management/pilot.html?id=${encodeURIComponent(pilotId)}`;
+                            `/management/pilot/?id=${encodeURIComponent(pilotId)}`;
 
                     };
 

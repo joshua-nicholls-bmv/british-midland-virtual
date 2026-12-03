@@ -52,13 +52,13 @@ function buildSchedule() {
 }
 async function buildNetwork(){
  const status=document.getElementById('map-status');
- try{const response=await fetch('assets/data/network.json?v=13');if(!response.ok)throw Error('Route data unavailable');network=await response.json();buildSchedule();buildCards();}
+ try{const response=await fetch('/assets/data/network.json?v=13');if(!response.ok)throw Error('Route data unavailable');network=await response.json();buildSchedule();buildCards();}
  catch(error){status.textContent='The route schedule could not be loaded. Please refresh to try again.';console.error(error);return;}
  if(typeof L==='undefined'){status.textContent='The interactive map is unavailable. All route details are listed below.';document.querySelectorAll('.map-route-button,[data-filter]').forEach(b=>b.disabled=true);return;}
  map=L.map('network-map',{scrollWheelZoom:false,minZoom:2,maxZoom:18});
  // Bundled public-domain outlines keep the route map independent of tile API keys.
  try {
-  const response=await fetch('assets/data/network-land.geojson');
+  const response=await fetch('/assets/data/network-land.geojson');
   if(!response.ok)throw Error('Map background unavailable');
   map.createPane('land');map.getPane('land').style.zIndex=200;
   L.geoJSON(await response.json(),{pane:'land',interactive:false,style:{color:'#c5d0d9',weight:1,fillColor:'#f4f5f3',fillOpacity:1}}).addTo(map);

@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     try {
 
-        const response = await fetch("assets/data/news.json");
+        const response = await fetch("/assets/data/news.json");
 
         if (!response.ok) {
             throw new Error(
@@ -458,7 +458,7 @@ function renderFeatured(article) {
 
                 <a
                     class="read-button"
-                    href="article.html?id=${article.id}"
+                    href="/article/?id=${article.id}"
                 >
                     Read Article →
                 </a>
@@ -521,7 +521,7 @@ function renderNewsCards(articles) {
                     </p>
 
                     <a
-                        href="article.html?id=${article.id}"
+                        href="/article/?id=${article.id}"
                     >
                         Read More →
                     </a>

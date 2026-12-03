@@ -6,7 +6,7 @@
     "featured": true,
     "title": "Two Special Liveries Celebrate British Midland Heritage",
     "category": "Fleet",
-    "image": "assets/images/news/g-bmfp-heritage.png",
+    "image": "/assets/images/news/g-bmfp-heritage.png",
     "summary": "G-BMFP and G-BMFW bring two distinctive interpretations of British Midland’s identity to the virtual skies.",
     "tags": [
       "Liveries",
@@ -31,7 +31,7 @@
     "featured": false,
     "title": "Embraer E190 Joins British Midland Regional",
     "category": "Fleet",
-    "image": "assets/images/fleet/e190.png",
+    "image": "/assets/images/fleet/e190.png",
     "summary": "The E190 is now in service alongside the Fokker 100 and ATR 72 in the British Midland Regional fleet.",
     "tags": [
       "Fleet",
@@ -42,7 +42,7 @@
       "British Midland Regional welcomes the Embraer E190, adding another aircraft choice for pilots flying our regional operation.",
       "The E190 joins the Fokker 100 and ATR 72, bringing a modern regional jet to a fleet that combines classic airliner character with turboprop flying.",
       "With regional bases at Birmingham, East Midlands and London Heathrow, British Midland Regional keeps local connections at the centre of our virtual airline. The E190 carries that familiar identity into its next flights.",
-      "<a href=\"fleet.html#e190\">Explore the E190 in our fleet</a> or <a href=\"network.html#foundry\">view the regional network</a>. Pilots can find airline resources and support through our Discord community."
+      "<a href=\"/fleet/#e190\">Explore the E190 in our fleet</a> or <a href=\"/network/#foundry\">view the regional network</a>. Pilots can find airline resources and support through our Discord community."
     ]
   },
   {
@@ -52,7 +52,7 @@
     "featured": false,
     "title": "G-BMFX Joins the Long-Haul Fleet",
     "category": "Fleet",
-    "image": "assets/images/group/mainline.jpg",
+    "image": "/assets/images/group/mainline.jpg",
     "summary": "The Headwind A330-900neo joins our A350-1000 on international operations from Birmingham.",
     "tags": [
       "Fleet",
@@ -66,7 +66,7 @@
       "The arrival adds another widebody type for our pilots as we continue developing British Midland’s long-haul flying.",
       "Airbus A330-300s are also on backorder. These aircraft form part of our future fleet plans; they have not yet joined the operation.",
       "<a href=\"https://flightsim.to/addon/116515/british-midland-virtual-a339-g-bmfx\" target=\"_blank\" rel=\"noopener noreferrer\">Download the British Midland Virtual A330-900neo G-BMFX livery</a>",
-      "Check the download page for aircraft compatibility and installation instructions, then explore our <a href=\"network.html#pioneer\">long-haul network from Birmingham</a>."
+      "Check the download page for aircraft compatibility and installation instructions, then explore our <a href=\"/network/#pioneer\">long-haul network from Birmingham</a>."
     ]
   },
   {
@@ -76,7 +76,7 @@
     "featured": false,
     "title": "Technical Operations Enters Alpha",
     "category": "Operations",
-    "image": "assets/images/news/technical-operations-alpha.png",
+    "image": "/assets/images/news/technical-operations-alpha.png",
     "summary": "Selected pilots are testing a new operation that connects grounded aircraft with engineering support missions.",
     "tags": [
       "Technical Operations",
@@ -102,7 +102,7 @@
     "featured": false,
     "title": "Steve J Appointed Director of Pilot Experience & Community",
     "category": "Group",
-    "image": "assets/images/news/group-hero.jpg",
+    "image": "/assets/images/news/group-hero.jpg",
     "summary": "Steve J joins the British Midland Group leadership team with a focus on supporting pilots and bringing the community together.",
     "tags": [
       "Leadership",
@@ -134,7 +134,7 @@
       "For our pilots, the Group creates the opportunity to fly across participating airlines while retaining familiar processes, systems and standards.",
       "British Midland Group represents our ambition to build something larger than a single virtual airline: a connected aviation organisation built around the Heart of Britain."
     ],
-    "image": "assets/images/news/group-hero.jpg",
+    "image": "/assets/images/news/group-hero.jpg",
     "author": "British Midland Group",
     "tags": [
       "Group",
@@ -159,7 +159,7 @@
       "European Cargo joins British Midland Ltd and British Midland Regional Ltd as one of three aviation businesses within British Midland Group.",
       "Further details regarding European Cargo's fleet, network and future development will be announced as the operation continues to take shape."
     ],
-    "image": "assets/images/news/group-hero.jpg",
+    "image": "/assets/images/news/group-hero.jpg",
     "author": "British Midland Group",
     "tags": [
       "Group",
@@ -184,7 +184,7 @@
       "As development continues, the system will evolve through testing, feedback and additional features. The Alpha phase allows us to develop the platform around the real requirements of British Midland operations rather than relying on a generic virtual airline system.",
       "This is an important milestone in the development of British Midland Virtual and represents another step towards creating a fully connected airline operation."
     ],
-    "image": "assets/images/news/group-hero.jpg",
+    "image": "/assets/images/news/group-hero.jpg",
     "author": "British Midland Development",
     "tags": [
       "ACARS",
@@ -209,7 +209,7 @@
       "The aircraft will open new opportunities for international operations and allow British Midland to connect Birmingham with destinations further afield.",
       "Pioneer Class marks an important milestone in the continued evolution of British Midland Virtual and begins a new chapter for our long-haul operation."
     ],
-    "image": "assets/images/news/pioneer-class.jpg",
+    "image": "/assets/images/news/pioneer-class.jpg",
     "author": "British Midland Fleet Management",
     "tags": [
       "Fleet",
@@ -233,7 +233,7 @@
       "As British Midland Group continues to grow, Discord will remain an important part of how our pilots stay connected across the different operations within the Group.",
       "If you're already flying with British Midland, we'd love to see you there. If you're considering joining us, our Discord is a great place to meet the community before taking to the skies."
     ],
-    "image": "assets/images/news/group-hero.jpg",
+    "image": "/assets/images/news/group-hero.jpg",
     "author": "British Midland Crew Services",
     "tags": [
       "Community",
@@ -257,7 +257,7 @@
       "The Mediterranean Express to Palma was another example of our pilots getting involved and making the most of the network we are building.",
       "We look forward to organising more group flights in the future and seeing even more British Midland pilots taking part."
     ],
-    "image": "assets/images/news/group-hero.jpg",
+    "image": "/assets/images/news/group-hero.jpg",
     "author": "British Midland Crew Services",
     "tags": [
       "Community",
@@ -281,7 +281,7 @@
       "This work will continue to support the development of our future Operations Centre and the wider systems used across British Midland Group.",
       "As the platform develops, new capabilities will be introduced through testing and operational feedback. The result will be a connected operational environment designed specifically for the needs of British Midland and its pilots."
     ],
-    "image": "assets/images/news/group-hero.jpg",
+    "image": "/assets/images/news/group-hero.jpg",
     "author": "British Midland Development",
     "tags": [
       "Operations",
@@ -307,7 +307,7 @@
       "The structure also provides a foundation for supporting other virtual airlines in the future, allowing British Midland Group to share the tools and knowledge developed through our own operations.",
       "For pilots, this creates an opportunity to remain part of the wider British Midland community while exploring different types of aviation within the Group."
     ],
-    "image": "assets/images/news/group-hero.jpg",
+    "image": "/assets/images/news/group-hero.jpg",
     "author": "British Midland Group",
     "tags": [
       "Group",
@@ -334,7 +334,7 @@
       "Further details regarding aircraft allocations, routes and entry into service will be announced ahead of the public launch.",
       "Foundry Class represents another step in the development of a diverse aviation organisation capable of operating across mainline, regional and cargo markets."
     ],
-    "image": "assets/images/news/group-hero.jpg",
+    "image": "/assets/images/news/group-hero.jpg",
     "author": "British Midland Fleet Management",
     "tags": [
       "Fleet",
@@ -358,7 +358,7 @@
       "As our route network and fleet continue to expand, integrating British Midland more closely with the tools our pilots use will become increasingly important.",
       "We're excited to work alongside the BeyondATC team and look forward to developing our integration further as British Midland Virtual continues to grow."
     ],
-    "image": "assets/images/news/batc-partnership.jpg",
+    "image": "/assets/images/news/batc-partnership.jpg",
     "author": "British Midland Crew Services",
     "tags": [
       "Partnership",
@@ -382,7 +382,7 @@
       "The agreement further strengthens our long-haul ambitions and follows continued investment in the development of our fleet and network from Birmingham.",
       "The aircraft will form part of the next generation of British Midland long-haul operations, with its eventual routes and entry into service details to be announced separately."
     ],
-    "image": "assets/images/news/a330-900-lease.jpg",
+    "image": "/assets/images/news/a330-900-lease.jpg",
     "author": "British Midland Crew Services",
     "tags": [
       "Fleet",
@@ -407,7 +407,7 @@
       "Thinking of subscribing to SayIntentions.AI? Speak to a member of the British Midland staff team before purchasing. We have an exclusive 10% discount code available for British Midland Virtual pilots.",
       "This partnership represents another step towards building a professional, immersive and realistic virtual airline experience inspired by British Midland's heritage."
     ],
-    "image": "assets/images/news/sayintentions-partnership.jpg",
+    "image": "/assets/images/news/sayintentions-partnership.jpg",
     "author": "British Midland Crew Services",
     "tags": [
       "Partnership",
@@ -432,7 +432,7 @@
       "As our network and community continue to grow, we invite anyone with a passion for virtual aviation to become part of British Midland Virtual and help write the next chapter of our story.",
       "If you're looking for a welcoming virtual airline inspired by one of Britain's most recognisable carriers, we'd be delighted to have you on board."
     ],
-    "image": "assets/images/news/airbus-pilot-community.jpg",
+    "image": "/assets/images/news/airbus-pilot-community.jpg",
     "author": "British Midland Crew Services",
     "tags": [
       "Community",
@@ -456,7 +456,7 @@
       "Further aircraft are planned as British Midland continues to expand its fleet and strengthen its network across Europe and beyond.",
       "As the fleet grows, we will continue celebrating the cities, towns and regions that define the Heart of Britain."
     ],
-    "image": "assets/images/news/fleet.jpg",
+    "image": "/assets/images/news/fleet.jpg",
     "author": "Fleet Management",
     "tags": [
       "Fleet",
@@ -481,7 +481,7 @@
       "As our network continues to grow from Birmingham, we look forward to welcoming new pilots who share our passion for realistic airline operations and the history of British Midland.",
       "We would like to thank everyone who has supported the project throughout development. Your enthusiasm and feedback have helped shape the airline we are proud to build today."
     ],
-    "image": "assets/images/news/launch.jpg",
+    "image": "/assets/images/news/launch.jpg",
     "author": "British Midland Crew Services",
     "tags": [
       "Website",

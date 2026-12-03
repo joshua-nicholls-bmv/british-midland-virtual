@@ -912,7 +912,7 @@ function renderPireps(rows) {
                          */
 
                         window.location.href =
-                            `/management/pirep.html?id=${encodeURIComponent(id)}`;
+                            `/management/pirep/?id=${encodeURIComponent(id)}`;
 
                     };
 

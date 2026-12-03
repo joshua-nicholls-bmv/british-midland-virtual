@@ -708,7 +708,7 @@ function openFlightReport(pirepId) {
      */
 
     window.location.href =
-        `/management/report.html?id=${encodeURIComponent(
+        `/management/report/?id=${encodeURIComponent(
             pirepId
         )}`;
 

@@ -378,7 +378,7 @@ async function handleLogin(event) {
         // ----------------------------------------------------
 
         window.location.replace(
-            "/management/dashboard.html"
+            "/management/dashboard/"
         );
 
     }
@@ -522,7 +522,7 @@ async function checkExistingSession() {
         // ----------------------------------------------------
 
         window.location.replace(
-            "/management/dashboard.html"
+            "/management/dashboard/"
         );
 
     }
