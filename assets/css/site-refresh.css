@@ -51,7 +51,7 @@ body.site-refresh { background-color: var(--editorial-paper); }
 .fleet-directory .directory-links { margin-bottom: 28px; border-bottom: 1px solid var(--editorial-line); }
 .fleet-tiles { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px; }
 .fleet-tile { display: flex; flex-direction: column; overflow: hidden; background: white; border: 1px solid var(--editorial-line); border-radius: 14px; scroll-margin: 28px; }
-.fleet-tile img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.fleet-tile img { width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; }
 .fleet-tile-copy { display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 24px; }
 .fleet-tile-copy h2 { font-size: clamp(1.45rem,2.3vw,1.95rem); }
 .fleet-tile-copy ul { list-style: disc; padding-left: 1.15rem; color: var(--text); }
