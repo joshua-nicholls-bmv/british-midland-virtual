@@ -57,7 +57,7 @@ body.site-refresh { background-color: var(--editorial-paper); }
 .fleet-tile-copy ul { list-style: disc; padding-left: 1.15rem; color: var(--text); }
 .fleet-tile-copy .primary-button { align-self: flex-start; margin-top: auto; }
 .fleet-tile .section-kicker { color: #ac2428; }
-.fleet-feature { grid-column: span 2; display: grid; grid-template-columns: 1.25fr 1fr; }
+.fleet-feature { grid-column: 1 / -1; display: grid; grid-template-columns: 1.25fr 1fr; }
 .fleet-feature img { height: 100%; }
 .fleet-anchor { scroll-margin: 25px; }
 .site-refresh .roster-content { max-width: 1320px; }
