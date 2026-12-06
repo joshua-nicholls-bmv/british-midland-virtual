@@ -145,11 +145,11 @@ for (const button of document.querySelectorAll('[data-pilot-download]')) {
     });
 }
 
-const hubRoutes = {"overview":"/pilot-hub/","liveries":"/pilot-hub/liveries/","planning":"/pilot-hub/planning/","library":"/pilot-hub/library/","sayintentions":"/pilot-hub/sayintentions/","vatsim":"/pilot-hub/vatsim/"};
-const hubTitles = {"overview":"Overview","liveries":"Liveries","planning":"Flight Planning","library":"Pilot Library","sayintentions":"SayIntentions.AI","vatsim":"VATSIM"};
+const hubRoutes = {"overview":"/pilot-hub/","liveries":"/pilot-hub/liveries/","library":"/pilot-hub/library/","sayintentions":"/pilot-hub/sayintentions/","vatsim":"/pilot-hub/vatsim/"};
+const hubTitles = {"overview":"Overview","liveries":"Liveries","library":"Pilot Library","sayintentions":"SayIntentions.AI","vatsim":"VATSIM"};
 function renderHubPage() {
     const path = location.pathname.replace(/(?:\/index\.html|\/?$)/, '/');
-    const legacy = {'#liveries':'liveries','#guides':'planning','#pilot-library':'library','#manuals':'library','#sayintentions-guide':'sayintentions','#vatsim-guide':'vatsim'};
+    const legacy = {'#liveries':'liveries','#pilot-library':'library','#manuals':'library','#sayintentions-guide':'sayintentions','#vatsim-guide':'vatsim'};
     const page = Object.keys(hubRoutes).find(key => key !== 'overview' && hubRoutes[key] === path) || legacy[location.hash] || 'overview';
     for (const panel of document.querySelectorAll('[data-hub-page]')) panel.hidden = panel.dataset.hubPage !== page;
     for (const link of document.querySelectorAll('.pilot-navigation a')) {
@@ -169,3 +169,18 @@ for (const link of document.querySelectorAll('[data-hub-link]')) {
 }
 addEventListener('popstate', renderHubPage);
 renderHubPage();
+
+const vatsimSteps = [...document.querySelectorAll('[data-vatsim-step]')];
+const vatsimProgress = document.querySelector('#vatsim-progress');
+const vatsimCount = document.querySelector('#vatsim-count');
+function updateVatsimProgress() {
+    const completed = vatsimSteps.filter(step => step.checked).length;
+    vatsimProgress.value = completed;
+    vatsimCount.textContent = completed + ' of ' + vatsimSteps.length + ' complete';
+}
+for (const step of vatsimSteps) step.addEventListener('change', updateVatsimProgress);
+document.querySelector('#vatsim-reset').addEventListener('click', () => {
+    for (const step of vatsimSteps) step.checked = false;
+    updateVatsimProgress();
+});
+updateVatsimProgress();

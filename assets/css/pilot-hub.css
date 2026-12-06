@@ -36,3 +36,15 @@
 .pilot-page .pilot-overview {padding:0;}
 .pilot-overview .pilot-grid article {background:white;padding:22px;}
 .pilot-filters {padding:16px;background:#eaf1f9;border-radius:10px;}
+
+.vatsim-guide header {margin-bottom:24px;}
+.vatsim-guide header p {margin-bottom:16px;}
+.pilot-content .vatsim-download {color:white;text-decoration:none;}
+.vatsim-progress {display:grid;grid-template-columns:1fr auto;gap:8px 14px;padding:14px 18px;background:#eaf1f9;border-radius:8px;}
+.vatsim-progress progress {grid-column:1/-1;width:100%;accent-color:var(--bm-blue);}
+.vatsim-steps details {border:1px solid var(--border);border-radius:8px;margin-top:12px;}
+.vatsim-steps summary {cursor:pointer;padding:14px 16px;font-weight:700;color:var(--bm-blue);}
+.vatsim-steps details div {padding:0 16px 16px;}
+.vatsim-steps label {display:flex;align-items:center;gap:10px;margin-top:14px;}
+.vatsim-steps input {width:20px;height:20px;flex:0 0 auto;accent-color:var(--bm-blue);}
+#vatsim-reset {margin-top:14px;text-decoration:underline;color:var(--bm-blue);min-height:44px;}
