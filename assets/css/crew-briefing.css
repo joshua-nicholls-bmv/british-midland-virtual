@@ -47,3 +47,19 @@
 .guide-setup li::before {content:counter(guide-step);position:absolute;left:13px;top:14px;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#163c63;color:white;font-weight:700;font-size:.8rem;}
 
 .guide-partner-logo {display:block;max-width:min(100%,230px);max-height:105px;width:auto;height:auto;object-fit:contain;margin-bottom:18px;border-radius:5px;}
+
+/* Reading rhythm for the two pilot guides. */
+.pilot-page :is(#sayintentions-guide,#vatsim-guide) {line-height:1.7;}
+.pilot-page :is(#sayintentions-guide,#vatsim-guide) .guide-intro p {margin:0 0 16px;}
+.pilot-page :is(#sayintentions-guide,#vatsim-guide) .guide-contents {margin:26px 0 30px;}
+.pilot-page #vatsim-guide .guide-step {padding-block:24px;}
+.pilot-page #vatsim-guide .guide-step h3 {margin:0 0 12px;}
+.pilot-page #vatsim-guide .guide-step p {margin:0 0 16px;}
+.pilot-page #vatsim-guide .guide-step p:last-child {margin-bottom:0;}
+.pilot-page #vatsim-guide .radio-examples {margin-block:18px;}
+.pilot-page #vatsim-guide .radio-examples dd {margin:4px 0 16px;}
+.pilot-page #vatsim-guide .radio-examples dd:last-child {margin-bottom:0;}
+.pilot-page #sayintentions-guide .guide-setup-title {margin-bottom:16px;}
+.pilot-page #sayintentions-guide .guide-setup {gap:16px;}
+.pilot-page #sayintentions-guide .guide-setup li {padding-block:17px;}
+.pilot-page #sayintentions-guide .guide-setup li strong:first-child {display:block;margin-bottom:5px;}
