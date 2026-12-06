@@ -158,7 +158,7 @@ function renderHubPage() {
         if (link.dataset.hubLink === page) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
     }
-    document.title = (page === 'overview' ? 'Pilot Hub' : hubTitles[page] + ' | Pilot Hub') + ' | British Midland Virtual';
+    document.title = (page === 'overview' ? 'Crew Hub' : hubTitles[page] + ' | Crew Hub') + ' | British Midland Virtual';
 }
 for (const link of document.querySelectorAll('[data-hub-link]')) {
     link.addEventListener('click', event => {
@@ -171,4 +171,3 @@ for (const link of document.querySelectorAll('[data-hub-link]')) {
 }
 addEventListener('popstate', renderHubPage);
 renderHubPage();
-

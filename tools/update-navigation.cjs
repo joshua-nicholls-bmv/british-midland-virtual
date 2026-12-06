@@ -13,8 +13,9 @@ for(const page of pages){
         <ul class="bmv-primary" id="bmv-primary-menu">
             ${group('Our Group',[["/group.html","Group Overview"],["/group.html#mainline","British Midland Virtual"],["/group.html#regional","British Midland Regional"],["/group.html#european-cargo","European Cargo Virtual"],["/midland-aero-club.html","Midland Aero Club"],["/group.html#executive","British Midland Executive"]])}
             ${group('Flight Operations',[['/fleet/','Fleet'],['/network/','Route Network'],['/operations/','Live Operations'],['/bmacars/','BMAcars']])}
-            ${group('Community',[['/pilot-hub/','Pilot Hub'],['/roster','Pilot Roster'],['/events','Events']])}
+            ${group('Community',[['/roster','Pilot Roster'],['/events','Events']])}
             <li>${link('/news/','News')}</li>
+            <li>${link('/pilot-hub/','Crew Hub')}</li>
             <li>${link('/join/','Join British Midland','bmv-join')}</li>
         </ul>
     </nav>
