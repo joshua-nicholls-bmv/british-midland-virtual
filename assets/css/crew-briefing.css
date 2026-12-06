@@ -26,3 +26,22 @@
  .pilot-page .crew-menu-toggle[aria-expanded="false"] + .pilot-navigation {display:none;}
  .crew-actions a {flex:1 1 145px;text-align:center;}
 }
+.pilot-page .pilot-guide {padding:clamp(18px,3vw,30px);}
+.guide-intro {padding:clamp(18px,4vw,30px);background:#e9f1fa;border-left:4px solid #286295;border-radius:10px;}
+.guide-intro h2 {max-width:23ch;}
+.guide-intro .guide-context {color:#244f77;font-weight:700;font-size:.85rem;margin:0 0 8px;}
+.guide-intro p {max-width:62ch;margin-block:0 12px;}
+.guide-intro .primary-button {margin-top:6px;}
+.guide-route {display:flex;flex-wrap:wrap;gap:10px 22px;margin:15px 0;color:var(--bm-blue);}
+.guide-route span {display:grid;gap:2px;}
+.guide-route strong {font-size:.88rem;}
+.guide-contents {gap:8px;margin:18px 0;}
+.guide-contents a {background:#f2f6fb;border:1px solid #cddceb;border-radius:7px;padding:9px 12px;text-decoration:none;font-weight:700;}
+.guide-contents a:hover {background:#dceaf8;text-decoration:underline;}
+.pilot-page .guide-step {padding:18px 0;border-top:1px solid #d6e0eb;}
+.guide-step h3 {margin-top:0;font-size:1.25rem;}
+.guide-step .radio-examples {background:#eef4fb;border-left:3px solid #6592bf;}
+.guide-setup-title {font-size:1.25rem;}
+.pilot-panel .guide-setup {counter-reset:guide-step;list-style:none;padding:0;display:grid;gap:12px;}
+.pilot-panel .guide-setup li {counter-increment:guide-step;position:relative;margin:0;padding:14px 14px 14px 49px;background:#f3f6fa;border:1px solid #d6e0eb;border-radius:8px;scroll-margin-top:20px;}
+.guide-setup li::before {content:counter(guide-step);position:absolute;left:13px;top:14px;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#163c63;color:white;font-weight:700;font-size:.8rem;}

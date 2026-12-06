@@ -15,7 +15,7 @@ for(const page of pages){
             ${group('Flight Operations',[['/fleet/','Fleet'],['/network/','Route Network'],['/operations/','Live Operations'],['/bmacars/','BMAcars']])}
             ${group('Community',[['/roster','Pilot Roster'],['/events','Events']])}
             <li>${link('/news/','News')}</li>
-            <li>${link('/pilot-hub/','Crew Hub')}</li>
+            <li>${link('/pilot-hub/','Pilot Portal','bmv-portal')}</li>
             <li>${link('/join/','Join British Midland','bmv-join')}</li>
         </ul>
     </nav>
@@ -24,7 +24,7 @@ for(const page of pages){
  const pattern=/<header class="site-header(?: bmv-header)?">[\s\S]*?<\/header>/;
  if(!pattern.test(s))throw new Error('Header missing: '+page);
  s=s.replace(pattern,header.replace(/\r?\n/g,nl));
- if(!s.includes('/assets/css/navigation.css'))s=s.replace('</head>',`<link rel="stylesheet" href="/assets/css/navigation.css?v=1">${nl}<script src="/assets/js/navigation.js?v=1" defer></script>${nl}</head>`);
+ if(!s.includes('/assets/css/navigation.css'))s=s.replace('</head>',`<link rel="stylesheet" href="/assets/css/navigation.css?v=2">${nl}<script src="/assets/js/navigation.js?v=1" defer></script>${nl}</head>`);
  fs.writeFileSync(file,s);
 }
 console.log(`Updated navigation on ${pages.length} public pages.`);

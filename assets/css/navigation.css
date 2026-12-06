@@ -29,3 +29,6 @@
  .bmv-primary>li>.bmv-join{justify-content:center;margin-top:14px;padding:14px 20px}
 }
 @media print{.bmv-header{display:none}}
+.bmv-primary>li>a.bmv-portal {border:2px solid #8bc4f6;border-radius:30px;padding:12px 17px;letter-spacing:.03em;}
+.bmv-primary>li>a.bmv-portal:hover,.bmv-primary>li>a.bmv-portal.active {background:#d6ebff;color:#001a3a;border-color:#d6ebff;}
+@media(max-width:1000px){.bmv-primary>li>a.bmv-portal {justify-content:center;margin-top:12px;}}
