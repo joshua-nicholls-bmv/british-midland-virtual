@@ -9,6 +9,16 @@ const status = document.querySelector('#login-status');
 const heading = document.querySelector('#hub-title');
 let accessToken;
 let expiryTimer;
+let documentUrl;
+
+function closeDocument() {
+    if (!documentUrl) return;
+    document.querySelector('#pilot-document').hidden = true;
+    document.querySelector('#pilot-document-frame').removeAttribute('src');
+    document.querySelector('#pilot-document-save').removeAttribute('href');
+    URL.revokeObjectURL(documentUrl);
+    documentUrl = undefined;
+}
 
 async function request(path, options = {}, token) {
     return fetch(endpoint + path, {
@@ -27,6 +37,7 @@ function lock(message) {
     clearTimeout(expiryTimer);
     const previousToken = accessToken;
     accessToken = undefined;
+    closeDocument();
     form.reset();
     hub.hidden = true;
     gate.hidden = false;
@@ -99,6 +110,7 @@ function filterLiveries() {
 search.addEventListener('input', filterLiveries);
 aircraft.addEventListener('change', filterLiveries);
 filterLiveries();
+document.querySelector('#pilot-document-close')?.addEventListener('click', closeDocument);
 
 for (const button of document.querySelectorAll('[data-pilot-download]')) {
     button.addEventListener('click', async () => {
@@ -114,13 +126,17 @@ for (const button of document.querySelectorAll('[data-pilot-download]')) {
             if (!response.ok) throw Error('Download unavailable');
             const blob = await response.blob();
             if (token !== accessToken) return;
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
+            closeDocument();
+            documentUrl = URL.createObjectURL(new Blob([blob], {type: 'application/pdf'}));
+            const link = document.querySelector('#pilot-document-save');
+            link.href = documentUrl;
             link.download = filename.split('/').at(-1);
-            link.click();
-            setTimeout(() => URL.revokeObjectURL(url), 30000);
-            status.textContent = 'Download started.';
+            document.querySelector('#pilot-document-frame').src = documentUrl;
+            document.querySelector('#pilot-document').hidden = false;
+            const title = document.querySelector('#pilot-document-title');
+            title.textContent = button.textContent.replace(/^Read /, '');
+            title.focus();
+            status.textContent = '';
         } catch {
             if (token === accessToken) status.textContent = 'This download is unavailable. Please try again or contact the team.';
         } finally {

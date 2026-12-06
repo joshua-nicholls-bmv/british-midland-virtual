@@ -23,4 +23,8 @@
 .pilot-panel ol {list-style:decimal;padding-left:1.4em;}
 .pilot-panel li {margin-block:8px;}
 .pilot-page [hidden] {display:none !important;}
+.pilot-guide {border-top:1px solid var(--border);margin-top:28px;padding-top:16px;scroll-margin-top:24px;}
+.pilot-guide li {max-width:72ch;}
+.pilot-downloads button,#pilot-document-close {padding:8px 0;color:var(--bm-blue);text-decoration:underline;text-underline-offset:.2em;}
+#pilot-document-frame {display:block;width:100%;height:min(72vh,880px);border:1px solid var(--border);border-radius:8px;}
 @media(max-width:1000px){.pilot-page .pilot-hero {padding:40px 0;}}
