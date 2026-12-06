@@ -45,3 +45,5 @@
 .pilot-panel .guide-setup {counter-reset:guide-step;list-style:none;padding:0;display:grid;gap:12px;}
 .pilot-panel .guide-setup li {counter-increment:guide-step;position:relative;margin:0;padding:14px 14px 14px 49px;background:#f3f6fa;border:1px solid #d6e0eb;border-radius:8px;scroll-margin-top:20px;}
 .guide-setup li::before {content:counter(guide-step);position:absolute;left:13px;top:14px;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#163c63;color:white;font-weight:700;font-size:.8rem;}
+
+.guide-partner-logo {display:block;max-width:min(100%,230px);max-height:105px;width:auto;height:auto;object-fit:contain;margin-bottom:18px;border-radius:5px;}
