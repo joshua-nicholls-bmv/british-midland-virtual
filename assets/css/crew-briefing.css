@@ -69,3 +69,12 @@
 @media(max-width:560px){
  .pilot-page .guide-intro .guide-partner-logo {float:none;max-width:min(70%,190px);margin:0 0 18px;}
 }
+#first-flight-support {line-height:1.7;}
+#first-flight-support .guide-intro p {margin:0;max-width:62ch;}
+#first-flight-support .guide-contents {margin-block:24px 30px;}
+#first-flight-support .guide-step {padding-block:clamp(18px,3vw,28px);}
+#first-flight-support .guide-step h3 {margin:0 0 12px;scroll-margin-top:20px;}
+#first-flight-support .guide-step p {margin:0 0 16px;}
+#first-flight-support .guide-step p:last-child {margin-bottom:0;}
+#first-flight-support .guide-step li + li {margin-top:12px;}
+#first-flight-support .vatsim-advice {margin-top:24px;}
