@@ -41,6 +41,8 @@ function lock(message) {
     closeDocument();
     form.reset();
     hub.hidden = true;
+    closeCrewMenu();
+    resetCrewBriefing();
     gate.hidden = false;
     status.textContent = message;
     document.querySelector('#download-status').textContent = '';
@@ -82,6 +84,8 @@ form.addEventListener('submit', async event => {
         heading.textContent = profile.nickname ? `Welcome, ${profile.nickname}` : `Welcome, ${profile.pilot_id}`;
         gate.hidden = true;
         hub.hidden = false;
+        document.querySelector("#crew-pilot-id").textContent = profile.pilot_id;
+        loadCrewBriefing(accessToken);
         form.reset();
         expiryTimer = setTimeout(() => lock('Your session expired. Sign in again to continue.'), Number(session.expires_in || 3600) * 1000);
         heading.focus();
@@ -136,7 +140,7 @@ for (const button of document.querySelectorAll('[data-pilot-download]')) {
             document.querySelector('#pilot-document-frame').src = documentUrl;
             document.querySelector('#pilot-document').hidden = false;
             const title = document.querySelector('#pilot-document-title');
-            title.textContent = button.textContent.replace(/^Read /, '');
+            title.textContent = button.firstElementChild?.textContent ?? button.textContent;
             title.focus();
             status.textContent = '';
         } catch {
@@ -164,10 +168,53 @@ for (const link of document.querySelectorAll('[data-hub-link]')) {
     link.addEventListener('click', event => {
         if (!accessToken || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
         event.preventDefault();
-        history.pushState(null, '', hubRoutes[link.dataset.hubLink]);
+        history.pushState(null, '', link.getAttribute('href'));
         renderHubPage();
-        heading.focus();
+        closeCrewMenu();
+        const section = location.hash && document.getElementById(location.hash.slice(1));
+        if (section) section.scrollIntoView();
+        else heading.focus();
     });
 }
 addEventListener('popstate', renderHubPage);
 renderHubPage();
+
+const crewMenu = document.querySelector('.crew-menu-toggle');
+function closeCrewMenu() { crewMenu.setAttribute('aria-expanded','false'); }
+crewMenu.addEventListener('click', () => crewMenu.setAttribute('aria-expanded', String(crewMenu.getAttribute('aria-expanded') !== 'true')));
+const briefingDate = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC'});
+function resetCrewBriefing() {
+    for (const [kind,text] of [['notice','Checking for a current notice…'],['event','Checking the events calendar…']]) {
+        document.querySelector('#briefing-' + kind).textContent = text;
+        document.querySelector('#briefing-' + kind + '-date').hidden = true;
+    }
+}
+async function loadCrewBriefing(token) {
+    resetCrewBriefing();
+    const eventQuery = new URLSearchParams({select:'title,starts_at',starts_at:'gte.' + new Date().toISOString(),cancelled:'eq.false',order:'starts_at.asc',limit:'1'});
+    const items = [
+        {kind:'notice', endpoint:'/rest/v1/acars_operations_notice?id=eq.1&select=body,published_at', key:token, field:'body', date:'published_at', empty:'No current operations notice.', stale:true},
+        {kind:'event', endpoint:'/rest/v1/public_website_events?' + eventQuery, field:'title', date:'starts_at', empty:'No upcoming group flight is listed.'}
+    ];
+    await Promise.all(items.map(async item => {
+        const target = document.querySelector('#briefing-' + item.kind);
+        const dateElement = document.querySelector('#briefing-' + item.kind + '-date');
+        try {
+            const response = await request(item.endpoint, {}, item.key);
+            if (!response.ok) throw Error('Briefing unavailable');
+            const [row] = await response.json();
+            if (accessToken !== token) return;
+            const date = Date.parse(row?.[item.date]);
+            const fresh = !item.stale || Number.isFinite(date) && Date.now()-date <= 14*86400000;
+            const message = fresh && row?.[item.field]?.trim();
+            target.textContent = message || item.empty;
+            if (message && Number.isFinite(date)) {
+                dateElement.dateTime = new Date(date).toISOString();
+                dateElement.textContent = briefingDate.format(date) + ' UTC';
+                dateElement.hidden = false;
+            }
+        } catch {
+            if (accessToken === token) target.textContent = item.kind === 'event' ? 'Event information is temporarily unavailable.' : 'Operations notices are temporarily unavailable.';
+        }
+    }));
+}

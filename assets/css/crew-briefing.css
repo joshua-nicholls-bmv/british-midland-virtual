@@ -1,0 +1,28 @@
+.pilot-page:has(#pilot-resources:not([hidden])) .pilot-hero {background:var(--bm-blue);border-bottom-width:3px;padding-bottom:15px;}
+.pilot-page:has(#pilot-resources:not([hidden])) .pilot-hero h1 {font-size:1.65rem;letter-spacing:-.02em;}
+.pilot-page:has(#pilot-resources:not([hidden])) .pilot-hero p {display:none;}
+.crew-identity p {font-size:.85rem;margin-top:3px;font-weight:650;}
+.crew-menu-toggle {display:none;}
+.crew-briefing {padding:18px 22px!important;border:1px solid #d6e0eb;border-top:4px solid var(--bm-red);border-radius:12px;background:white;margin-bottom:18px;}
+.crew-briefing h2 {font-size:1.55rem;margin-bottom:12px;}
+.briefing-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:12px;}
+.briefing-grid article {padding:13px;background:#f3f6fa;border:1px solid #d6e0eb;border-radius:8px;overflow-wrap:anywhere;}
+.briefing-grid h3 {font-size:1rem;margin-bottom:8px;}
+.briefing-grid time,.briefing-grid a {display:block;margin-top:6px;font-size:.92rem;}
+#briefing-notice {white-space:pre-line;}
+.crew-actions {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;}
+.crew-actions a {display:inline-block;background:var(--bm-blue);color:white;font-weight:700;text-decoration:none;border-radius:8px;padding:11px 16px;}
+.crew-actions a:hover {background:#12365a;}
+.pilot-downloads button {display:flex;justify-content:space-between;gap:12px;align-items:center;text-decoration:none;}
+.pilot-downloads button span:last-child {color:#28527d;text-decoration:underline;text-align:right;}
+.pilot-guide :is(p,li,dl) {max-width:70ch;}
+.crew-avatar {display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;color:white;background:var(--bm-blue);font-weight:700;margin-bottom:7px;}
+.crew-support .pilot-grid article a {display:inline-block;margin-top:10px;font-weight:700;}
+.management-team-grid article {scroll-margin-top:24px;}
+.management-team-grid article:target {outline:2px solid var(--bm-red);outline-offset:2px;}
+@media(max-width:760px){
+ .pilot-page:has(#pilot-resources:not([hidden])) .pilot-hero {padding:22px 0 16px;}
+ .crew-menu-toggle {display:block;color:var(--bm-blue);background:white;border:1px solid #64788e;border-radius:8px;font-weight:700;padding:10px 14px;margin:12px 0;min-height:44px;}
+ .pilot-page .crew-menu-toggle[aria-expanded="false"] + .pilot-navigation {display:none;}
+ .crew-actions a {flex:1 1 145px;text-align:center;}
+}
