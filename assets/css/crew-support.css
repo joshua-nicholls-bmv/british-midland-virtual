@@ -1,0 +1,7 @@
+.pilot-navigation .crew-nav-group {display:flex;flex-direction:column;gap:2px;padding-top:8px;border-top:1px solid #ffffff35;margin-top:4px;}
+.pilot-navigation .crew-nav-group > p {color:#d4e1ef;font-size:.75rem;font-weight:700;padding:4px 12px;letter-spacing:.04em;}
+.crew-support-actions {display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-block:18px;}
+.crew-support-actions .primary-button {color:white;text-decoration:none;max-width:100%;white-space:normal;text-align:center;}
+.crew-support .pilot-grid article {background:#f4f7fb;}
+.crew-support-team {margin-top:20px;}
+@media(max-width:760px){.pilot-page .pilot-navigation {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));align-items:start;}.pilot-navigation .crew-nav-group {margin:0;min-width:0;}}
