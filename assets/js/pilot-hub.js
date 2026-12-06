@@ -16,6 +16,7 @@ function closeDocument() {
     document.querySelector('#pilot-document').hidden = true;
     document.querySelector('#pilot-document-frame').removeAttribute('src');
     document.querySelector('#pilot-document-save').removeAttribute('href');
+    document.querySelector('#pilot-document-open').removeAttribute('href');
     URL.revokeObjectURL(documentUrl);
     documentUrl = undefined;
 }
@@ -130,6 +131,7 @@ for (const button of document.querySelectorAll('[data-pilot-download]')) {
             documentUrl = URL.createObjectURL(new Blob([blob], {type: 'application/pdf'}));
             const link = document.querySelector('#pilot-document-save');
             link.href = documentUrl;
+            document.querySelector('#pilot-document-open').href = documentUrl;
             link.download = filename.split('/').at(-1);
             document.querySelector('#pilot-document-frame').src = documentUrl;
             document.querySelector('#pilot-document').hidden = false;
