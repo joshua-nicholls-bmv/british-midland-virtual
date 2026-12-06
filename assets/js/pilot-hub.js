@@ -151,8 +151,8 @@ for (const button of document.querySelectorAll('[data-pilot-download]')) {
     });
 }
 
-const hubRoutes = {"overview":"/pilot-hub/","liveries":"/pilot-hub/liveries/","library":"/pilot-hub/library/","sayintentions":"/pilot-hub/sayintentions/","vatsim":"/pilot-hub/vatsim/","team":"/pilot-hub/management-team/","support":"/pilot-hub/support/","firstFlight":"/pilot-hub/first-flight/"};
-const hubTitles = {"overview":"Overview","liveries":"Liveries","library":"Flight Documents","sayintentions":"SayIntentions.AI Guide","vatsim":"VATSIM First Flight Guide","team":"Meet the Management Team","support":"Crew Support","firstFlight":"First Flight Support"};
+const hubRoutes = {"overview":"/pilot-hub/","liveries":"/pilot-hub/liveries/","library":"/pilot-hub/library/","sayintentions":"/pilot-hub/sayintentions/","vatsim":"/pilot-hub/vatsim/","team":"/pilot-hub/management-team/","support":"/pilot-hub/support/","firstFlight":"/pilot-hub/first-flight/","bmacarsSetup":"/pilot-hub/bmacars-setup/"};
+const hubTitles = {"overview":"Overview","liveries":"Liveries","library":"Flight Documents","sayintentions":"SayIntentions.AI Guide","vatsim":"VATSIM First Flight Guide","team":"Meet the Management Team","support":"Crew Support","firstFlight":"First Flight Support","bmacarsSetup":"Getting Started with BMAcars"};
 function renderHubPage() {
     const path = location.pathname.replace(/(?:\/index\.html|\/?$)/, '/');
     const legacy = {'#liveries':'liveries','#pilot-library':'library','#manuals':'library','#sayintentions-guide':'sayintentions','#vatsim-guide':'vatsim'};
