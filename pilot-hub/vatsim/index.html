@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VATSIM First Flight Guide | Pilot Hub | British Midland Virtual</title>
-<link rel="stylesheet" href="/assets/css/base.css?v=6"><link rel="stylesheet" href="/assets/css/navigation.css?v=1"><link rel="stylesheet" href="/assets/css/pilot-hub.css?v=7">
+<link rel="stylesheet" href="/assets/css/base.css?v=6"><link rel="stylesheet" href="/assets/css/navigation.css?v=1"><link rel="stylesheet" href="/assets/css/pilot-hub.css?v=8">
 <script src="/assets/js/navigation.js?v=1" defer></script><script src="/assets/js/pilot-hub.js?v=7" defer></script></head>
 <body class="pilot-page">
 <header class="site-header bmv-header">
@@ -18,9 +18,9 @@
     </nav>
 </header>
 <main>
-<section class="pilot-hero"><div class="container"><h1>Pilot Hub</h1><p>Liveries, flight preparation and pilot resources for British Midland Group.</p></div></section>
+<section class="pilot-hero"><div class="container"><h1>Pilot Hub</h1><p>Your British Midland Group crew workspace for aircraft downloads, flight documents and pilot support.</p></div></section>
 <div class="container pilot-content">
-<section id="pilot-gate" class="pilot-panel"><h2>Sign in</h2><p>Use your active British Midland BMAcars account.</p>
+<section id="pilot-gate" class="pilot-panel"><h2>Crew sign-in</h2><p>Use your active British Midland BMAcars account.</p>
 <form id="pilot-login" method="post">
 <label for="pilot-id">Pilot ID</label><input id="pilot-id" name="pilot" required autocomplete="username" maxlength="32">
 <label for="pilot-password">Password</label><input id="pilot-password" name="password" type="password" required autocomplete="current-password">
@@ -29,7 +29,13 @@
 <noscript><p>Enable JavaScript to sign in to the Pilot Hub.</p></noscript></section>
 <div id="pilot-resources" hidden>
 <div class="pilot-toolbar"><h2 id="hub-title" tabindex="-1">Pilot resources</h2><button type="button" id="pilot-signout" class="primary-button">Sign out</button></div>
-<nav class="pilot-navigation" aria-label="Pilot Hub pages"><a href="/pilot-hub/" data-hub-link="overview">Overview</a><a href="/pilot-hub/liveries/" data-hub-link="liveries">Liveries</a><a href="/pilot-hub/library/" data-hub-link="library">Flight Documents</a><a href="/pilot-hub/sayintentions/" data-hub-link="sayintentions">SayIntentions.AI Guide</a><a href="/pilot-hub/vatsim/" data-hub-link="vatsim">VATSIM First Flight Guide</a><a href="/pilot-hub/management-team/" data-hub-link="team">Meet the Management Team</a></nav><section class="pilot-overview" data-hub-page="overview" hidden><h2>What would you like to do?</h2><div class="pilot-grid"><article><h3>Liveries</h3><a href="/pilot-hub/liveries/" data-hub-link="liveries">Liveries</a></article><article><h3>Flight Documents</h3><a href="/pilot-hub/library/" data-hub-link="library">Flight Documents</a></article><article><h3>SayIntentions.AI Guide</h3><a href="/pilot-hub/sayintentions/" data-hub-link="sayintentions">SayIntentions.AI Guide</a></article><article><h3>VATSIM First Flight Guide</h3><a href="/pilot-hub/vatsim/" data-hub-link="vatsim">VATSIM First Flight Guide</a></article><article><h3>Meet the Management Team</h3><a href="/pilot-hub/management-team/" data-hub-link="team">Meet the Management Team</a></article></div></section>
+<nav class="pilot-navigation" aria-label="Pilot Hub pages"><a href="/pilot-hub/" data-hub-link="overview">Overview</a><a href="/pilot-hub/liveries/" data-hub-link="liveries">Liveries</a><a href="/pilot-hub/library/" data-hub-link="library">Flight Documents</a><a href="/pilot-hub/sayintentions/" data-hub-link="sayintentions">SayIntentions.AI Guide</a><a href="/pilot-hub/vatsim/" data-hub-link="vatsim">VATSIM First Flight Guide</a><a href="/pilot-hub/management-team/" data-hub-link="team">Meet the Management Team</a></nav><section class="pilot-overview" data-hub-page="overview" hidden>
+<div class="crew-quicklinks"><h2>Quick links</h2><nav aria-label="Operational quick links"><a href="/network/">Route network</a><a href="/fleet/#fleet-status">Aircraft availability</a><a href="/events/">Upcoming events</a><a href="/bmacars/">BMAcars downloads</a></nav></div>
+<h2>Crew resources</h2><div class="pilot-grid"><article><h3>Liveries</h3><p>Find a livery by aircraft type or registration.</p><a data-hub-link="liveries" href="/pilot-hub/liveries/">Browse liveries</a></article>
+<article><h3>Flight Documents</h3><p>Read the SOP, fleet schedules and aircraft checklists.</p><a data-hub-link="library" href="/pilot-hub/library/">Open flight documents</a></article>
+<article><h3>SayIntentions.AI Guide</h3><p>Set up AI air traffic control and link British Midland Virtual.</p><a data-hub-link="sayintentions" href="/pilot-hub/sayintentions/">Read the SayIntentions guide</a></article>
+<article><h3>VATSIM First Flight Guide</h3><p>Set up vPilot and follow a worked flight from Birmingham to Alicante.</p><a data-hub-link="vatsim" href="/pilot-hub/vatsim/">Read the VATSIM guide</a></article>
+<article><h3>Meet the Management Team</h3><p>See who leads each department and what they look after.</p><a data-hub-link="team" href="/pilot-hub/management-team/">Meet the team</a></article></div></section>
 <section id="liveries" class="pilot-panel" data-hub-page="liveries" hidden><h2>Livery library</h2><p>Open the download page for installation instructions and add-on requirements.</p>
 <div class="pilot-filters"><label>Aircraft type<select id="livery-type"><option value="">All aircraft</option><option>A319</option><option>A320</option><option>A320neo</option><option>A321</option><option>A340</option><option>A350</option><option>ATR 72</option><option>Fokker 100</option></select></label>
 <label>Search by aircraft or registration<input type="search" id="livery-search" placeholder="For example, G-BMFD"></label></div>

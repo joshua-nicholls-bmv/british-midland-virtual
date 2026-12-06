@@ -50,3 +50,49 @@
 
 .management-team-grid article {border-top:3px solid var(--bm-blue);}
 .management-team-grid h3 {color:var(--bm-blue);}
+
+/* Crew workspace */
+.pilot-page {background:#edf1f6;color:#0b2440;}
+.pilot-page .pilot-hero {
+    background:linear-gradient(90deg,#00142ff5 10%,#001a3aed 38%,#001a3a35 100%),url('/assets/images/group/mainline-showcase.jpg') center 61%/cover;
+    border-bottom:4px solid var(--bm-red);
+    padding:126px 0 38px;
+}
+.pilot-page .pilot-hero h1 {font-size:clamp(2.4rem,5vw,4rem);letter-spacing:-.04em;}
+.pilot-page .pilot-hero p {max-width:58ch;color:#f0f5fb;}
+.pilot-content {max-width:1320px;padding-top:28px;}
+.pilot-page #pilot-gate {max-width:480px;padding:32px;box-shadow:0 8px 26px #001a3a13;}
+.pilot-page #pilot-login {gap:10px;}
+.pilot-page #pilot-login button {width:100%;margin-top:8px;}
+.pilot-page #pilot-resources {display:grid;grid-template-columns:245px minmax(0,1fr);align-items:start;gap:20px 28px;}
+.pilot-page .pilot-toolbar {grid-column:1/-1;background:#fff;border:1px solid #d6e0eb;border-radius:12px;padding:16px 22px;}
+.pilot-toolbar h2 {margin:0;font-size:clamp(1.35rem,2.4vw,1.85rem);}
+.pilot-page #pilot-signout {background:#fff;color:#001a3a;border:1px solid #64788e;box-shadow:none;min-height:44px;padding:8px 18px;}
+.pilot-page #pilot-signout:hover {background:#edf1f6;}
+.pilot-page .pilot-navigation {grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:3px;margin:0;padding:9px;border-radius:12px;background:var(--bm-blue);}
+.pilot-page .pilot-navigation a {line-height:1.3;padding:13px 12px;font-size:.94rem;}
+.pilot-page .pilot-navigation a:hover:not([aria-current]) {background:#ffffff20;}
+.pilot-page .pilot-navigation a[aria-current] {background:#fff;color:#001a3a;box-shadow:inset 4px 0 #b9242a;}
+.pilot-page #pilot-resources > [data-hub-page] {grid-column:2;grid-row:2;min-width:0;margin:0;}
+.pilot-page .pilot-panel {border-color:#d6e0eb;border-radius:12px;}
+.pilot-page .pilot-guide {margin:0;}
+.crew-quicklinks {border:1px solid #d6e0eb;background:#fff;border-radius:12px;padding:18px 22px;margin-bottom:24px;}
+.crew-quicklinks h2,.pilot-overview > h2 {font-size:1.35rem;margin-bottom:10px;}
+.crew-quicklinks nav {display:flex;flex-wrap:wrap;gap:8px 18px;}
+.crew-quicklinks a {font-weight:700;}
+.pilot-overview .pilot-grid article {display:flex;flex-direction:column;gap:9px;border-color:#d6e0eb;}
+.pilot-overview .pilot-grid article h3 {font-size:1.13rem;margin:0;}
+.pilot-overview .pilot-grid article a {font-weight:700;margin-top:auto;padding-top:8px;}
+.pilot-downloads {padding:0;list-style:none;}
+.pilot-downloads li {margin:0;border-bottom:1px solid #d6e0eb;}
+.pilot-downloads button {display:block;text-align:left;width:100%;padding:13px 8px;font-weight:700;}
+.pilot-downloads button:hover {background:#edf3fa;}
+.management-team-grid h4 {font-size:1.15rem;margin-bottom:6px;}
+.pilot-content :focus-visible {outline:3px solid #225d99;outline-offset:3px;}
+@media(max-width:1000px){.pilot-page .pilot-hero {padding:40px 0;}}
+@media(max-width:760px){
+    .pilot-page #pilot-resources {display:block;}
+    .pilot-page .pilot-navigation {margin:16px 0;flex-direction:row;flex-wrap:wrap;}
+    .pilot-page .pilot-navigation a {padding:11px 10px;}
+    .pilot-page .pilot-hero {background-position:center;}
+}
