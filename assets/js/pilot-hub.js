@@ -170,17 +170,3 @@ for (const link of document.querySelectorAll('[data-hub-link]')) {
 addEventListener('popstate', renderHubPage);
 renderHubPage();
 
-const vatsimSteps = [...document.querySelectorAll('[data-vatsim-step]')];
-const vatsimProgress = document.querySelector('#vatsim-progress');
-const vatsimCount = document.querySelector('#vatsim-count');
-function updateVatsimProgress() {
-    const completed = vatsimSteps.filter(step => step.checked).length;
-    vatsimProgress.value = completed;
-    vatsimCount.textContent = completed + ' of ' + vatsimSteps.length + ' complete';
-}
-for (const step of vatsimSteps) step.addEventListener('change', updateVatsimProgress);
-document.querySelector('#vatsim-reset').addEventListener('click', () => {
-    for (const step of vatsimSteps) step.checked = false;
-    updateVatsimProgress();
-});
-updateVatsimProgress();

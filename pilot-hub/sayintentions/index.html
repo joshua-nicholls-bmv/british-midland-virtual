@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SayIntentions.AI | Pilot Hub | British Midland Virtual</title>
-<link rel="stylesheet" href="/assets/css/base.css?v=6"><link rel="stylesheet" href="/assets/css/navigation.css?v=1"><link rel="stylesheet" href="/assets/css/pilot-hub.css?v=4">
-<script src="/assets/js/navigation.js?v=1" defer></script><script src="/assets/js/pilot-hub.js?v=4" defer></script></head>
+<link rel="stylesheet" href="/assets/css/base.css?v=6"><link rel="stylesheet" href="/assets/css/navigation.css?v=1"><link rel="stylesheet" href="/assets/css/pilot-hub.css?v=5">
+<script src="/assets/js/navigation.js?v=1" defer></script><script src="/assets/js/pilot-hub.js?v=5" defer></script></head>
 <body class="pilot-page">
 <header class="site-header bmv-header">
     <nav class="bmv-nav container" aria-label="Main navigation">
@@ -52,7 +52,7 @@
 <section id="pilot-library" class="pilot-panel" data-hub-page="library" hidden><h2>Pilot Library</h2>
 <nav class="pilot-jump" aria-label="ATC guides"><a href="/pilot-hub/sayintentions/" data-hub-link="sayintentions">SayIntentions.AI</a><a href="/pilot-hub/vatsim/" data-hub-link="vatsim">VATSIM</a></nav>
 <h3 id="manuals">Manuals and checklists</h3>
-<p>The British Midland SOP, Airbus checklist and Fokker 100 checklist are available in BMAcars while private storage is being set up.</p><p id="download-status" role="status" hidden></p>
+<p>The website document library is still being prepared. Use the BMAcars Pilot Portal for its currently bundled manuals.</p><p id="download-status" role="status" hidden></p>
 
 </section>
 <article class="pilot-guide pilot-panel" data-hub-page="sayintentions" hidden id="sayintentions-guide"><h3>SayIntentions.AI setup</h3><ol>
@@ -62,14 +62,36 @@
 <li><strong>Connect and fly.</strong> Launch Microsoft Flight Simulator, connect the SayIntentions client and check that your virtual airline selection is saved.</li>
 </ol></article>
 <article class="pilot-guide pilot-panel vatsim-guide" data-hub-page="vatsim" hidden id="vatsim-guide">
-<header><h2>Your first flight on VATSIM</h2><p>Use this checklist to get from setting up vPilot to logging your first British Midland flight.</p><a class="primary-button vatsim-download" href="https://vpilot.rosscarlson.dev/Download">Download vPilot</a></header>
-<div class="vatsim-progress"><label for="vatsim-progress">Preflight checklist</label><output id="vatsim-count" aria-live="polite">0 of 5 complete</output><progress id="vatsim-progress" max="5" value="0"></progress></div>
-<div class="vatsim-steps"><details open><summary>1. Get your VATSIM account ready</summary><div><p>Complete onboarding through the <a href="https://vatsim.net/docs/pilots/">VATSIM pilot resources</a>. Have your VATSIM ID and password ready for vPilot.</p><label><input type="checkbox" data-vatsim-step="0"> My VATSIM account is ready</label></div></details>
-<details><summary>2. Install vPilot and test your audio</summary><div><p>Install vPilot on your simulator PC. Open Settings, enter your VATSIM credentials, select your microphone and headset, and set a push-to-talk key you can reach easily. <a href="https://vpilot.rosscarlson.dev/Documentation">Read the vPilot documentation</a> if you need help.</p><label><input type="checkbox" data-vatsim-step="1"> vPilot is set up and my audio is ready</label></div></details>
-<details><summary>3. Prepare the flight offline</summary><div><p>Pick an aircraft you know, have your charts and route ready, and file your flight plan with VATSIM. Match the callsign on your British Midland dispatch plan in both your flight plan and vPilot.</p><label><input type="checkbox" data-vatsim-step="2"> My route, charts and callsign are ready</label></div></details>
-<details><summary>4. Connect from a gate or stand</summary><div><p>Load the simulator at a gate or parking stand, then connect vPilot. Check which controllers cover your airport, listen before transmitting and follow the <a href="https://vatsim.net/docs/policy/code-of-conduct/">VATSIM Code of Conduct</a>.</p><label><input type="checkbox" data-vatsim-step="3"> I know where to connect and how to find ATC</label></div></details>
-<details><summary>5. Track and log your flight</summary><div><p>Open BMAcars, select VATSIM as the ATC provider where offered, connect the simulator and start tracking. After arrival, review your debrief and submit the flight report.</p><label><input type="checkbox" data-vatsim-step="4"> I know how to track and submit the flight</label></div></details></div>
-<button type="button" id="vatsim-reset">Reset checklist</button>
+<header><h2>Your first VATSIM flight with British Midland</h2><p><strong>Birmingham (EGBB) to Alicante (LEAL)</strong><br>Example radio callsign: Midland Three One Whiskey Zulu</p>
+<p>Start with an aircraft you know and give yourself plenty of time at the gate. Already fly on VATSIM? Jump to the callsign and BMAcars notes below.</p>
+<a class="primary-button vatsim-download" href="https://vpilot.rosscarlson.dev/Download">Download vPilot</a></header>
+<nav class="pilot-jump" aria-label="VATSIM guide contents"><a href="#vatsim-before">Before connecting</a><a href="#vatsim-departure">Departure</a><a href="#vatsim-arrival">Arrival</a><a href="#vatsim-advisory">No ATC coverage</a><a href="#vatsim-log">Log the flight</a></nav>
+<h3 id="vatsim-before">Before you connect</h3>
+<p><strong>BMAcars generates a new callsign for each flight.</strong> MIDLAND31WZ is the spoken example here. Check your own dispatch plan and use the matching network callsign when filing and connecting in vPilot.</p>
+<p>Complete <a href="https://vatsim.net/docs/pilots/">VATSIM pilot onboarding</a> and set up your microphone, headset and push-to-talk key in vPilot. The <a href="https://vpilot.rosscarlson.dev/Documentation">vPilot documentation</a> walks through the settings.</p>
+<p>Load at a gate or stand, have your charts and flight plan ready, check which controller covers your position and listen before making your first call. <strong>Write down your clearance, taxi instructions and frequency changes. Take your time before reading them back.</strong></p>
+<h3 id="vatsim-departure">From the gate to departure</h3>
+<p>These are practice calls. Use the controller, runway and instructions for your actual session.</p>
+<dl class="radio-examples">
+<dt>Requesting clearance</dt><dd>“Birmingham Delivery, Midland Three One Whiskey Zulu, stand [number], information [letter], request IFR clearance to Alicante.”</dd>
+<dt>Ready to taxi</dt><dd>“Birmingham Ground, Midland Three One Whiskey Zulu, ready to taxi.” Read back the runway, taxi route and hold-short instruction you’re given.</dd>
+<dt>At the holding point</dt><dd>“Birmingham Tower, Midland Three One Whiskey Zulu, holding short runway [runway], ready for departure.” Wait for takeoff clearance.</dd>
+<dt>Changing frequency</dt><dd>Read back the frequency and callsign. On first contact with the next controller, give your callsign and relevant altitude or flight level.</dd>
+</dl>
+<p>If you miss an instruction, say <strong>“Say again for Midland Three One Whiskey Zulu.”</strong> If you only missed one part, ask for it: “Say again the taxi route.” Tell the controller if you need a moment or can’t comply.</p>
+<h3 id="vatsim-arrival">Arriving at Alicante</h3>
+<p>Brief the likely arrival and approach before descent. If ATC is online, make contact when instructed and write down the arrival, runway and any altitude or speed restrictions. Report your position if requested. Read back the landing clearance and call Ground when instructed after vacating.</p>
+<p>“Alicante Ground, Midland Three One Whiskey Zulu, runway vacated at [exit], request taxi to stand.”</p>
+<h3 id="vatsim-advisory">When there’s no ATC coverage</h3>
+<p>Check whether another controller covers the airport first. With no coverage, monitor the designated local advisory frequency or <strong>122.800</strong> where none is designated. Broadcast your intentions if another pilot could benefit or when in doubt. Say where you are, who you are and what you intend to do. An advisory call does not give you a clearance. <a href="https://vatsim.net/docs/policy/code-of-conduct/">VATSIM Code of Conduct (section B5)</a>.</p>
+<dl class="radio-examples">
+<dt>Departure</dt><dd>“Birmingham traffic, Midland Three One Whiskey Zulu, entering runway [runway] for departure, Birmingham.”</dd>
+<dt>Arrival</dt><dd>“Alicante traffic, Midland Three One Whiskey Zulu, [distance] miles final runway [runway], Alicante.”</dd>
+<dt>After landing</dt><dd>“Alicante traffic, Midland Three One Whiskey Zulu, runway [runway] vacated at [exit], Alicante.”</dd>
+</dl>
+<h3 id="vatsim-log">Log the flight</h3>
+<p>Select VATSIM as the ATC provider in BMAcars where offered, connect your simulator and start tracking before departure. At the stand in Alicante, review your debrief and submit the flight report.</p>
+<p class="vatsim-advice"><strong>Take your time, don’t be afraid to ask again, and have fun.</strong> The first flight is about getting comfortable with the radio. Give yourself room to learn.</p>
 </article>
 </div></div></main>
 <footer class="site-footer">
