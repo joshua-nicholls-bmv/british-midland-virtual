@@ -63,3 +63,9 @@
 .pilot-page #sayintentions-guide .guide-setup {gap:16px;}
 .pilot-page #sayintentions-guide .guide-setup li {padding-block:17px;}
 .pilot-page #sayintentions-guide .guide-setup li strong:first-child {display:block;margin-bottom:5px;}
+/* Keep the guide logo beside the introduction when there is room. */
+.pilot-page .guide-intro {display:flow-root;}
+.pilot-page .guide-intro .guide-partner-logo {float:right;max-width:min(32%,230px);margin:0 0 16px 24px;}
+@media(max-width:560px){
+ .pilot-page .guide-intro .guide-partner-logo {float:none;max-width:min(70%,190px);margin:0 0 18px;}
+}
