@@ -144,3 +144,28 @@ for (const button of document.querySelectorAll('[data-pilot-download]')) {
         }
     });
 }
+
+const hubRoutes = {"overview":"/pilot-hub/","liveries":"/pilot-hub/liveries/","planning":"/pilot-hub/planning/","library":"/pilot-hub/library/","sayintentions":"/pilot-hub/sayintentions/","vatsim":"/pilot-hub/vatsim/"};
+const hubTitles = {"overview":"Overview","liveries":"Liveries","planning":"Flight Planning","library":"Pilot Library","sayintentions":"SayIntentions.AI","vatsim":"VATSIM"};
+function renderHubPage() {
+    const path = location.pathname.replace(/(?:\/index\.html|\/?$)/, '/');
+    const legacy = {'#liveries':'liveries','#guides':'planning','#pilot-library':'library','#manuals':'library','#sayintentions-guide':'sayintentions','#vatsim-guide':'vatsim'};
+    const page = Object.keys(hubRoutes).find(key => key !== 'overview' && hubRoutes[key] === path) || legacy[location.hash] || 'overview';
+    for (const panel of document.querySelectorAll('[data-hub-page]')) panel.hidden = panel.dataset.hubPage !== page;
+    for (const link of document.querySelectorAll('.pilot-navigation a')) {
+        if (link.dataset.hubLink === page) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+    }
+    document.title = (page === 'overview' ? 'Pilot Hub' : hubTitles[page] + ' | Pilot Hub') + ' | British Midland Virtual';
+}
+for (const link of document.querySelectorAll('[data-hub-link]')) {
+    link.addEventListener('click', event => {
+        if (!accessToken || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+        event.preventDefault();
+        history.pushState(null, '', hubRoutes[link.dataset.hubLink]);
+        renderHubPage();
+        heading.focus();
+    });
+}
+addEventListener('popstate', renderHubPage);
+renderHubPage();

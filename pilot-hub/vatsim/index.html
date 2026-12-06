@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VATSIM | Pilot Hub | British Midland Virtual</title>
+<link rel="stylesheet" href="/assets/css/base.css?v=6"><link rel="stylesheet" href="/assets/css/navigation.css?v=1"><link rel="stylesheet" href="/assets/css/pilot-hub.css?v=3">
+<script src="/assets/js/navigation.js?v=1" defer></script><script src="/assets/js/pilot-hub.js?v=3" defer></script></head>
+<body class="pilot-page">
+<header class="site-header bmv-header">
+    <nav class="bmv-nav container" aria-label="Main navigation">
+        <a class="bmv-brand" href="/" aria-label="British Midland Virtual home"><img src="/assets/images/logo.png" alt="British Midland Virtual"></a>
+        <button class="bmv-menu-toggle" type="button" aria-expanded="false" aria-controls="bmv-primary-menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg><span>Menu</span></button>
+        <ul class="bmv-primary" id="bmv-primary-menu">
+            <li><details class="bmv-dropdown"><summary>Our Group</summary><ul class="bmv-submenu"><li><a href="/group/">Group Overview</a></li><li><a href="/group/#mainline">British Midland Virtual</a></li><li><a href="/group/#regional">British Midland Regional</a></li><li><a href="/group/#european-cargo">European Cargo Virtual</a></li><li><a href="/midland-aero-club/">Midland Aero Club</a></li><li><a href="/group/#executive">British Midland Executive</a></li></ul></details></li>
+            <li><details class="bmv-dropdown"><summary>Flight Operations</summary><ul class="bmv-submenu"><li><a href="/fleet/">Fleet</a></li><li><a href="/network/">Route Network</a></li><li><a href="/operations/">Live Operations</a></li><li><a href="/bmacars/">BMAcars</a></li></ul></details></li>
+            <li><details class="bmv-dropdown"><summary class="active">Community</summary><ul class="bmv-submenu"><li><a href="/pilot-hub/" class="active" aria-current="page">Pilot Hub</a></li><li><a href="/roster">Pilot Roster</a></li><li><a href="/events">Events</a></li></ul></details></li>
+            <li><a href="/news/">News</a></li>
+            <li><a href="/join/" class="bmv-join">Join British Midland</a></li>
+        </ul>
+    </nav>
+</header>
+<main>
+<section class="pilot-hero"><div class="container"><h1>Pilot Hub</h1><p>Liveries, flight preparation and pilot resources for British Midland Group.</p></div></section>
+<div class="container pilot-content">
+<section id="pilot-gate" class="pilot-panel"><h2>Sign in</h2><p>Use your active British Midland BMAcars account.</p>
+<form id="pilot-login" method="post">
+<label for="pilot-id">Pilot ID</label><input id="pilot-id" name="pilot" required autocomplete="username" maxlength="32">
+<label for="pilot-password">Password</label><input id="pilot-password" name="password" type="password" required autocomplete="current-password">
+<button type="submit" class="primary-button" disabled>Sign in</button>
+</form><p id="login-status" role="status"></p><p><a href="/contact/">Get account help</a> · <a href="/join/">Apply to British Midland</a></p>
+<noscript><p>Enable JavaScript to sign in to the Pilot Hub.</p></noscript></section>
+<div id="pilot-resources" hidden>
+<div class="pilot-toolbar"><h2 id="hub-title" tabindex="-1">Pilot resources</h2><button type="button" id="pilot-signout" class="primary-button">Sign out</button></div>
+<nav class="pilot-navigation" aria-label="Pilot Hub pages"><a href="/pilot-hub/" data-hub-link="overview">Overview</a><a href="/pilot-hub/liveries/" data-hub-link="liveries">Liveries</a><a href="/pilot-hub/planning/" data-hub-link="planning">Flight Planning</a><a href="/pilot-hub/library/" data-hub-link="library">Pilot Library</a><a href="/pilot-hub/sayintentions/" data-hub-link="sayintentions">SayIntentions.AI</a><a href="/pilot-hub/vatsim/" data-hub-link="vatsim">VATSIM</a></nav><section class="pilot-overview" data-hub-page="overview" hidden><h2>What would you like to do?</h2><div class="pilot-grid"><article><h3>Liveries</h3><a href="/pilot-hub/liveries/" data-hub-link="liveries">Liveries</a></article><article><h3>Flight Planning</h3><a href="/pilot-hub/planning/" data-hub-link="planning">Flight Planning</a></article><article><h3>Pilot Library</h3><a href="/pilot-hub/library/" data-hub-link="library">Pilot Library</a></article><article><h3>SayIntentions.AI</h3><a href="/pilot-hub/sayintentions/" data-hub-link="sayintentions">SayIntentions.AI</a></article><article><h3>VATSIM</h3><a href="/pilot-hub/vatsim/" data-hub-link="vatsim">VATSIM</a></article></div></section>
+<section id="liveries" class="pilot-panel" data-hub-page="liveries" hidden><h2>Livery library</h2><p>Open the download page for installation instructions and add-on requirements.</p>
+<div class="pilot-filters"><label>Aircraft type<select id="livery-type"><option value="">All aircraft</option><option>A319</option><option>A320</option><option>A320neo</option><option>A321</option><option>A340</option><option>A350</option><option>ATR 72</option><option>Fokker 100</option></select></label>
+<label>Search by aircraft or registration<input type="search" id="livery-search" placeholder="For example, G-BMFD"></label></div>
+<p id="livery-count" role="status"></p>
+<div class="pilot-grid"><article data-aircraft="A320neo"><p>A320neo</p><h3>FlyByWire A32NX · G-BMFD · The City of Wolverhampton</h3><a href="https://flightsim.to/addon/112485/british-midland-flybywire-a32nx">Open download page</a></article>
+<article data-aircraft="A350"><p>A350</p><h3>A350-1000 · G-BMLH · Sir Adrian Cadbury</h3><a href="https://flightsim.to/addon/113838/british-midland-a350-1000">Open download page</a></article>
+<article data-aircraft="A319"><p>A319</p><h3>Fenix A319 CFM SL · G-BMFI · The City of Lichfield</h3><a href="https://flightsim.to/addon/112484/british-midland-a319-fenix-cfm-sl">Open download page</a></article>
+<article data-aircraft="A320"><p>A320</p><h3>Fenix A320 · G-BMFB · The City of Coventry</h3><a href="https://flightsim.to/addon/112186/british-midland-virtual-fenix-a320">Open download page</a></article>
+<article data-aircraft="ATR 72"><p>ATR 72</p><h3>ATR 72-600</h3><a href="https://flightsim.to/addon/114517/british-midland-virtual-atr-72-600">Open download page</a></article>
+<article data-aircraft="Fokker 100"><p>Fokker 100</p><h3>Fokker 100 · G-BMRA · Tipton</h3><a href="https://flightsim.to/addon/114493/british-midland-virtual-fokker-100">Open download page</a></article>
+<article data-aircraft="ATR 72"><p>ATR 72</p><h3>ATR 72 · G-BMRV · The Market Town of Market Harborough</h3><a href="https://flightsim.to/addon/115458/british-midland-virtual-atr-72-g-bmrv-the-market-town-of-market-harborough">Open download page</a></article>
+<article data-aircraft="A321"><p>A321</p><h3>Fenix A321 CFM SL · G-BMFA · The City of Birmingham</h3><a href="https://flightsim.to/addon/112250/modern-british-midland-a321-cfm-sl">Open download page</a></article>
+<article data-aircraft="A320"><p>A320</p><h3>Fenix A320 · G-BMFE · The City of Leicester</h3><a href="https://flightsim.to/addon/115456/british-midland-virtual-g-bmfe-the-city-of-leicester">Open download page</a></article>
+<article data-aircraft="A321"><p>A321</p><h3>Fenix A321 · G-BMFF · The City of Nottingham</h3><a href="https://flightsim.to/addon/115455/british-midland-virtual-g-bmff-the-city-of-nottingham">Open download page</a></article>
+<article data-aircraft="A319"><p>A319</p><h3>Fenix A319 · G-BMFC · The City of Northampton</h3><a href="https://flightsim.to/addon/115454/british-midland-virtual-a319-g-bmfc-the-city-of-northampton">Open download page</a></article>
+<article data-aircraft="A350"><p>A350</p><h3>A350 · G-BMLI · Matthew Boulton</h3><a href="https://flightsim.to/addon/115689/british-midland-virtual-a350-g-bmli-matthew-boulton">Open download page</a></article>
+<article data-aircraft="A350"><p>A350</p><h3>A350 · G-BMLJ · James Watt</h3><a href="https://flightsim.to/addon/115690/british-midland-virtual-a350-g-bmlj-james-watt">Open download page</a></article>
+<article data-aircraft="A340"><p>A340</p><h3>Aerosoft A340-600 · European Cargo</h3><a href="https://flightsim.to/addon/105819/aerosoft-a340-600-european-cargo">Open download page</a></article></div></section>
+<section id="guides" class="pilot-panel" data-hub-page="planning" hidden><h2>Flight preparation</h2>
+<ol><li>Use the <a href="/network/">Network directory</a> to choose a route and check the assigned aircraft or fleet class.</li><li>Check your registration under <a href="/fleet/#fleet-status">live fleet status</a> and install the matching livery.</li><li>Prepare your briefing in SimBrief where required. Open BMAcars and connect Microsoft Flight Simulator 2024 before starting tracking.</li><li>After arrival, review your debrief and submit your flight report in BMAcars.</li></ol>
+</section>
+<section id="pilot-library" class="pilot-panel" data-hub-page="library" hidden><h2>Pilot Library</h2>
+<nav class="pilot-jump" aria-label="ATC guides"><a href="/pilot-hub/sayintentions/" data-hub-link="sayintentions">SayIntentions.AI</a><a href="/pilot-hub/vatsim/" data-hub-link="vatsim">VATSIM</a></nav>
+<h3 id="manuals">Manuals and checklists</h3>
+<p>The British Midland SOP, Airbus checklist and Fokker 100 checklist are available in BMAcars while private storage is being set up.</p><p id="download-status" role="status" hidden></p>
+
+</section>
+<article class="pilot-guide pilot-panel" data-hub-page="sayintentions" hidden id="sayintentions-guide"><h3>SayIntentions.AI setup</h3><ol>
+<li><strong>Install the client.</strong> Create a <a href="https://www.sayintentions.ai/">SayIntentions.AI</a> account and install the latest client.</li>
+<li><strong>Link British Midland.</strong> In the SayIntentions Pilot Portal, open <strong>Settings → Virtual Airline</strong>. Select <strong>British Midland Virtual</strong> and save.</li>
+<li><strong>Request your 10% discount.</strong> Contact Joshua (BMA0001, COO) on the British Midland Discord before paying. New subscribers enter the code at Stripe checkout. Existing subscribers with auto-renew can contact SayIntentions support after receiving the code to ask for it to be applied from the next billing cycle.</li>
+<li><strong>Connect and fly.</strong> Launch Microsoft Flight Simulator, connect the SayIntentions client and check that your virtual airline selection is saved.</li>
+</ol></article>
+<article class="pilot-guide pilot-panel" data-hub-page="vatsim" hidden id="vatsim-guide"><h3>Your first VATSIM flight</h3><ol>
+<li><strong>Prepare offline.</strong> Choose an aircraft you can operate, read the relevant charts and have a route ready. Complete the pilot onboarding through the <a href="https://vatsim.net/docs/pilots/">VATSIM pilot resources</a> and install a supported pilot client.</li>
+<li><strong>Match your callsign.</strong> Use the callsign shown on your British Midland dispatch plan. Use the same callsign in your flight plan and pilot client. Check your assigned callsign before connecting, particularly for Regional, Cargo and unscheduled flights.</li>
+<li><strong>Start at a stand.</strong> Load at a gate or parking position before connecting. Check which controllers are online, listen before transmitting and have your route and charts to hand. Follow the <a href="https://vatsim.net/docs/policy/code-of-conduct/">VATSIM Code of Conduct</a> and controller instructions.</li>
+<li><strong>Record the flight.</strong> In BMAcars, choose VATSIM as the ATC provider where offered, connect the simulator and start tracking. Submit your flight report after arrival.</li>
+</ol></article>
+</div></div></main>
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div class="footer-brand"><img src="/assets/images/logo.png" alt="British Midland Virtual"><p>The Heart of Britain.<br>Connected to the World.</p></div>
+        <div><h4>Explore</h4><ul>
+            <li><a href="/vision/">Our Vision</a></li>
+            <li><a href="/fleet/">Fleet</a></li>
+            <li><a href="/network/">Network</a></li>
+            <li><a href="/operations/">Live Operations</a></li>
+            <li><a href="/bmacars/">BMAcars</a></li>
+            <li><a href="/news/">News</a></li>
+        </ul></div>
+        <div><h4>Community</h4><ul>
+            <li><a href="/join/">Join British Midland</a></li>
+            <li><a href="/roster/">Pilot Roster</a></li>
+            <li><a href="/events/">Events</a></li>
+            <li><a href="https://discord.gg/SU2WzHXWSz" target="_blank" rel="noopener">Discord</a></li>
+            <li><a href="/partnerships/">Partnerships</a></li>
+        </ul></div>
+        <div><h4>Company</h4><ul>
+            <li><a href="/policies/">Policies &amp; Operations</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Membership</a></li>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="/management/">Management Portal</a></li>
+        </ul></div>
+    </div>
+    <div class="footer-bottom"><div class="container footer-bottom-content"><p>© 2026 British Midland Virtual. All rights reserved.</p><p>Inspired by the heritage of British Midland.</p></div></div>
+</footer>
+</body></html>
