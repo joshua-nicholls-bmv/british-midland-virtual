@@ -47,3 +47,6 @@
 .radio-examples dd {margin:2px 0 12px;}
 .radio-examples dd:last-child {margin-bottom:0;}
 .vatsim-advice {border-left:4px solid var(--bm-red);padding:10px 14px;}
+
+.management-team-grid article {border-top:3px solid var(--bm-blue);}
+.management-team-grid h3 {color:var(--bm-blue);}

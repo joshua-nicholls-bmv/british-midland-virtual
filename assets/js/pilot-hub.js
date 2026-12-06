@@ -147,8 +147,8 @@ for (const button of document.querySelectorAll('[data-pilot-download]')) {
     });
 }
 
-const hubRoutes = {"overview":"/pilot-hub/","liveries":"/pilot-hub/liveries/","library":"/pilot-hub/library/","sayintentions":"/pilot-hub/sayintentions/","vatsim":"/pilot-hub/vatsim/"};
-const hubTitles = {"overview":"Overview","liveries":"Liveries","library":"Pilot Library","sayintentions":"SayIntentions.AI","vatsim":"VATSIM"};
+const hubRoutes = {"overview":"/pilot-hub/","liveries":"/pilot-hub/liveries/","library":"/pilot-hub/library/","sayintentions":"/pilot-hub/sayintentions/","vatsim":"/pilot-hub/vatsim/","team":"/pilot-hub/management-team/"};
+const hubTitles = {"overview":"Overview","liveries":"Liveries","library":"Flight Documents","sayintentions":"SayIntentions.AI Guide","vatsim":"VATSIM First Flight Guide","team":"Meet the Management Team"};
 function renderHubPage() {
     const path = location.pathname.replace(/(?:\/index\.html|\/?$)/, '/');
     const legacy = {'#liveries':'liveries','#pilot-library':'library','#manuals':'library','#sayintentions-guide':'sayintentions','#vatsim-guide':'vatsim'};
