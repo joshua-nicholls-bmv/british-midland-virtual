@@ -4,7 +4,7 @@
 <title>Midland Connect | British Midland Virtual</title>
 <meta name="theme-color" content="#061b33"><meta name="apple-mobile-web-app-title" content="Midland Connect">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="leaflet.css"><script defer src="leaflet.js"></script><link rel="stylesheet" href="connect.css?v=14"><script defer src="connect.js?v=14"></script><script defer src="map.js?v=14"></script><script defer src="operations.js?v=14"></script><script defer src="ground.js?v=14"></script><script defer src="radios.js?v=14"></script><script defer src="progress.js?v=14"></script><script defer src="arrival.js?v=14"></script><script defer src="deck.js?v=14"></script><script defer src="hub.js?v=14"></script><script defer src="radar.js?v=14"></script></head>
+<link rel="stylesheet" href="leaflet.css"><script defer src="leaflet.js"></script><link rel="stylesheet" href="connect.css?v=15"><script defer src="connect.js?v=15"></script><script defer src="map.js?v=15"></script><script defer src="operations.js?v=15"></script><script defer src="ground.js?v=15"></script><script defer src="radios.js?v=15"></script><script defer src="progress.js?v=15"></script><script defer src="arrival.js?v=15"></script><script defer src="deck.js?v=15"></script><script defer src="hub.js?v=15"></script><script defer src="radar.js?v=15"></script><script defer src="flight-mail.js?v=15"></script></head>
 <body>
 <header><button hidden id="menu" aria-label="Toggle navigation">☰</button><div class="brand"><img src="/apple-touch-icon.png" alt="">Midland <b>Connect</b></div><time id="clock"></time><button id="mode">Day mode</button><button id="exit" hidden>Sign out</button></header>
 <main>
@@ -17,7 +17,7 @@
 <div id="app" hidden>
 <div class="row"><strong id="who"></strong><span id="status" role="status"></span><button id="notesButton">Scratchpad</button><button id="refresh">Refresh</button></div>
 <dialog id="scratch"><div class="row"><h2>VATSIM notes</h2><button id="closePad">Done</button></div><p id="notesState"></p><div id="padFields"></div><button id="clearPad">Clear notes</button></dialog><div id="strip" class="row"></div>
-<aside id="flightAlert" hidden><strong id="alertText" role="status"></strong><button id="alertOpen">Arrival</button><button id="alertDismiss">Dismiss</button></aside><section id="home"><div id="cockpit"><div class="photo"><small id="source"></small><h1 id="route"></h1><p id="airframe"></p><div id="deckActions"></div></div>
+<button id="mailAlert" hidden></button><aside id="flightAlert" hidden><strong id="alertText" role="status"></strong><button id="alertOpen">Arrival</button><button id="alertDismiss">Dismiss</button></aside><section id="home"><div id="cockpit"><div class="photo"><small id="source"></small><h1 id="route"></h1><p id="airframe"></p><div id="deckActions"></div></div>
 <article id="dispatcher">
 <div class="deskTop"><img id="karlos" alt="" width="98" height="92"><div><small>Midland dispatch</small><h2>Ask Karlos</h2></div></div>
 <div id="bubble"><p id="dispatchReply" role="status"></p><button id="dispatchGo"></button></div>
@@ -50,7 +50,8 @@
 <div class="dlHead"><div><small>British Midland · Datalink</small><h2>ACARS / TELEX</h2></div><span id="dlFlight"></span></div>
 <div class="dlLayout"><div class="dlBox">
 <div class="dlTitle"><span>Downlink</span><span>01</span></div>
-<div class="dlKeys"><button id="wxKey" aria-pressed="true" aria-controls="wxPanel">Weather &amp; ATIS</button><button id="managementButton" aria-pressed="false" aria-controls="mgmtForm">Company ACARS Message</button></div>
+<div class="dlKeys"><button id="wxKey" aria-pressed="true" aria-controls="wxPanel">Weather &amp; ATIS</button><button id="managementButton" aria-pressed="false" aria-controls="mgmtForm">Company ACARS Message</button><button id="flightKey" aria-controls="airForm" aria-pressed="false">Flight to flight</button></div>
+<form hidden id="airForm"><div class="dlLine" id="airFrom"></div><label>To aircraft<select id="airTo" required></select></label><label>Message<textarea id="airText" rows="4" maxlength="500" required placeholder="Enter flight message"></textarea></label><button id="airSend" class="primary">Send to aircraft</button><p id="airStatus" role="status"></p></form>
 <form hidden id="mgmtForm"><div class="dlLine">TO / BMA MANAGEMENT</div><label>Message text<textarea id="mgmtText" required maxlength="800" rows="5" placeholder="Enter company message" aria-describedby="dlCount"></textarea></label><div class="dlMeta"><span>Management Discord</span><span id="dlCount">0 / 800</span></div><button class="primary">Send company message</button><p id="delivery" role="status"></p></form>
 <div id="wxPanel"><div class="dlLine">TO / BMA DISPATCH</div><div class="stations"></div>
 <form id="sendWx" class="request"><label>Station ICAO<input id="destination" required maxlength="4" pattern="[A-Za-z]{4}" placeholder="EFRO" autocapitalize="characters"></label><label>Report<select id="kind"><option value="metar">METAR</option><option value="taf">TAF</option><option value="both">METAR + TAF</option><option value="atis">VATSIM ATIS</option></select></label><button class="primary">Send request</button></form>

@@ -278,3 +278,10 @@ body.radarOpen{overflow:hidden}
 @media(max-width:740px){#mapPanel>.row h2{display:none}#mapPanel>.row button{flex:auto;padding-inline:7px}#app #mapFrame #chart{height:55dvh}}
 
 #sectorNext{top:8px;bottom:auto;max-width:190px}#sectorNext button{width:100%;font-size:.8rem}#mapFrame:has(#stationDesk:not([hidden])) #sectorNext{display:none}
+#flightKey{grid-column:1/-1}
+#airForm{padding:0}
+#airTo,#airText{width:100%;padding:12px;margin:8px 0;border-radius:9px;display:block;max-width:100%;font:inherit}
+#airText{resize:vertical}
+#telex #mail small{display:block;margin:6px 0}
+#telex #mail article button+button{margin-left:6px}
+#mailAlert{background:#0e5171;color:#fff;width:100%;margin:8px 0}

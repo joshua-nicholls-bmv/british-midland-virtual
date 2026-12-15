@@ -90,8 +90,7 @@ const radioPanel=(()=>{
                         changed:atis&&prev!==undefined&&prev!==version,
                         sites:(sites.get(c.callsign)||[]).filter(coords).map(t=>({lat:t.latDeg,lon:t.lonDeg}))});
                 }
-                const traffic=new Set(d.pilots.map(p=>String(p.callsign||'').toUpperCase()).filter(c=>/^BMA[A-Z0-9]+$/.test(c)));
-                feed={time,rows,traffic,sites:tx.length>0};
+                feed={time,rows,sites:tx.length>0};
             }catch{if(current===pilot)feed=null;}
             finally{if(current===pilot){loading=null;render();if(overlay)movingMap.draw();}}
         })();

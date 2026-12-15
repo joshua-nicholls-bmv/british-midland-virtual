@@ -149,14 +149,16 @@ function stations(s){
     }
 }
 function mailbox(s){
-    const messages=(s.messages||[]).filter(m=>s.sent||m.kind!=='management');
-    const unread=messages.filter(m=>m.reports&&!m.read).length;
+    const air=s.airMail||[];
+    const messages=[...(s.messages||[]).filter(m=>s.sent||m.kind!=='management'),...air.filter(m=>m.out===!!s.sent)].sort((a,b)=>b.time-a.time);
+    const unread=(s.messages||[]).filter(m=>m.reports&&!m.read).length+air.filter(m=>!m.out&&!m.acknowledged).length;
     write('dlUnread',unread+' unread');$('unread').hidden=!unread;write('unread',unread);
     $('inboxTab').setAttribute('aria-pressed',String(!s.sent));
     $('sentTab').setAttribute('aria-pressed',String(!!s.sent));
     write('mail','');
     for(const m of messages){
         const card=add('mail','article','');
+        if(m.kind==='air'){flightMail.card(card,m);continue;}
         const title=document.createElement('small');
         title.textContent=(s.sent?'TO BMA DISPATCH':'FROM BMA DISPATCH')+(m.kind==='atis'?' / ATIS ':' / WX ')+m.id+' / '+timeLabel(s.sent?m.time:m.received||m.time);
         const body=document.createElement('p');
@@ -172,7 +174,7 @@ function mailbox(s){
             ack.onclick=()=>{m.read=true;mailbox(s);};card.append(ack);
         }
     }
-    if(!messages.length)add('mail','p',s.sent?'No downlinks sent this session.':'No uplinks received. Request weather or ATIS to begin.');
+    if(!messages.length)add('mail','p',s.sent?'No downlinks sent this session.':'No messages received yet.');
 }
 async function requestWeather(telex,report='metar'){
     const s=current;
