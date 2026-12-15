@@ -4,7 +4,7 @@
 <title>Midland Connect | British Midland Virtual</title>
 <meta name="theme-color" content="#061b33"><meta name="apple-mobile-web-app-title" content="Midland Connect">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="connect.css?v=2"><script defer src="connect.js?v=2"></script></head>
+<link rel="stylesheet" href="connect.css?v=3"><script defer src="connect.js?v=3"></script><script defer src="map.js?v=1"></script></head>
 <body>
 <header><div class="brand"><img src="/apple-touch-icon.png" alt="">Midland <b>Connect</b></div><time id="clock"></time><button id="mode">Day mode</button><button id="exit" hidden>Sign out</button></header>
 <main>
@@ -24,11 +24,15 @@
 <section id="briefing" hidden><div class="row"><h2>Dispatch briefing</h2><button id="releaseLabel">Refresh briefing</button></div>
 <p id="releaseStatus" role="status"></p><div id="release"></div>
 <label hidden id="consent"><input type="checkbox" id="reviewed"> I have reviewed this dispatch briefing.</label>
-<button hidden id="accept" class="primary" disabled>Accept briefing</button></section><section id="flight" hidden><h2>Live flight</h2><p id="heartbeat"></p><div class="grid" id="metrics"></div></section>
+<button hidden id="accept" class="primary" disabled>Accept briefing</button></section><section id="flight" hidden><div class="row"><h2>Flight map</h2><button id="fit">Fit route</button><button id="follow" disabled>Follow</button><button id="farther" aria-label="Zoom out">−</button><button id="closer" aria-label="Zoom in">+</button></div>
+<canvas id="chart" aria-label="North-up flight map. Drag to pan."></canvas>
+<div class="row legend"><span id="course"></span><span id="flown">Recorded track</span><span>North up · Natural Earth</span></div>
+<p id="mapInfo"></p><h2>Live flight</h2><p id="heartbeat"></p><div class="grid" id="metrics"></div></section>
 <section id="roster" hidden><h2>My roster</h2><p>Last synced from ACARS · UK time</p><div id="legs"></div></section>
 <section id="library" hidden><h2>Flight documents</h2><p>Select a document to read or download.</p><div id="documents" class="grid"></div><p role="status" id="docStatus"></p><a hidden id="open" target="_blank" rel="noopener">Open PDF ↗</a> <a hidden id="save">Download PDF</a></section>
-<nav aria-label="Connect"><button data-page="home" aria-current="page">Home</button><button data-page="briefing">Briefing</button><button data-page="flight">Live</button><button data-page="roster">Roster</button><button data-page="library">Documents</button></nav>
+<nav aria-label="Connect"><button data-page="home" aria-current="page">Home</button><button data-page="briefing">Briefing</button><button data-page="flight">Map</button><button data-page="roster">Roster</button><button data-page="library">Documents</button></nav>
 </div>
 <footer><a href="/pilot-hub/">Pilot Portal</a><details><summary>Install on iPad</summary><p>In Safari choose Share, then Add to Home Screen. Enable Open as Web App if offered and tap Add.</p></details><span>Flight simulation only</span></footer>
 </main></body></html>
+
 

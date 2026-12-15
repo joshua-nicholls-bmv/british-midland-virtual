@@ -28,6 +28,7 @@ function view(page){
         else button.removeAttribute('aria-current');
     }
     if(page==='briefing')getRelease();
+    if(page==='flight'){movingMap.update();if(!current.release)getRelease();}
     window.scrollTo(0,0);
 }
 for(const b of document.querySelectorAll('[data-page]')) b.onclick=()=>view(b.dataset.page);
@@ -67,6 +68,7 @@ function closeDoc(){
 function lock(message){
     const old=current;
     current=null;
+    movingMap.clear();
     resetRelease();
     clearTimeout(expiry);clearTimeout(renew);
     closeDoc();
@@ -154,7 +156,7 @@ async function refresh(full=false){
         catch(e){if(e.message==='401'&&s===current)lock('Session expired. Sign in again.');return null;}
     }
     const owner='&owner_id=eq.'+encodeURIComponent(s.uid);
-    const tasks=[query('active_flights?select=flight_number,departure,arrival,aircraft,registration,flight_phase,last_heartbeat,altitude,ground_speed,vertical_speed,heading,atc_callsign,flight_purpose&status=eq.ACTIVE&pilot_id=eq.'+encodeURIComponent(s.pilot)+'&order=last_heartbeat.desc.nullslast&limit=1')];
+    const tasks=[query('active_flights?select=id,latitude,longitude,flight_number,departure,arrival,aircraft,registration,flight_phase,last_heartbeat,altitude,ground_speed,vertical_speed,heading,atc_callsign,flight_purpose&status=eq.ACTIVE&pilot_id=eq.'+encodeURIComponent(s.pilot)+'&order=last_heartbeat.desc.nullslast&limit=1')];
     if(full||!s.loaded||Date.now()-s.loaded>=120000)tasks.push(
         query('acars_filed_flight_plans?select=flight_number,departure,arrival,aircraft,registration,expected_block_minutes,filed_at'+owner+'&order=filed_at.desc&limit=1'),
         query('acars_shared_rosters?select=legs,sharing_enabled'+owner+'&limit=1'),
@@ -177,7 +179,8 @@ async function refresh(full=false){
     s.busy=false;
     $('refresh').disabled=false;
     render(s);
-    if(full&&!briefing.hidden)getRelease();
+    movingMap.update();
+    if(full&&(!$('briefing').hidden||!$('flight').hidden))getRelease();
 }
 $('refresh').onclick=()=>refresh(true);
 document.addEventListener('visibilitychange',()=>{if(current&&!document.hidden){render(current);refresh(true);}});
@@ -266,7 +269,7 @@ async function getRelease(){
         resetRelease();s.release=null;
         planSummary(s);
         write('releaseStatus',e.message==='404'?'Briefing sync is awaiting activation. Continue on desktop ACARS.':'Briefing unavailable. Refresh or use desktop ACARS.');
-    }finally{s.reading=false;}
+    }finally{s.reading=false;movingMap.draw();}
 }
 $('reviewed').onchange=()=>$('accept').disabled=!$('reviewed').checked;
 $('releaseLabel').onclick=getRelease;

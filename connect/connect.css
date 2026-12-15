@@ -39,3 +39,12 @@ footer{font-size:.87rem;gap:20px;margin-top:22px}#notice{white-space:pre-line}
 #reviewed{width:24px;height:24px;min-height:24px;margin:0;flex:none}
 #accept:disabled{background:var(--line);color:var(--ink)}
 @media(max-width:480px){nav button{padding:5px 2px;font-size:.75rem}nav button:last-child{flex:1.55}}
+#chart{display:block;width:100%;height:clamp(300px,53dvh,720px);touch-action:none;border:1px solid var(--line);border-radius:14px;cursor:grab}
+#chart:active{cursor:grabbing}
+#flight h2{margin-right:auto}
+#flight button[aria-pressed=true]{background:#245885;color:white}
+.legend{margin:10px 0;font-size:.82rem;color:var(--muted)}
+.legend span:last-child{margin-left:auto}
+#course:before,#flown:before{content:"";display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:7px;background:#ff83da}
+#flown:before{background:#52d9ed}.day #course:before{background:#a31178}.day #flown:before{background:#006d82}
+@media(max-width:580px){#flight h2{width:100%}#flight button{padding:9px 12px}}
