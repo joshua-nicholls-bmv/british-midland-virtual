@@ -1,0 +1,35 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{--bg:#07192c;--panel:#112a44;--ink:#f1f6fc;--muted:#afc5db;--line:#2b465e;--link:#a6d6ff;color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+body.day{--bg:#e2eaf1;--panel:#f7fafc;--ink:#062444;--muted:#405e78;--line:#bdccda;--link:#144e85;color-scheme:light}
+header,.row,footer,nav,.brand{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,nav{background:#061b33;color:white;padding:14px 4%;border-bottom:1px solid #304760}
+header{padding-top:max(14px,env(safe-area-inset-top))}
+.brand{font-size:1.23rem;font-weight:750;gap:5px;letter-spacing:-.6px;margin-right:auto}
+.brand b{font-weight:400}.brand img{width:42px;border-radius:9px;margin-right:6px}
+time,#strip,#metrics{font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:46px;padding:10px 15px}
+button,summary{cursor:pointer;font-weight:600}
+header button,nav button{background:#133350;border-color:#35546f}
+button:disabled{opacity:.65}button:hover{border-color:#7cb1ec}
+main{width:min(92%,1160px);margin:clamp(16px,4vw,50px) auto;padding-bottom:115px}
+#gate{display:grid;grid-template-columns:1.45fr 1fr;background:var(--panel);border-radius:20px;overflow:hidden}
+.photo{color:white;background:linear-gradient(90deg,#011936eb,transparent 93%),url('/assets/images/group/portal-sunset.png') center 47%/cover;padding:clamp(24px,5vw,66px);border-radius:16px;display:flex;flex-direction:column;justify-content:end}
+#gate .photo{border-radius:0;min-height:260px}
+small{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.photo small,.photo p{color:#e3edfa}.photo small:before{content:'';display:block;width:40px;height:4px;background:#ef3845;margin-bottom:14px}
+h1{font-size:clamp(1.85rem,4.6vw,3.7rem);letter-spacing:-.045em;line-height:1.12;margin:16px 0 4px}
+h2{margin:0}p,footer,#status{color:var(--muted);margin:10px 0;overflow-wrap:anywhere}
+form{padding:clamp(24px,4vw,48px)}label,input,.primary{display:block;width:100%;margin-top:10px}
+input{background:var(--bg)}.primary{background:#c02731;color:white;border:none;margin-top:22px}
+.row{margin-bottom:16px}#who,footer a{margin-right:auto}
+#strip,article,#legs .row{border:1px solid var(--line);background:var(--panel);padding:20px;border-radius:14px;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,244px),1fr));gap:14px;margin:16px 0}
+article strong{display:block;font-size:1.6rem;margin-top:8px}
+a{color:var(--link);font-weight:600;text-underline-offset:4px;display:inline-block;padding:10px 0;margin-right:14px}
+nav{position:fixed;bottom:0;left:0;width:100%;justify-content:center;flex-wrap:nowrap;padding-bottom:max(14px,env(safe-area-inset-bottom));border-top:1px solid #304760}
+nav button{flex:1;max-width:220px;border:none;background:transparent;color:#ccddf0}
+nav [aria-current]{background:#204769;box-shadow:inset 0 -3px #f4474d;color:white}
+footer{font-size:.87rem;gap:20px;margin-top:22px}#notice{white-space:pre-line}
+@media(max-width:760px){#gate{grid-template-columns:1fr}header{gap:7px}.brand{font-size:1.05rem}header button,nav button,time{font-size:.82rem;padding:7px}nav{gap:2px;padding-inline:1%}footer{gap:12px}#strip{font-size:.88rem}#gate .photo{min-height:215px}}
+
