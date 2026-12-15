@@ -131,6 +131,7 @@ function reportText(item){
         old?'⚠ Check report age':null,item.raw,item.type==='metar'?decodeMetar(item.raw):null].filter(Boolean).join('\n');
 }
 function stations(s){
+    write('dlFlight',[s.pilot,s.live?.flight_number,...(s.airports||[]).filter(Boolean)].filter(Boolean).join('  /  '));
     const b=s.release?.briefing;
     const [dep,arr]=s.airports?.[0]?s.airports:[b?.Departure,b?.Arrival];
     const alt=b&&b.Departure===dep&&b.Arrival===arr?b.NotamAlternate:null;
@@ -150,7 +151,7 @@ function stations(s){
 function mailbox(s){
     const messages=(s.messages||[]).filter(m=>s.sent||m.kind!=='management');
     const unread=messages.filter(m=>m.reports&&!m.read).length;
-    $('unread').hidden=!unread;write('unread',unread);
+    write('dlUnread',unread+' unread');$('unread').hidden=!unread;write('unread',unread);
     $('inboxTab').setAttribute('aria-pressed',String(!s.sent));
     $('sentTab').setAttribute('aria-pressed',String(!!s.sent));
     write('mail','');
@@ -160,8 +161,10 @@ function mailbox(s){
         title.textContent=(s.sent?'TO BMA DISPATCH':'FROM BMA DISPATCH')+(m.kind==='atis'?' / ATIS ':' / WX ')+m.id+' / '+timeLabel(s.sent?m.time:m.received||m.time);
         const body=document.createElement('p');
         body.textContent=s.sent?'REQ '+m.kind.toUpperCase()+' '+m.id:m.reports?m.reports.map(reportText).join('\n\n'):'Awaiting response…';
-        if(m.kind==='management'){title.textContent='TO MANAGEMENT · '+timeLabel(m.time);body.textContent=m.text;}
-        card.append(title,body);
+        if(m.kind==='management'){title.textContent='TO BMA MANAGEMENT / '+timeLabel(m.time);body.textContent=m.text;}
+        const ref=document.createElement('div');ref.className='dlLine';
+        ref.textContent=(s.sent?'DOWNLINK':m.reports?'UPLINK':'PENDING')+' / '+String(m.seq||1).padStart(3,'0');
+        card.append(ref,title,body);
         if(!s.sent&&m.reports){
             
             const ack=document.createElement('button');
@@ -169,7 +172,7 @@ function mailbox(s){
             ack.onclick=()=>{m.read=true;mailbox(s);};card.append(ack);
         }
     }
-    if(!messages.length)write('mail','No messages yet. Send a station request above.');
+    if(!messages.length)add('mail','p',s.sent?'No downlinks sent this session.':'No uplinks received. Request weather or ATIS to begin.');
 }
 async function requestWeather(telex,report='metar'){
     const s=current;
@@ -179,7 +182,7 @@ async function requestWeather(telex,report='metar'){
     const kind=telex?$('kind').value:report;
     if(!telex)s.wxRequest=(s.wxRequest||0)+1;
     const serial=s.wxRequest;
-    const msg={time:Date.now(),id,kind};
+    const msg={time:Date.now(),id,kind};if(telex)msg.seq=s.seq=(s.seq||0)+1;
     const btn=$(telex?'sendWx':'weatherForm').querySelector('button');
     btn.disabled=true;
     if(telex){

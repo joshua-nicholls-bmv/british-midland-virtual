@@ -214,3 +214,39 @@ body:not(.day) #baseMap{filter:invert(.93) hue-rotate(175deg) brightness(.8)}
 #serviceKeys button{min-height:60px}
 #radioStack button,#squawkForm button,#serviceKeys button{touch-action:manipulation}
 @media(max-width:740px){nav button[data-page=library]{font-size:.68rem}#serviceKeys{grid-template-columns:1fr 1fr}}
+#telex{--screen:#041521;--cyan:#81e2fa;--green:#95f3c6;--edge:#335570;--dim:#b5cadb;color:#f6fbff}
+.dlHead,.dlTitle,.dlMeta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.dlHead{color:var(--ink);margin:20px 0 14px}
+.dlHead h2{letter-spacing:.025em}
+#dlFlight,.dlLine,.dlMeta,.dlTitle,#telex input,#telex select,#telex textarea{font-family:Consolas,'Courier New',monospace}
+#dlFlight{font-size:.9rem;overflow-wrap:anywhere}
+.dlLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;align-items:start}
+.dlBox{padding:18px;background:#102942;border:1px solid var(--edge);border-radius:16px;min-width:0;box-shadow:0 5px 14px #0013211a}
+.dlTitle,.dlLine,.dlMeta{text-transform:uppercase;font-size:.82rem;letter-spacing:.07em}
+.dlTitle{color:var(--cyan);font-weight:bold;border-bottom:1px solid var(--edge);padding-bottom:12px}
+.dlTitle span:last-child{color:var(--dim)}
+.dlKeys{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+#telex button{color:#e5f1fd;background:#1a3855;border:1px solid #456583;font-size:.9rem;line-height:1.25;min-height:46px;padding:10px}
+#telex .dlKeys button[aria-pressed=true]{color:var(--cyan);background:var(--screen);border-color:#67c3db;box-shadow:inset 0 -3px #67c3db}
+#telex button:hover{border-color:white}
+#telex button.primary{background:#c72735;color:white;border:none;text-transform:uppercase;letter-spacing:.055em;margin:10px 0 0}
+#telex .stations{display:flex;flex-wrap:wrap;gap:6px}
+#telex .stations button{margin:0;font-size:.8rem;flex:auto}
+#telex .request{display:grid;grid-template-columns:1fr 1.35fr;padding:0;gap:10px;background:none;border:none;margin:10px 0 0}
+#telex .request label{min-width:0}
+#telex .request button{grid-column:1/-1}
+#telex label,#telex p,.dlMeta{color:var(--dim)}
+#telex input,#telex select,#telex textarea{background:var(--screen);border:1px solid var(--edge);color:var(--green);font-size:1rem}
+#telex input{letter-spacing:.1em;font-size:1.18rem}
+#telex textarea{resize:vertical;line-height:1.5}
+.dlLine{color:var(--cyan);margin-bottom:12px}
+#telex #mail article,#telex #mail>p{background:var(--screen);border:1px solid var(--edge);padding:16px;border-radius:10px;overflow-wrap:anywhere}
+#telex #mail article p{color:var(--green);line-height:1.55;font-size:.95rem}
+#mail small{letter-spacing:.035em;color:var(--dim)}
+#mail article .dlLine{margin-bottom:4px}
+#telex #mail article button{margin:0}
+#telex #mail article:last-child{margin-bottom:0}
+#delivery:empty{display:none}
+@media(max-width:990px){.dlLayout{grid-template-columns:100%}.dlBox{padding:14px}}
+@media(max-width:480px){#telex .dlKeys button{font-size:.81rem;padding:8px}.dlMeta{letter-spacing:0}.dlBox{padding:12px}}
+#telex #mgmtForm{padding:0}#telex #mgmtText{min-height:164px}

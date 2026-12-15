@@ -152,22 +152,29 @@ const hub=(()=>{
         if(metar)add('kBrief','p','Arrival at release · '+metar);
         add('kBrief','p',(b.Notams?.length?b.Notams.length+' notices in the release. ':'')+'Check current weather and notices before departure. '+(Number.parseInt(b.Block)>=4?'Plenty of time for a second coffee on this one.':'I’ll keep an eye on the arrival board.'));
     }
-    $('managementButton').onclick=()=>$('mgmtForm').hidden=!$('mgmtForm').hidden;
+    function mode(company){
+        $('mgmtForm').hidden=!company;$('wxPanel').hidden=company;
+        $('managementButton').setAttribute('aria-pressed',String(company));
+        $('wxKey').setAttribute('aria-pressed',String(!company));
+    }
+    $('managementButton').onclick=()=>mode(true);
+    $('wxKey').onclick=()=>mode(false);
+    $('mgmtText').oninput=()=>{write('dlCount',$('mgmtText').value.length+' / 800');write('delivery','');};
     $('mgmtForm').onsubmit=async e=>{
         e.preventDefault();const s=current,body=$('mgmtText').value.trim(),button=$('mgmtForm').querySelector('button');
-        if(!s||!body||button.disabled||!confirm('Send this TELEX to management on Discord?'))return;
-        button.disabled=true;
+        if(!s||!body||button.disabled||!confirm('Send this company ACARS message to management on Discord?'))return;
+        button.disabled=true;$('mgmtText').readOnly=true;write('delivery','Transmitting…');
         try{
             const r=await (await api('/functions/v1/connect-telex',s.token,{message:body})).json();
             if(current!==s)return;if(!r.delivered)throw Error();
-            s.messages=[{kind:'management',text:body,time:Date.now()},...(s.messages||[])].slice(0,20);s.sent=true;mailbox(s);
-            write('delivery','Delivered to management.');$('mgmtText').value='';
+            s.messages=[{kind:'management',seq:s.seq=(s.seq||0)+1,text:body,time:Date.now()},...(s.messages||[])].slice(0,20);s.sent=true;mailbox(s);
+            write('dlCount','0 / 800');write('delivery','Delivered to management.');$('mgmtText').value='';
         }catch(e){if(s===current)write('delivery',e.message==='429'?'Wait a minute before sending another message.':'Delivery unconfirmed. Your draft is still here.');}
-        finally{button.disabled=false;}
+        finally{button.disabled=false;$('mgmtText').readOnly=false;}
     };
     function clear(){
         generation++;storageKey='';data={};manual=false;
-        $('scratch').close();$('mgmtForm').hidden=true;
+        $('scratch').close();mode(false);write('dlCount','0 / 800');write('dlFlight','');write('dlUnread','');
         for(const a of document.querySelectorAll('#padFields textarea,#mgmtText,#squawk,#deviceName'))a.value='';
         for(const id of ['deviceList','checks','checkStatus','delivery','notesState'])write(id,'');
         $('checkType').value='';

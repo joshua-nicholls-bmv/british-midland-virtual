@@ -4,7 +4,7 @@
 <title>Midland Connect | British Midland Virtual</title>
 <meta name="theme-color" content="#061b33"><meta name="apple-mobile-web-app-title" content="Midland Connect">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="leaflet.css"><script defer src="leaflet.js"></script><link rel="stylesheet" href="connect.css?v=12"><script defer src="connect.js?v=12"></script><script defer src="map.js?v=12"></script><script defer src="operations.js?v=12"></script><script defer src="ground.js?v=12"></script><script defer src="radios.js?v=12"></script><script defer src="progress.js?v=12"></script><script defer src="arrival.js?v=12"></script><script defer src="deck.js?v=12"></script><script defer src="hub.js?v=12"></script></head>
+<link rel="stylesheet" href="leaflet.css"><script defer src="leaflet.js"></script><link rel="stylesheet" href="connect.css?v=13"><script defer src="connect.js?v=13"></script><script defer src="map.js?v=13"></script><script defer src="operations.js?v=13"></script><script defer src="ground.js?v=13"></script><script defer src="radios.js?v=13"></script><script defer src="progress.js?v=13"></script><script defer src="arrival.js?v=13"></script><script defer src="deck.js?v=13"></script><script defer src="hub.js?v=13"></script></head>
 <body>
 <header><button hidden id="menu" aria-label="Toggle navigation">☰</button><div class="brand"><img src="/apple-touch-icon.png" alt="">Midland <b>Connect</b></div><time id="clock"></time><button id="mode">Day mode</button><button id="exit" hidden>Sign out</button></header>
 <main>
@@ -44,12 +44,17 @@
 <div id="reports" aria-live="polite"></div>
 </section>
 <section id="telex" hidden>
-<small>British Midland / Company datalink</small><h2>Company telex</h2><button id="managementButton">Message Management</button><form hidden id="mgmtForm"><label>Message to managers<textarea id="mgmtText" required maxlength="800" rows="4"></textarea></label><button>Send to management</button><p id="delivery" role="status"></p></form>
-<p>Automated dispatch · Weather and VATSIM ATIS</p>
-<div class="stations"></div>
+<div class="dlHead"><div><small>British Midland · Datalink</small><h2>ACARS / TELEX</h2></div><span id="dlFlight"></span></div>
+<div class="dlLayout"><div class="dlBox">
+<div class="dlTitle"><span>Downlink</span><span>01</span></div>
+<div class="dlKeys"><button id="wxKey" aria-pressed="true" aria-controls="wxPanel">Weather &amp; ATIS</button><button id="managementButton" aria-pressed="false" aria-controls="mgmtForm">Company ACARS Message</button></div>
+<form hidden id="mgmtForm"><div class="dlLine">TO / BMA MANAGEMENT</div><label>Message text<textarea id="mgmtText" required maxlength="800" rows="5" placeholder="Enter company message" aria-describedby="dlCount"></textarea></label><div class="dlMeta"><span>Management Discord</span><span id="dlCount">0 / 800</span></div><button class="primary">Send company message</button><p id="delivery" role="status"></p></form>
+<div id="wxPanel"><div class="dlLine">TO / BMA DISPATCH</div><div class="stations"></div>
 <form id="sendWx" class="request"><label>Station ICAO<input id="destination" required maxlength="4" pattern="[A-Za-z]{4}" placeholder="EFRO" autocapitalize="characters"></label><label>Report<select id="kind"><option value="metar">METAR</option><option value="taf">TAF</option><option value="both">METAR + TAF</option><option value="atis">VATSIM ATIS</option></select></label><button class="primary">Send request</button></form>
-<div class="row"><button id="inboxTab" aria-pressed="true">Inbox</button><button id="sentTab" aria-pressed="false">Sent</button><small>Current session</small></div>
-<div id="mail" aria-live="polite"></div></section>
+</div></div><div class="dlBox">
+<div class="dlTitle"><span>Message log</span><span>02</span></div>
+<div class="dlKeys"><button id="inboxTab" aria-pressed="true">Inbox</button><button id="sentTab" aria-pressed="false">Sent</button></div><div class="dlMeta"><span>Current session</span><span id="dlUnread"></span></div>
+<div id="mail" aria-live="polite"></div></div></div></section>
 <section id="radios" hidden>
 <small>Communications / VATSIM</small>
 <div class="row"><h2>Radio management</h2><button id="radioRefresh">Read radios</button><button id="radioPair">Devices</button></div>
