@@ -27,6 +27,7 @@ function view(page){
         if(active) button.setAttribute('aria-current','page');
         else button.removeAttribute('aria-current');
     }
+    if(page==='ground')groundPanel.run();else groundPanel.reset();
     if(page==='briefing')getRelease();
     if(page==='flight'){movingMap.update();if(!current.release)getRelease();}
     if(page==='telex')mailbox(current);
@@ -72,6 +73,7 @@ function lock(message){
     const old=current;
     if(old)link(old,'disconnect').catch(()=>{});
     current=null;
+    groundPanel.reset();
     resetOps();
     $('menu').hidden=true;
     movingMap.clear();

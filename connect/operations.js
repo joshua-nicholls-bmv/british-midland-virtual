@@ -10,7 +10,7 @@ async function desktop(s,action,value=''){
     if(!job.id)throw Error('Pair in Devices and keep ACARS running.');
     const until=Date.now()+30000;
     while(Date.now()<until){
-        await new Promise(r=>setTimeout(r,2500));
+        await new Promise(r=>setTimeout(r,action.startsWith('gsx_')?1600:2500));
         const result=await link(s,'result','',job.id);
         if(result.state==='delivered')return result.reply;
         if(result.state!=='pending')break;

@@ -105,3 +105,15 @@ nav button[aria-current]{box-shadow:inset 3px 0 #ff4b53}
 [data-page=library]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22white%22%20stroke-width%3D%221.7%22%20fill%3D%22none%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%204Q8%202%2012%206Q16%202%2022%204V20Q16%2018%2012%2022Q8%2018%202%2020ZM12%206V22%22%2F%3E%3C%2Fsvg%3E")}
 [data-page=devices]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22white%22%20stroke-width%3D%221.7%22%20fill%3D%22none%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%204H21V17H3ZM12%2017V21M7%2021H17%22%2F%3E%3C%2Fsvg%3E")}
 #reports,#mail{scroll-margin-top:calc(var(--head) + 90px)}
+
+[data-page=ground]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22white%22%20stroke-width%3D%221.7%22%20fill%3D%22none%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%2017V5H14V17M14%209H18L22%2013V17H20M9%2017H15M2%2017H4%22%2F%3E%3Ccircle%20cx%3D%226.5%22%20cy%3D%2217%22%20r%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2217.5%22%20cy%3D%2217%22%20r%3D%222.5%22%2F%3E%3C%2Fsvg%3E")}
+#groundMenu button{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;min-height:96px;text-align:left;overflow-wrap:anywhere;padding:16px}
+#groundMenu span{font-size:.84rem;color:var(--link)}
+#groundMenu button:disabled{opacity:.8}
+#groundMenu span[class]{padding-left:10px;border-left:4px solid #32c6d5}
+#groundMenu .gsx-state-performed{border-color:#74c986}
+#groundMenu .gsx-state-completed{border-color:#5aa8ff}
+#groundMenu .gsx-state-waiting{border-color:#efb74b}
+#ground h3{margin:6px 0}
+@media(max-width:740px){nav{grid-template-columns:repeat(5,1fr)}nav button[data-page]{font-size:clamp(.61rem,2.8vw,.77rem);overflow-wrap:anywhere}#groundMenu{grid-template-columns:repeat(2,minmax(0,1fr))}#groundMenu button{padding:11px;font-size:.9rem}}
+
