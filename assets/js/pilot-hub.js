@@ -102,6 +102,20 @@ form.querySelector('button').disabled = false;
 const search = document.querySelector('#livery-search');
 const aircraft = document.querySelector('#livery-type');
 const cards = [...document.querySelectorAll('[data-aircraft]')];
+const aircraftHeadings = new Map();
+for (const card of cards) {
+    const type = card.dataset.aircraft;
+    if (aircraftHeadings.has(type)) continue;
+    const heading = document.createElement('h3');
+    heading.textContent = type;
+    heading.style.gridColumn = '1 / -1';
+    heading.style.fontSize = '1rem';
+    heading.style.margin = '1.25rem 0 0';
+    heading.style.paddingBottom = '.5rem';
+    heading.style.borderBottom = '1px solid #dce1e6';
+    card.before(heading);
+    aircraftHeadings.set(type, heading);
+}
 function filterLiveries() {
     const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
     let count = 0;
@@ -109,6 +123,9 @@ function filterLiveries() {
         card.hidden = Boolean((aircraft.value && aircraft.value !== card.dataset.aircraft) ||
             !words.every(word => card.textContent.toLowerCase().includes(word)));
         if (!card.hidden) count++;
+    }
+    for (const [type, heading] of aircraftHeadings) {
+        heading.hidden = !cards.some(card => card.dataset.aircraft === type && !card.hidden);
     }
     document.querySelector('#livery-count').textContent = count ? `${count} ${count === 1 ? 'livery' : 'liveries'}` : 'No liveries match your filters.';
 }
