@@ -10,7 +10,7 @@ async function desktop(s,action,value=''){
     if(!job.id)throw Error('Pair in Devices and keep ACARS running.');
     const until=Date.now()+30000;
     while(Date.now()<until){
-        await new Promise(r=>setTimeout(r,action.startsWith('gsx_')?1600:2500));
+        await new Promise(r=>setTimeout(r,(action.startsWith('gsx_')||action.startsWith('radio_'))?1600:2500));
         const result=await link(s,'result','',job.id);
         if(result.state==='delivered')return result.reply;
         if(result.state!=='pending')break;
@@ -79,6 +79,7 @@ function decodeMetar(raw){
     return fields.join('\n');
 }
 async function fetchWx(s,id,type){
+    if(type==='atis')return radioPanel.atis(id);
     const key=id+type;
     s.cache??=new Map();
     const previous=s.cache.get(key);
@@ -105,6 +106,7 @@ async function fetchWx(s,id,type){
     return promise;
 }
 function reportText(item){
+    if(item.type==='atis')return item.text;
     if(item.error)return item.type.toUpperCase()+' · '+item.error;
     const when=observationTime(item.raw);
     const age=Math.round((Date.now()-when)/60000);
@@ -139,7 +141,7 @@ function mailbox(s){
     for(const m of messages){
         const card=add('mail','article','');
         const title=document.createElement('small');
-        title.textContent=(s.sent?'TO BMA DISPATCH':'FROM BMA DISPATCH')+' / WX '+m.id+' / '+timeLabel(s.sent?m.time:m.received||m.time);
+        title.textContent=(s.sent?'TO BMA DISPATCH':'FROM BMA DISPATCH')+(m.kind==='atis'?' / ATIS ':' / WX ')+m.id+' / '+timeLabel(s.sent?m.time:m.received||m.time);
         const body=document.createElement('p');
         body.textContent=s.sent?'REQ '+m.kind.toUpperCase()+' '+m.id:m.reports?m.reports.map(reportText).join('\n\n'):'Awaiting response…';
         card.append(title,body);

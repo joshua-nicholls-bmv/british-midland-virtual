@@ -4,7 +4,7 @@
 <title>Midland Connect | British Midland Virtual</title>
 <meta name="theme-color" content="#061b33"><meta name="apple-mobile-web-app-title" content="Midland Connect">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="connect.css?v=7"><script defer src="connect.js?v=7"></script><script defer src="map.js?v=1"></script><script defer src="operations.js?v=7"></script><script defer src="ground.js?v=7"></script></head>
+<link rel="stylesheet" href="connect.css?v=8"><script defer src="connect.js?v=8"></script><script defer src="map.js?v=8"></script><script defer src="operations.js?v=8"></script><script defer src="ground.js?v=8"></script><script defer src="radios.js?v=8"></script></head>
 <body>
 <header><button hidden id="menu" aria-label="Toggle navigation">☰</button><div class="brand"><img src="/apple-touch-icon.png" alt="">Midland <b>Connect</b></div><time id="clock"></time><button id="mode">Day mode</button><button id="exit" hidden>Sign out</button></header>
 <main>
@@ -24,10 +24,10 @@
 <section id="briefing" hidden><div class="row"><h2>Dispatch briefing</h2><button id="releaseLabel">Refresh briefing</button></div>
 <p id="releaseStatus" role="status"></p><div id="release"></div>
 <label hidden id="consent"><input type="checkbox" id="reviewed"> I have reviewed this dispatch briefing.</label>
-<button hidden id="accept" class="primary" disabled>Accept briefing</button></section><section id="flight" hidden><div class="row"><h2>Flight map</h2><button id="fit">Fit route</button><button id="follow" disabled>Follow</button><button id="farther" aria-label="Zoom out">−</button><button id="closer" aria-label="Zoom in">+</button></div>
+<button hidden id="accept" class="primary" disabled>Accept briefing</button></section><section id="flight" hidden><div class="row"><h2>Flight map</h2><button id="vatsimMap" aria-pressed="false">VATSIM</button><button id="fit">Fit route</button><button id="follow" disabled>Follow</button><button id="farther" aria-label="Zoom out">−</button><button id="closer" aria-label="Zoom in">+</button></div>
 <canvas id="chart" aria-label="North-up flight map. Drag to pan."></canvas>
 <div class="row legend"><span id="course"></span><span id="flown">Recorded track</span><span>North up · Natural Earth</span></div>
-<p id="mapInfo"></p><h2>Live flight</h2><p id="heartbeat"></p><div class="grid" id="metrics"></div></section>
+<div id="mapAtc"></div><p id="mapInfo"></p><h2>Live flight</h2><p id="heartbeat"></p><div class="grid" id="metrics"></div></section>
 <section id="roster" hidden><h2>My roster</h2><p>Last synced from ACARS · UK time</p><div id="legs"></div></section>
 <section id="library" hidden><h2>Flight documents</h2><p>Select a document to read or download.</p><div id="documents" class="grid"></div><p role="status" id="docStatus"></p><a hidden id="open" target="_blank" rel="noopener">Open PDF ↗</a> <a hidden id="save">Download PDF</a></section>
 <section id="wx" hidden>
@@ -39,11 +39,28 @@
 </section>
 <section id="telex" hidden>
 <small>British Midland / Company datalink</small><h2>Company telex</h2>
-<p>Automated dispatch · Weather requests only</p>
+<p>Automated dispatch · Weather and VATSIM ATIS</p>
 <div class="stations"></div>
-<form id="sendWx" class="request"><label>Station ICAO<input id="destination" required maxlength="4" pattern="[A-Za-z]{4}" placeholder="EFRO" autocapitalize="characters"></label><label>Report<select id="kind"><option value="metar">METAR</option><option value="taf">TAF</option><option value="both">Both</option></select></label><button class="primary">Send request</button></form>
+<form id="sendWx" class="request"><label>Station ICAO<input id="destination" required maxlength="4" pattern="[A-Za-z]{4}" placeholder="EFRO" autocapitalize="characters"></label><label>Report<select id="kind"><option value="metar">METAR</option><option value="taf">TAF</option><option value="both">METAR + TAF</option><option value="atis">VATSIM ATIS</option></select></label><button class="primary">Send request</button></form>
 <div class="row"><button id="inboxTab" aria-pressed="true">Inbox</button><button id="sentTab" aria-pressed="false">Sent</button><small>Current session</small></div>
 <div id="mail" aria-live="polite"></div></section>
+<section id="radios" hidden>
+<small>Communications / VATSIM</small>
+<div class="row"><h2>Radio management</h2><button id="radioRefresh">Read radios</button><button id="radioPair">Devices</button></div>
+<article id="radioStack">
+<div class="comrow"><small>Radio</small><small>Active</small><small>Standby</small><small>Transfer</small></div>
+<div class="comrow"><b>COM1</b><output id="a1">—</output><output id="s1">—</output><button id="swap1" disabled>Swap</button></div>
+<div class="comrow"><b>COM2</b><output id="a2">—</output><output id="s2">—</output><button id="swap2" disabled>Swap</button></div>
+<div class="row"><small id="xpdr">Squawk —</small><small id="radioTime"></small></div>
+<p id="radioNotice" role="status"></p>
+<form class="request" id="manualRadio"><label>Standby MHz<input inputmode="decimal" id="manualFreq" maxlength="7" placeholder="118.305" required></label><button disabled value="1">Set COM1</button><button disabled value="2">Set COM2</button></form>
+</article>
+<div class="row"><h2>Online stations</h2><small id="feedTime"></small></div>
+<p>Distances are to radio sites, not sector boundaries. Follow controller handoffs. Tap a frequency to load standby.</p>
+<div id="bands" class="row"><button data-band="departure">Departure</button><button data-band="nearby">Nearby</button><button data-band="route">En route</button><button data-band="arrival">Arrival</button><button data-band="atis">ATIS</button></div>
+<input type="search" id="findStation" aria-label="Search all online controllers" placeholder="Search callsign, ICAO or frequency">
+<p id="feedHint"></p><div id="stationsOnline"></div>
+</section>
 <section id="ground" hidden>
 <small>Ground operations / GSX Pro</small>
 <div class="row"><h2>Ground services</h2><button id="groundRefresh">Refresh GSX</button><button id="groundPair">Devices</button></div>
@@ -57,11 +74,11 @@
 <article><h3>Pair with ACARS</h3><p>In the updated desktop app, open Settings → Midland Connect → Generate code. Sign in to both devices with the same pilot account. Pairing replaces the previous device and lasts up to 12 hours.</p>
 <form id="pairForm" class="request"><label>One-time code<input id="pairCode" autocomplete="off" autocapitalize="characters" maxlength="8" required pattern="[a-fA-F0-9]{8}"></label><button class="primary">Pair tablet</button></form>
 <div class="row"><button id="ping">Request desktop status</button><button id="unpair">Disconnect</button></div><p id="pairStatus" role="status"></p></article>
-<div class="grid"><article><small>Radios</small><p>Radio tuning unavailable in this build.</p></article><article><small>Ground services</small><p>Use your paired ACARS desktop to view and request GSX services.</p><button id="groundShortcut">Open Ground</button><p></p></article></div>
+<div class="grid"><article><small>Radios</small><p>Pair and enable standby tuning in desktop ACARS Settings.</p></article><article><small>Ground services</small><p>Use your paired ACARS desktop to view and request GSX services.</p><button id="groundShortcut">Open Ground</button><p></p></article></div>
 <label class="wake"><input type="checkbox" id="awake"> Keep screen awake while visible</label><p id="wakeStatus"></p>
 </section>
 <nav aria-label="Connect">
-<button data-page="home" aria-current="page">Home</button><button data-page="briefing">Briefing</button><button data-page="flight">Map</button><button data-page="wx">Weather</button><button data-page="telex">Telex <b id="unread" hidden></b></button><button data-page="ground">Ground</button><button data-page="roster">Roster</button><button data-page="library">Documents</button><button data-page="devices">Devices</button>
+<button data-page="home" aria-current="page">Home</button><button data-page="briefing">Briefing</button><button data-page="flight">Map</button><button data-page="wx">Weather</button><button data-page="telex">Telex <b id="unread" hidden></b></button><button data-page="radios">Radios</button><button data-page="ground">Ground</button><button data-page="roster">Roster</button><button data-page="library">Documents</button><button data-page="devices">Devices</button>
 </nav>
 
 </div>

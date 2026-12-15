@@ -27,6 +27,7 @@ function view(page){
         if(active) button.setAttribute('aria-current','page');
         else button.removeAttribute('aria-current');
     }
+    radioPanel.enter();
     if(page==='ground')groundPanel.run();else groundPanel.reset();
     if(page==='briefing')getRelease();
     if(page==='flight'){movingMap.update();if(!current.release)getRelease();}
@@ -74,6 +75,7 @@ function lock(message){
     if(old)link(old,'disconnect').catch(()=>{});
     current=null;
     groundPanel.reset();
+    radioPanel.reset();
     resetOps();
     $('menu').hidden=true;
     movingMap.clear();
@@ -187,7 +189,7 @@ async function refresh(full=false){
     s.busy=false;
     $('refresh').disabled=false;
     render(s);
-    movingMap.update();
+    movingMap.update();radioPanel.render();
     if(full&&(!$('briefing').hidden||!$('flight').hidden))getRelease();
 }
 $('refresh').onclick=()=>refresh(true);

@@ -104,6 +104,7 @@ const movingMap=(()=>{
             labels.push([x,y]);ctx.lineWidth=4;
             ctx.strokeText(points[i].name,x,y-12);ctx.fillText(points[i].name,x,y-12);
         }
+        radioPanel.plot(ctx,p=>pos(project(p,cx)),plane);
         if(plane){
             const [x,y]=pos(project(plane,cx));
             ctx.save();ctx.translate(x,y);ctx.rotate((current.live.heading||0)*rad);
@@ -164,5 +165,5 @@ const movingMap=(()=>{
     canvas.onlostpointercapture=()=>drag=null;
     new ResizeObserver(draw).observe(canvas);
     $('mode').addEventListener('click',draw);
-    return {update,clear,draw};
+    return {update,clear,draw,chartData};
 })();

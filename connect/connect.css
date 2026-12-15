@@ -117,3 +117,19 @@ nav button[aria-current]{box-shadow:inset 3px 0 #ff4b53}
 #ground h3{margin:6px 0}
 @media(max-width:740px){nav{grid-template-columns:repeat(5,1fr)}nav button[data-page]{font-size:clamp(.61rem,2.8vw,.77rem);overflow-wrap:anywhere}#groundMenu{grid-template-columns:repeat(2,minmax(0,1fr))}#groundMenu button{padding:11px;font-size:.9rem}}
 
+
+[data-page=radios]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8'%3E%3Cpath d='M12 9v13M8 22h8M6 3Q0 9 6 15M18 3Q24 9 18 15M9 6Q6 9 9 12M15 6Q18 9 15 12'/%3E%3Ccircle cx='12' cy='9' r='1'/%3E%3C/svg%3E")}
+#radios h2{margin-right:auto}#radioStack{margin-bottom:24px}
+.comrow{display:grid;grid-template-columns:1fr 1.4fr 1.4fr 1fr;align-items:center;gap:8px;margin-bottom:12px}
+.comrow output{font:700 clamp(1rem,2.5vw,1.8rem) ui-monospace,monospace;color:var(--link)}
+.comrow output:first-of-type{color:#69e5b2}.day .comrow output:first-of-type{color:#096141}
+#manualRadio{padding:0;border:0;margin-bottom:0}
+#stationsOnline article{margin:10px 0}
+#stationsOnline .row{margin:0}
+#stationsOnline strong{margin-right:auto;font-variant-numeric:tabular-nums;font-size:1.05rem}
+#stationsOnline p{white-space:pre-line}
+#bands{gap:6px}#bands button{padding:8px 11px}
+#bands [aria-pressed=true],#vatsimMap[aria-pressed=true]{color:white;background:#225884}
+#mapAtc{font-size:.84rem}
+@media(max-width:740px){#radioStack{padding:12px}.comrow{gap:4px;font-size:.8rem}.comrow small{font-size:.62rem;letter-spacing:0}.comrow button{padding:5px}.comrow output{font-size:clamp(.83rem,4vw,1.15rem)}#radios h2{font-size:1.3rem}#stationsOnline article{padding:14px}#stationsOnline strong{width:100%}}
+
