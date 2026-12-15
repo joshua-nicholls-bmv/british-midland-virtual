@@ -27,6 +27,7 @@ function view(page){
         if(active) button.setAttribute('aria-current','page');
         else button.removeAttribute('aria-current');
     }
+    if(page==='briefing')getRelease();
     window.scrollTo(0,0);
 }
 for(const b of document.querySelectorAll('[data-page]')) b.onclick=()=>view(b.dataset.page);
@@ -66,6 +67,7 @@ function closeDoc(){
 function lock(message){
     const old=current;
     current=null;
+    resetRelease();
     clearTimeout(expiry);clearTimeout(renew);
     closeDoc();
     $('app').hidden=$('exit').hidden=true;
@@ -131,7 +133,7 @@ function render(s){
     if(fresh)add('details','p',[live.atc_callsign,live.flight_purpose].filter(Boolean).join(' · ')||live.flight_phase);
     else if(plan)add('details','p',minutes?'Planned block '+Math.floor(minutes/60)+'h '+minutes%60+'m':'Block time unavailable');
     else add('details','p',next?next.Status:'No recent plan available.');
-    add('details','p','Use desktop ACARS for briefing and tracking.');
+    add('details','p','Open Briefing for your filed plan or shared dispatch.');
     write('weather','');
     for(const code of new Set([dep,arr]))if(/^[A-Z0-9]{4}$/.test(code)){
         const a=add('weather','a',code+' ↗');
@@ -144,6 +146,7 @@ function number(value,unit){return Number.isFinite(value)?Math.round(value).toLo
 async function refresh(full=false){
     const s=current;
     if(!s||s.busy||document.hidden)return;
+
     s.busy=true;
     $('refresh').disabled=true;
     async function query(path){
@@ -174,6 +177,7 @@ async function refresh(full=false){
     s.busy=false;
     $('refresh').disabled=false;
     render(s);
+    if(full&&!briefing.hidden)getRelease();
 }
 $('refresh').onclick=()=>refresh(true);
 document.addEventListener('visibilitychange',()=>{if(current&&!document.hidden){render(current);refresh(true);}});
@@ -194,4 +198,97 @@ for(const [file,name] of documentsList){
         }catch{if(id===docId)write('docStatus','Document unavailable. Try again.');}
     };
 }
+
+
+
+// Dispatch is independent of the last filed plan. Never accept by route alone.
+function resetRelease(){
+    $('release').replaceChildren();
+    write('releaseStatus','');
+    write('releaseLabel','Refresh briefing');
+    $('accept').hidden=true;
+    $('accept').disabled=false;
+    $('reviewed').checked=false;
+    $('consent').hidden=true;
+}
+function planSummary(s){
+    const b=s.plan;
+    if(!b||Date.now()-Date.parse(b.filed_at)>86400000)return;
+    add('release','small','Filed plan summary only · '+new Date(b.filed_at).toISOString().slice(0,16).replace('T',' ')+' UTC');
+    add('release','h2',b.flight_number+' · '+b.departure+' – '+b.arrival);
+    add('release','p',[b.aircraft,b.registration,b.expected_block_minutes?b.expected_block_minutes+' min planned block':''].filter(Boolean).join(' · '));
+}
+async function getRelease(){
+    const s=current;
+    if(!s||s.reading||s.accepting)return;
+    s.reading=true;
+    write('releaseStatus','Checking desktop dispatch…');
+    try{
+        const response=await api('/rest/v1/midland_connect_dispatch?select=revision,briefing,issued_at,accepted_at&owner_id=eq.'+encodeURIComponent(s.uid)+'&limit=1',s.token);
+        const [row]=await response.json();
+        if(current!==s)return;
+        if(!row){
+            resetRelease();
+            s.release=null;
+            planSummary(s);
+            write('releaseStatus','No recent briefing. Send one from the desktop dispatch window.');
+            return;
+        }
+        if(row.revision!==s.release?.revision){
+            resetRelease();
+            const b=row.briefing;
+            add('release','small','SimBrief · '+new Date(row.issued_at).toISOString().slice(0,16).replace('T',' ')+' UTC');
+            add('release','h2',b.Flight+' · '+b.Departure+' – '+b.Arrival);
+            add('release','p',[b.Aircraft,b.Registration,b.Purpose,b.AtcCallsign,b.AtcProvider].filter(Boolean).join('  ·  '));
+            const section=(label,text)=>{
+                const card=add('release','article','');
+                const heading=document.createElement('small');
+                heading.textContent=label;
+                const data=document.createElement('p');
+                data.textContent=text||'Not provided';
+                card.append(heading,data);
+            };
+            section('Route',[b.Route,b.NotamAlternate?'Alternate · '+b.NotamAlternate:''].filter(Boolean).join('\n'));
+            section('Flight plan',['Block · '+(b.Block||'—'),'Cruise · '+(b.Cruise||'—'),'Distance · '+(b.Distance||'—')].join('\n'));
+            section('Planned loadsheet','Passengers · '+(b.Passengers||'—')+'\n'+(b.Weights||'Weights unavailable'));
+            section('Planned fuel',b.FuelPlan);
+            if(b.CharterDetails)section('Charter',b.CharterDetails);
+            for(const w of b.Weather||[])section([w.Role,w.Icao,w.Name].filter(Boolean).join(' · ')+' / imported weather',[w.Metar,w.Taf].filter(Boolean).join('\n\n'));
+            if(!b.Weather?.length)section('Imported weather','No reports supplied');
+            section('Imported NOTAMs',b.Notams?.length?[b.NotamGenerated,...b.Notams.map(n=>[n.Airport,n.Identifier,n.Text].filter(Boolean).join(' '))].join('\n\n'):'No entries supplied. Check desktop ACARS.');
+        }
+        s.release=row;
+        write('releaseStatus',row.accepted_at?'Accepted in Connect. Check the desktop briefing window.':'Keep the matching desktop briefing open while you review.');
+        $('consent').hidden=$('accept').hidden=!!row.accepted_at;
+        $('accept').disabled=!$('reviewed').checked;
+    }catch(e){
+        if(current!==s)return;
+        resetRelease();s.release=null;
+        planSummary(s);
+        write('releaseStatus',e.message==='404'?'Briefing sync is awaiting activation. Continue on desktop ACARS.':'Briefing unavailable. Refresh or use desktop ACARS.');
+    }finally{s.reading=false;}
+}
+$('reviewed').onchange=()=>$('accept').disabled=!$('reviewed').checked;
+$('releaseLabel').onclick=getRelease;
+$('accept').onclick=async()=>{
+    const s=current;
+    if(!s?.release||s.reading||s.accepting||!$('reviewed').checked)return;
+    const revision=s.release.revision;
+    s.accepting=true;
+    $('accept').disabled=true;
+    try{
+        const ok=await (await api('/rest/v1/rpc/connect_accept',s.token,{p_revision:revision})).json();
+        if(current!==s)return;
+        $('accept').hidden=$('consent').hidden=true;
+        if(ok===true){
+            write('releaseStatus','Accepted. Allow up to 10 seconds for the open desktop briefing to update.');
+        }else{
+            resetRelease();s.release=null;
+            write('releaseStatus','Briefing replaced or expired. Refresh and review the new version.');
+        }
+    }catch{
+        if(current===s)write('releaseStatus','Acceptance unconfirmed. Refresh to check or continue on desktop.');
+    }finally{s.accepting=false;}
+};
+
 

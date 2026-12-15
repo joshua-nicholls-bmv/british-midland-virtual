@@ -33,3 +33,9 @@ nav [aria-current]{background:#204769;box-shadow:inset 0 -3px #f4474d;color:whit
 footer{font-size:.87rem;gap:20px;margin-top:22px}#notice{white-space:pre-line}
 @media(max-width:760px){#gate{grid-template-columns:1fr}header{gap:7px}.brand{font-size:1.05rem}header button,nav button,time{font-size:.82rem;padding:7px}nav{gap:2px;padding-inline:1%}footer{gap:12px}#strip{font-size:.88rem}#gate .photo{min-height:215px}}
 
+#release article{margin:12px 0}
+#release p{white-space:pre-wrap;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:var(--ink)}
+#consent{display:flex;align-items:center;gap:12px}
+#reviewed{width:24px;height:24px;min-height:24px;margin:0;flex:none}
+#accept:disabled{background:var(--line);color:var(--ink)}
+@media(max-width:480px){nav button{padding:5px 2px;font-size:.75rem}nav button:last-child{flex:1.55}}
