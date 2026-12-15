@@ -6,11 +6,9 @@
     "enabled": true
   },
   "assets": {
-    "directory": ".",
-    "binding": "ASSETS"
+    "directory": "."
   },
   "compatibility_flags": [
     "nodejs_compat"
-  ],
-  "main": "backend/connect-weather.mjs"
+  ]
 }
