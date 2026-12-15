@@ -42,3 +42,23 @@
  .pilot-page .pilot-grid {grid-template-columns:1fr;}
  .pilot-page .pilot-hero {padding:40px 0;}
 }
+.pilot-page .pilot-hero {
+  background:linear-gradient(90deg,#001a3a 27%,rgba(0,26,58,.86) 36%,transparent 56%),
+    url('/assets/images/group/portal-sunset.png') right 46% / max(73%,760px) auto no-repeat #001a3a;
+  padding:134px 0 54px;
+}
+.pilot-page .pilot-hero p {max-width:min(39vw,46ch);}
+@media(max-width:1000px){
+  .pilot-page .pilot-hero {
+    padding:62px 0;
+    background-size:auto,78% auto;
+    background-image:linear-gradient(90deg,#001a3a 22%,rgba(0,26,58,.88) 36%,transparent 56%),url('/assets/images/group/portal-sunset.png');
+  }
+}
+@media(max-width:760px){
+  .pilot-page .pilot-hero {
+    padding:clamp(155px,39vw,245px) 0 28px;
+    background:linear-gradient(transparent 30vw,#001a3a 45vw),url('/assets/images/group/portal-sunset.png') center top / 100% auto no-repeat #001a3a;
+  }
+  .pilot-page .pilot-hero p {max-width:46ch;}
+}
