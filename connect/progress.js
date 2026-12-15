@@ -1,6 +1,6 @@
 'use strict';
 const progressPanelUI=(()=>{
-    const visible=()=>current&&!document.hidden&&!$('flight').hidden&&!$('progressPanel').hidden;
+    const visible=()=>current&&!document.hidden&&(!$('progressPanel').hidden&&!$('flight').hidden||current.live||!$('flight').hidden&&!$('arrivalPanel').hidden);
     let sample,busy=false,last=0,message='';
     const rad=Math.PI/180,wrap=x=>x-360*Math.round(x/360);
     function nm(a,b){
@@ -9,7 +9,7 @@ const progressPanelUI=(()=>{
     }
     function route(points,p){
         if(points.length<2||!p)return null;
-        let total=0,best=Infinity,along=0,next;
+        let tod=null,total=0,best=Infinity,along=0,next;
         for(let i=1;i<points.length;i++){
             const a=points[i-1],b=points[i],len=nm(a,b);
             if(len<.01)continue;
@@ -17,10 +17,10 @@ const progressPanelUI=(()=>{
             const t=Math.max(0,Math.min(1,(wrap(p.lon-a.lon)*c*x+(p.lat-a.lat)*y)/(x*x+y*y)));
             const d=nm(p,{lat:a.lat+y*t,lon:a.lon+wrap(b.lon-a.lon)*t});
             if(d<best){best=d;along=total+t*len;next=points[i+(t>=.999?1:0)]?.name;}
-            total+=len;
+            total+=len;if(/^T[ /]?O[ /]?D$/i.test(b.name))tod=total;
         }
         if(!total)return null;
-        return {pct:Math.floor(along/total*100),remaining:total-along,next,offset:best};
+        return {pct:Math.floor(along/total*100),tod:tod===null?null:tod-along,remaining:total-along,next,offset:best};
     }
     const utc=t=>new Date(t).toISOString().slice(11,16);
     const kg=v=>Number.isFinite(v)?Math.round(v).toLocaleString('en-GB')+' kg':'—';
@@ -50,6 +50,7 @@ const progressPanelUI=(()=>{
         const projected=hours!=null&&f?.air&&f.rate>0&&Number.isFinite(f.kg)?f.kg-hours*f.rate:null;
         values('fuelValues',[['On board',kg(f?.kg)],['Used since start',kg(f?.used)],['Recent burn',f?.rate?kg(f.rate)+'/h':null],['Est. at arrival',projected<0?'Shortfall '+kg(-projected):kg(projected)]]);
         write('fuelHint',!f?'Pair in Devices and keep desktop ACARS connected.':!Number.isFinite(f.kg)?'No valid fuel reading.':!f.rate?'Burn trend needs at least 90 seconds of continuous airborne readings.':'Estimate uses up to five minutes of fuel readings and current ground speed. Assumes normal simulator speed and unchanged conditions.');
+        arrivalDesk.update({f,plane,match,hours,projected,eta:hours!=null?utc(plane.time+hours*3600000):null,tod:planned&&!off?track?.tod:null});
         const fuel=match&&current.release.briefing.FuelPlan;
         $('planFuel').hidden=!fuel;write('planValues',fuel||'');
         values('flightTimes',['OUT · Stand','OFF · Take-off','ON · Landing','IN · Stand'].map((label,i)=>{
@@ -60,7 +61,7 @@ const progressPanelUI=(()=>{
         if(!visible())return;
         render();
         const s=current,id=s.live?.id;
-        if(!id||busy||Date.now()-last<20000)return;
+        if(!id||busy||!arrivalDesk.canRead()||Date.now()-last<20000)return;
         busy=true;last=Date.now();
         try{
             const data=JSON.parse(await desktop(s,'progress_read'));
@@ -68,16 +69,17 @@ const progressPanelUI=(()=>{
                 sample=data;message='No current reading for this flight. Check the simulator connection.';
             }
         }catch{
-            if(current===s){sample=null;message='Fuel unavailable. Check pairing and Stage 9 setup.';}
+            if(current===s&&id===s.live?.id){sample=null;message='Fuel unavailable. Check pairing and Stage 9 setup.';}
         }finally{busy=false;render();}
     }
-    function show(on){
-        $('progressPanel').hidden=!on;$('mapPanel').hidden=on;
-        $('progressTab').setAttribute('aria-pressed',String(on));$('mapTab').setAttribute('aria-pressed',String(!on));
-        if(on)enter();else if(current)movingMap.update();
+    function show(on,arrival=false){
+        $('arrivalPanel').hidden=!arrival;$('arrivalTab').setAttribute('aria-pressed',String(arrival));
+        $('progressPanel').hidden=!on;$('mapPanel').hidden=on||arrival;
+        $('progressTab').setAttribute('aria-pressed',String(on));$('mapTab').setAttribute('aria-pressed',String(!on&&!arrival));
+        if(arrival)arrivalDesk.enter();if(on||arrival)enter();else if(current)movingMap.update();
     }
     function enter(){if(visible()){movingMap.load().then(render);tick();}}
-    $('mapTab').onclick=()=>show(false);$('progressTab').onclick=()=>show(true);
+    $('arrivalTab').onclick=()=>show(false,true);$('mapTab').onclick=()=>show(false);$('progressTab').onclick=()=>show(true);
     setInterval(tick,5000);document.addEventListener('visibilitychange',enter);
-    return {enter,render,reset(){sample=null;last=0;message='';show(false);for(const id of ['progressRoute','progressPhase','tripValues','fuelValues','flightTimes','fuelState','planValues','progressNote','fuelHint'])write(id,'');}};
+    return {enter,render,arrival:()=>show(false,true),reset(){sample=null;last=0;message='';show(false);for(const id of ['progressRoute','progressPhase','tripValues','fuelValues','flightTimes','fuelState','planValues','progressNote','fuelHint'])write(id,'');}};
 })();

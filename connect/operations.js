@@ -4,7 +4,23 @@ const link=async(s,action,value='',id=null)=>{
     const response=await api('/rest/v1/rpc/connect_link',s.token,{p_action:action,p_value:value,p_id:id});
     return response.json();
 };
+// The paired desktop has one request slot. Only wait on reads, never queue a control command.
 async function desktop(s,action,value=''){
+    const background=action==='progress_read'||action==='taf';
+    if(s.pendingRead&&(background||['gsx_read','radio_read','status'].includes(action))){
+        if(action==='progress_read')throw Error('Desktop busy');
+        await s.pendingRead;
+        if(current!==s||action==='radio_read'&&$('radios').hidden||action==='gsx_read'&&$('ground').hidden)throw Error('View closed');
+    }
+    const task=desktopRequest(s,action,value);
+    if(background){
+        const done=task.catch(()=>{});
+        s.pendingRead=done;
+        done.then(()=>{if(s.pendingRead===done)s.pendingRead=null;});
+    }
+    return task;
+}
+async function desktopRequest(s,action,value){
     const job=await link(s,action,value);
     if(job.state==='busy')throw Error('Another request is pending. Try again shortly.');
     if(!job.id)throw Error('Pair in Devices and keep ACARS running.');

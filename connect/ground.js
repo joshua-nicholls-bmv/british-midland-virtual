@@ -16,6 +16,7 @@ const groundPanel=(()=>{
         timer=setTimeout(()=>{if(visible())run();},ms);
     }
     function render(result){
+        arrivalDesk.ground(result);
         write('groundTime','Updated '+new Date().toISOString().slice(11,19)+' UTC');
         write('groundTitle',result.title||'GSX Pro');
         write('groundInfo',result.status||'');

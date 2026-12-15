@@ -222,5 +222,10 @@ const radioPanel=(()=>{
         for(const id of ['stationsOnline','radioNotice','feedTime','mapAtc','feedHint'])write(id,'');
         panel();
     }
-    return {enter,render,reset,atis,plot};
+    async function destination(id){
+        await load();
+        if(!usable())return null;
+        return feed.rows.filter(c=>matches(c,id)&&!c.atis).map(c=>({call:c.call,freq:fmt(c.freq),approach:c.facility===5}));
+    }
+    return {enter,render,reset,atis,plot,destination};
 })();
