@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SayIntentions.AI Guide | Pilot Portal | British Midland Virtual</title>
 <link rel="stylesheet" href="/assets/css/base.css?v=6"><link rel="stylesheet" href="/assets/css/navigation.css?v=2"><link rel="stylesheet" href="/assets/css/pilot-hub.css?v=8">
-<script src="/assets/js/navigation.js?v=1" defer></script><script src="/assets/js/pilot-hub.js?v=13" defer></script><link rel="stylesheet" href="/assets/css/crew-support.css?v=1"><link rel="stylesheet" href="/assets/css/crew-briefing.css?v=6"><link rel="stylesheet" href="/assets/css/portal-refresh.css?v=2"></head>
+<script src="/assets/js/navigation.js?v=1" defer></script><script src="/assets/js/pilot-hub.js?v=14" defer></script><link rel="stylesheet" href="/assets/css/crew-support.css?v=1"><link rel="stylesheet" href="/assets/css/crew-briefing.css?v=6"><link rel="stylesheet" href="/assets/css/portal-refresh.css?v=3"></head>
 <body class="pilot-page">
 <header class="site-header bmv-header">
     <nav class="bmv-nav container" aria-label="Main navigation">
@@ -18,7 +18,7 @@
     </nav>
 </header>
 <main>
-<section class="pilot-hero"><div class="container"><h1>Pilot Portal</h1><p>Your British Midland Group crew workspace for aircraft downloads, flight documents and pilot support.</p></div></section>
+<section id="portal-banner" class="pilot-hero"><div class="container"><h1>Pilot Portal</h1><button id="theme" type="button">Dark mode</button><p>Your British Midland Group crew workspace for aircraft downloads, flight documents and pilot support.</p></div></section>
 <div class="container pilot-content">
 <section id="pilot-gate" class="pilot-panel"><h2>Crew sign-in</h2><p>Use your active British Midland BMAcars account.</p>
 <form id="pilot-login" method="post">
@@ -28,15 +28,22 @@
 </form><p id="login-status" role="status"></p><p><a href="/contact/">Get account help</a> · <a href="/join/">Apply to British Midland</a></p>
 <noscript><p>Enable JavaScript to sign in to the Pilot Portal.</p></noscript></section>
 <div id="pilot-resources" hidden>
-<div class="pilot-toolbar"><div class="crew-identity"><h2 id="hub-title" tabindex="-1">Crew resources</h2><p id="crew-pilot-id"></p></div><button type="button" id="pilot-signout" class="primary-button">Sign out</button></div>
+<div class="pilot-toolbar"><div class="crew-identity"><h2 id="hub-title" tabindex="-1">Crew resources</h2><p id="crew-pilot-id"></p></div><div class="finder"><input id="find" aria-label="Search crew resources" type="search" placeholder="Search guides, documents and liveries"><div id="matches" hidden></div></div><button type="button" id="pilot-signout" class="primary-button">Sign out</button></div>
 <button type="button" class="crew-menu-toggle" aria-expanded="false" aria-controls="crew-navigation">Crew menu</button><nav id="crew-navigation" class="pilot-navigation" aria-label="Pilot Portal pages"><a href="/pilot-hub/" data-hub-link="overview">Overview</a><div class="crew-nav-group"><p>Flying resources</p><a href="/pilot-hub/liveries/" data-hub-link="liveries">Liveries</a><a href="/pilot-hub/library/" data-hub-link="library">Flight Documents</a></div><div class="crew-nav-group"><p>Setup guides</p><a href="/pilot-hub/bmacars-setup/" data-hub-link="bmacarsSetup">Getting Started with BMAcars</a><a href="/pilot-hub/first-flight/" data-hub-link="firstFlight">First Flight Support</a><a href="/pilot-hub/sayintentions/" data-hub-link="sayintentions">SayIntentions.AI Guide</a><a href="/pilot-hub/vatsim/" data-hub-link="vatsim">VATSIM First Flight Guide</a></div><div class="crew-nav-group"><p>People &amp; support</p><a href="/pilot-hub/support/" data-hub-link="support">Crew Support</a><a href="/pilot-hub/management-team/" data-hub-link="team">Meet the Management Team</a></div></nav><section class="pilot-overview" data-hub-page="overview" hidden>
-<section class="crew-briefing" aria-labelledby="crew-briefing-title"><h2 id="crew-briefing-title">Crew Briefing</h2>
+<div id="snapshot">
+<details id="record"><summary>Total block time<strong id="hours">Checking…</strong></summary><div id="months"></div></details>
+<div>Flights this month<strong id="flights">Checking…</strong></div>
+<details id="schedule"><summary>Next flight · UK time<strong id="next">Checking…</strong></summary><div id="legs"></div></details>
+<details id="installer"><summary>ACARS<strong id="version">Downloads</strong></summary><a href="https://github.com/joshua-nicholls-bmv/British-Midland-ACARS-Releases/releases/latest/download/BritishMidlandVirtual.ACARS-win-Setup.exe">Windows installer</a><a href="https://github.com/joshua-nicholls-bmv/British-Midland-ACARS-Releases/releases/latest" target="_blank" rel="noopener">Release notes</a></details>
+</div>
+<details id="profile"><summary>My profile</summary><p id="identity"></p><p>Favourites, recent resources and read notices are saved in this browser.</p><button id="forget">Clear saved preferences</button></details>
+<section class="crew-briefing" aria-labelledby="crew-briefing-title"><h2 id="crew-briefing-title">Crew noticeboard</h2>
 <div class="briefing-grid">
-<article><h3>Operations notice</h3><p id="briefing-notice" role="status">Checking for a current notice…</p><time id="briefing-notice-date" hidden></time></article>
+<article><h3>Operations notice</h3><p id="briefing-notice" role="status">Checking for a current notice…</p><time id="briefing-notice-date" hidden></time><button id="ack" hidden>Mark as read</button></article>
 <article><h3>Next group flight</h3><p id="briefing-event" role="status">Checking the events calendar…</p><time id="briefing-event-date" hidden></time><a href="/events/">Open events calendar</a></article>
 <article><h3>Latest document editions</h3><p>SOP v1.3 and Fleet Schedules v1.2</p><a href="/pilot-hub/library/#manuals" data-hub-link="library">Open Flight Documents</a></article>
 </div></section>
-<nav class="crew-actions" aria-label="Quick actions"><a href="/pilot-hub/liveries/" data-hub-link="liveries">Download a livery</a><a href="/pilot-hub/library/#manuals" data-hub-link="library">Read a checklist</a><a href="/pilot-hub/first-flight/" data-hub-link="firstFlight">First Flight Support</a><a href="/pilot-hub/support/" data-hub-link="support">Get crew support</a></nav><div class="crew-quicklinks"><h2>Quick links</h2><nav aria-label="Operational quick links"><a href="/network/">Route network</a><a href="/fleet/#fleet-status">Aircraft availability</a><a href="/events/">Upcoming events</a><a href="/bmacars/">BMAcars downloads</a></nav></div>
+<details id="editor" hidden><summary>Manage operations notice</summary><label>Message for all ACARS briefings<textarea rows="4" id="noticeText" maxlength="1000"></textarea></label><button id="publish">Publish notice</button><p role="status" id="publishStatus"></p></details><section id="saved" hidden></section><nav class="crew-actions" aria-label="Quick actions"><a href="/pilot-hub/liveries/" data-hub-link="liveries">Download a livery</a><a href="/pilot-hub/library/#manuals" data-hub-link="library">Read a checklist</a><a href="/pilot-hub/first-flight/" data-hub-link="firstFlight">First Flight Support</a><a href="/pilot-hub/support/" data-hub-link="support">Get crew support</a></nav><div class="crew-quicklinks"><h2>Quick links</h2><nav aria-label="Operational quick links"><a href="/network/">Route network</a><a href="/fleet/#fleet-status">Aircraft availability</a><a href="/events/">Upcoming events</a><a href="/bmacars/">BMAcars downloads</a></nav></div>
 <h2>Crew resources</h2><div class="pilot-grid"><article><h3>Liveries</h3><p>Find a livery by aircraft type or registration.</p><a data-hub-link="liveries" href="/pilot-hub/liveries/">Browse liveries</a></article>
 <article><h3>Flight Documents</h3><p>Read the SOP, fleet schedules and aircraft checklists.</p><a data-hub-link="library" href="/pilot-hub/library/">Open flight documents</a></article>
 <article><h3>SayIntentions.AI Guide</h3><p>Set up AI air traffic control and link British Midland Virtual.</p><a data-hub-link="sayintentions" href="/pilot-hub/sayintentions/">Read the SayIntentions guide</a></article>

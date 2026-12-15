@@ -1,7 +1,7 @@
 /* Pilot Portal uses the main site's cream, navy and red surfaces. */
 .pilot-page {background:var(--bm-cream);color:var(--bm-blue);}
-.pilot-page .pilot-hero {padding-bottom:48px;border-bottom:0;}
-.pilot-page .pilot-hero h1 {letter-spacing:-.025em;}
+body.pilot-page main #portal-banner.pilot-hero:first-child {padding-bottom:48px;border-bottom:0;}
+body.pilot-page main #portal-banner.pilot-hero:first-child h1 {letter-spacing:-.025em;}
 .pilot-page .pilot-content {max-width:1320px;padding-block:36px 72px;}
 .pilot-page #pilot-resources {grid-template-columns:230px minmax(0,1fr);gap:24px 36px;}
 .pilot-page .pilot-toolbar {background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:0 0 20px;}
@@ -40,25 +40,84 @@
  .pilot-page .pilot-navigation .crew-nav-group {padding-top:10px;margin-top:6px;}
  .pilot-page .pilot-panel {padding:22px 18px;}
  .pilot-page .pilot-grid {grid-template-columns:1fr;}
- .pilot-page .pilot-hero {padding:40px 0;}
+ body.pilot-page main #portal-banner.pilot-hero:first-child {padding:40px 0;}
 }
-.pilot-page .pilot-hero {
+body.pilot-page main #portal-banner.pilot-hero:first-child {
   background:linear-gradient(90deg,#001a3a 27%,rgba(0,26,58,.86) 36%,transparent 56%),
     url('/assets/images/group/portal-sunset.png') right 46% / max(73%,760px) auto no-repeat #001a3a;
   padding:134px 0 54px;
 }
-.pilot-page .pilot-hero p {max-width:min(39vw,46ch);}
+body.pilot-page main #portal-banner.pilot-hero:first-child p {max-width:min(39vw,46ch);}
 @media(max-width:1000px){
-  .pilot-page .pilot-hero {
+  body.pilot-page main #portal-banner.pilot-hero:first-child {
     padding:62px 0;
     background-size:auto,78% auto;
     background-image:linear-gradient(90deg,#001a3a 22%,rgba(0,26,58,.88) 36%,transparent 56%),url('/assets/images/group/portal-sunset.png');
   }
 }
 @media(max-width:760px){
-  .pilot-page .pilot-hero {
+  body.pilot-page main #portal-banner.pilot-hero:first-child {
     padding:clamp(155px,39vw,245px) 0 28px;
     background:linear-gradient(transparent 30vw,#001a3a 45vw),url('/assets/images/group/portal-sunset.png') center top / 100% auto no-repeat #001a3a;
   }
-  .pilot-page .pilot-hero p {max-width:46ch;}
+  body.pilot-page main #portal-banner.pilot-hero:first-child p {max-width:46ch;}
 }
+/* Crew workspace */
+body.pilot-page{--ink:#0b2747;--sub:#455f79;--paper:#f4f7fa;--wash:#e4ebf2;--line:#cad6e1;--accent:#a41f2b;background:var(--wash);color:var(--ink)}
+body.pilot-page.night{--ink:#edf4ff;--sub:#bacde2;--paper:#142c46;--wash:#0b1c30;--line:#344e68;--accent:#ff9c97;color-scheme:dark}
+body.pilot-page main{background:var(--wash)}
+.pilot-page .pilot-hero .container{position:relative}
+#theme{margin-top:14px;border:1px solid #ffffff70;border-radius:24px;padding:8px 15px;color:white;background:#001a3abf;cursor:pointer;font-weight:600}
+.pilot-page:has(#pilot-resources:not([hidden])) main .pilot-hero{padding-bottom:26px}
+.pilot-page:has(#pilot-resources:not([hidden])) main .pilot-hero h1{font-size:2rem}
+.pilot-page main .pilot-content{padding-top:24px;color:var(--ink)}
+.pilot-content :is(h2,h3,h4,p,li,label,summary),.pilot-page .pilot-grid article>p,.pilot-page .pilot-panel>p,.pilot-page #livery-count{color:var(--ink)}
+.pilot-content :is(.pilot-panel,.pilot-grid article,.crew-briefing,.crew-quicklinks,.guide-step,.pilot-panel input,.pilot-panel select,.crew-menu-toggle),#pilot-gate,#saved,#editor,#matches,.pilot-page .pilot-grid article,.pilot-page .pilot-panel :is(input,select),.pilot-page .crew-quicklinks{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.pilot-page .pilot-filters,.pilot-page .briefing-grid article,.pilot-page .pilot-downloads button:hover{background:var(--wash);border-color:var(--line)}
+.pilot-page .pilot-toolbar{border-color:var(--line)}
+.pilot-page #pilot-signout,.pilot-page .pilot-downloads button,#pilot-document-close{color:var(--ink)}
+.pilot-page .pilot-grid article>a,.night .pilot-content a:not(.primary-button):not(.pilot-navigation a):not(.crew-actions a):not(.pilot-jump a){color:var(--accent)}
+.pilot-page .pilot-navigation{background:#001a3a;border-radius:15px;padding:16px 10px;flex-direction:column;flex-wrap:nowrap;max-height:calc(100dvh - 112px);overflow:auto;scrollbar-width:thin}
+.pilot-page .pilot-navigation .crew-nav-group{border-color:#ffffff25;margin-top:6px;padding-top:10px;gap:2px}
+.pilot-page .pilot-navigation .crew-nav-group:first-child{margin:0;padding-top:4px;border:0}
+.pilot-page .pilot-navigation .crew-nav-group>p{color:#a1bad5}
+.pilot-page .pilot-navigation a{color:#edf5ff;padding:9px 13px}
+.pilot-page .pilot-navigation a[aria-current],.pilot-page .pilot-navigation a:hover:not([aria-current]){background:#173e66;color:white}
+.finder{position:relative;flex:1;max-width:490px;min-width:min(100%,240px)}
+.finder input,#noticeText{width:100%;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:13px;font:inherit;font-size:.9rem}
+#matches{position:absolute;top:105%;width:100%;z-index:5;max-height:48vh;overflow:auto;box-shadow:0 10px 30px #001a3a30;padding:10px;border-radius:10px}
+#saved,#editor{padding:16px 22px;margin-bottom:18px;border-radius:12px}
+#saved details+details{margin-top:12px}
+#saved button,#matches button,#publish,#ack{color:var(--ink);padding:10px;border-radius:7px;background:var(--wash);text-align:left;font:inherit;font-size:.88rem;margin:4px;cursor:pointer}
+#matches button{display:block;width:100%;margin:0;background:transparent}
+#matches button:hover,#saved button:hover,#publish{background:#143e65;color:white}
+#snapshot{display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr;gap:2px;border-radius:14px;overflow:hidden;margin-bottom:20px;align-items:stretch}
+#snapshot>*{padding:18px;background:var(--paper);color:var(--sub);font-size:.85rem;min-width:0;overflow-wrap:anywhere}
+.pilot-content summary{font-weight:650;cursor:pointer}
+#snapshot summary{color:var(--sub)}
+#snapshot strong{display:block;font-size:clamp(1.05rem,1.45vw,1.45rem);color:var(--ink);margin-top:9px;font-variant-numeric:tabular-nums}
+#snapshot small,#snapshot a,#snapshot p{display:block;margin-top:8px;font-size:.84rem}
+#snapshot details[open]{grid-column:1/-1}
+#months,#legs{max-height:250px;overflow:auto}
+#editor label{display:block;margin-top:12px}
+.pilot-page .pilot-downloads li{display:flex;align-items:center}
+.pilot-page .pilot-grid article[data-aircraft]{position:relative;padding:20px}
+.pilot-page .pilot-grid article[data-aircraft] p{padding-right:34px;color:var(--accent);font-weight:700}
+.pilot-page .pilot-content button.pin{font-size:1.5rem;padding:4px;width:40px;min-width:40px;color:var(--ink);background:transparent;cursor:pointer;text-decoration:none;display:block;text-align:center}
+[data-aircraft] .pin{position:absolute;right:10px;top:8px}
+.pilot-page .pilot-content .pin[aria-pressed=true]{color:var(--accent)}
+.aircraft-group{border-bottom:1px solid var(--line);padding:12px 0}
+.aircraft-group summary{line-height:44px;font-size:1.06rem}
+.aircraft-group img{float:right;width:110px;height:44px;object-fit:cover;border-radius:7px}
+.night .pilot-content :is(.vatsim-advice,.guide-intro,.guide-contents,.pilot-jump a,.crew-quicklinks a,.pilot-downloads li,.guide-step,blockquote,td,th){background:var(--paper);border-color:var(--line);color:var(--ink)}
+@media(max-width:1100px){#snapshot{grid-template-columns:1fr 1fr}.pilot-page #pilot-resources{gap:18px}}
+@media(max-width:760px){.pilot-page .pilot-navigation{max-height:none}.finder{order:3;flex-basis:100%;max-width:none;width:100%}#snapshot>*{padding:13px}.pilot-page .pilot-toolbar{gap:12px}.pilot-page .pilot-toolbar h2{font-size:1rem}.pilot-page .crew-briefing{padding:14px!important}}
+
+
+.night .pilot-panel .guide-setup li,.night .guide-step .radio-examples,.night .pilot-content .radio-examples,.night .pilot-content .guide-contents a:hover{background:var(--wash);color:var(--ink)}
+.pilot-page #pilot-signout:hover{color:white;background:#143e65}
+.pilot-content input::placeholder{opacity:1;color:var(--sub)}
+#profile{margin-bottom:18px;padding:14px 20px;border-radius:12px;background:var(--paper)}
+#profile p{margin:10px 0}
+#forget{color:var(--accent);text-decoration:underline;cursor:pointer}
+#profile:not([open]){display:none}

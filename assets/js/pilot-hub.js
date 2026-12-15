@@ -41,6 +41,7 @@ function lock(message) {
     closeDocument();
     form.reset();
     hub.hidden = true;
+    resetDashboard();
     closeCrewMenu();
     resetCrewBriefing();
     gate.hidden = false;
@@ -86,6 +87,7 @@ form.addEventListener('submit', async event => {
         hub.hidden = false;
         document.querySelector("#crew-pilot-id").textContent = profile.pilot_id;
         loadCrewBriefing(accessToken);
+        startDashboard(session.user.id, accessToken);
         form.reset();
         expiryTimer = setTimeout(() => lock('Your session expired. Sign in again to continue.'), Number(session.expires_in || 3600) * 1000);
         heading.focus();
@@ -110,16 +112,13 @@ if (libraryGrid) {
         const type = card.dataset.aircraft;
         let group = aircraftSections.get(type);
         if (!group) {
-            const section = document.createElement('section');
-            const heading = document.createElement('h3');
+            const section = document.createElement('details');
+            section.className='aircraft-group';
+            const heading = document.createElement('summary');
             heading.textContent = type;
-            heading.style.fontSize = '1.1rem';
-            heading.style.margin = '0 0 1rem';
-            heading.style.paddingBottom = '.6rem';
-            heading.style.borderBottom = '1px solid #dce1e6';
             const grid = document.createElement('div');
             grid.className = 'pilot-grid';
-            section.style.marginBottom = '2rem';
+            section.open = !aircraftSections.size;
             section.append(heading, grid);
             libraryGrid.append(section);
             group = { section, grid };
@@ -137,6 +136,7 @@ function filterLiveries() {
         if (!card.hidden) count++;
     }
     for (const [type, group] of aircraftSections) {
+        if (words.length || aircraft.value) group.section.open = true;
         group.section.hidden = !cards.some(card => card.dataset.aircraft === type && !card.hidden);
     }
     document.querySelector('#livery-count').textContent = count ? `${count} ${count === 1 ? 'livery' : 'liveries'}` : 'No liveries match your filters.';
@@ -241,9 +241,249 @@ async function loadCrewBriefing(token) {
                 dateElement.dateTime = new Date(date).toISOString();
                 dateElement.textContent = briefingDate.format(date) + ' UTC';
                 dateElement.hidden = false;
+                if (item.kind === 'notice') showNotice(row);
             }
         } catch {
             if (accessToken === token) target.textContent = item.kind === 'event' ? 'Event information is temporarily unavailable.' : 'Operations notices are temporarily unavailable.';
         }
     }));
 }
+
+// Personal data is scoped to the authenticated account. Only resource IDs and preferences persist.
+const el = id => document.getElementById(id);
+const make = (tag,text) => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    return node;
+};
+function readPref(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+function writePref(key,value) {
+    try { localStorage.setItem(key,JSON.stringify(value)); } catch {}
+}
+function theme(dark) {
+    document.body.classList.toggle('night',dark);
+    el('theme').textContent = dark ? '☀  Light mode' : '☾  Dark mode';
+}
+theme(readPref('crew.dark',matchMedia('(prefers-color-scheme: dark)').matches));
+el('theme').onclick = () => {
+    theme(!document.body.classList.contains('night'));
+    writePref('crew.dark',document.body.classList.contains('night'));
+};
+
+const nav = el('crew-navigation');
+const navLinks = new Map([...nav.querySelectorAll('a')].map(a=>[a.dataset.hubLink,a]));
+nav.replaceChildren();
+for (const [title,items] of [
+    ['Crew centre',[['overview','Overview'],['profile','My profile'],['record','My flying record'],['schedule','My roster']]],
+    ['Flight operations',[['network','Route planning'],['vatsim','VATSIM'],['sayintentions','SayIntentions'],['liveries','Aircraft liveries']]],
+    ['Resources',[['library','Flight documents'],['installer','ACARS downloads'],['bmacarsSetup','ACARS setup'],['firstFlight','First flight guide']]],
+    ['Support',[['team','Management team'],['support','Crew support']]]
+]) {
+    const group = make('div','');
+    group.className='crew-nav-group';
+    group.append(make('p',title));
+    for (const [key,name] of items) {
+        const link = navLinks.get(key) || make('a','');
+        link.textContent=name;
+        if (key==='network') {
+            link.href='/network/';
+            link.target='_blank';
+            link.rel='noopener';
+        } else if (!navLinks.has(key)) {
+            link.href='/pilot-hub/#'+key;
+            link.onclick = event => {
+                event.preventDefault();
+                navLinks.get('overview').click();
+                el(key).open=true;
+                el(key).scrollIntoView({block:'center'});
+                el(key).querySelector('summary').focus({preventScroll:true});
+            };
+        }
+        group.append(link);
+    }
+    nav.append(group);
+}
+let account='', pinned=[], recent=[];
+const resources = new Map();
+function remember(key) {
+    if (!account) return;
+    recent=[key,...recent.filter(x=>x!==key)].slice(0,4);
+    writePref(account+'recent',recent);
+    renderSaved();
+}
+function resource(key,name,control,page) {
+    resources.set(key,{name,control,page});
+    control.addEventListener('click',()=>remember(key));
+    if (!page) return;
+    const star=make('button','☆');
+    star.type='button';
+    star.className='pin';
+    star.setAttribute('aria-label','Favourite '+name);
+    resources.get(key).star=star;
+    star.onclick=()=>{
+        pinned=pinned.includes(key)?pinned.filter(id=>id!==key):[key,...pinned];
+        writePref(account+'pins',pinned);
+        renderSaved();
+    };
+    control.parentElement.append(star);
+}
+for(const [page,link] of navLinks) resource(page,hubTitles[page],link);
+for(const section of hub.querySelectorAll('[data-hub-page]')) {
+    const page=section.dataset.hubPage;
+    if(!navLinks.has(page)) continue;
+    resources.get(page).keywords=[...section.querySelectorAll('h2,h3,h4')].map(h=>h.textContent).join(' ');
+}
+for(const button of hub.querySelectorAll('[data-pilot-download]'))
+    resource(button.dataset.pilotDownload,button.firstElementChild.textContent,button,'library');
+const photos={A330:'aircraft/a330.svg',A319:'fleet/a319.jpg',A320:'fleet/a320.jpg',A321:'fleet/a321.jpg',A350:'fleet/a350-1000.jpg',
+    'ATR 72':'fleet/atr72.jpg',E190:'fleet/e190.png','Fokker 100':'fleet/f100.jpg',A340:'group/cargo.jpg',
+    'Global 6000':'group/executive.jpg','PA-28':'group/aero-club.jpg','Fleet packs':'fleet/fleet-hero.jpg'};
+for(const [type,group] of aircraftSections) {
+    const photo=photos[type];
+    if(photo){
+        const img=new Image();
+        img.alt='';
+        img.loading='lazy';
+        img.src='/assets/images/'+photo;
+        img.onerror=()=>img.remove();
+        group.section.querySelector('summary').append(img);
+    }
+}
+for(const card of cards) {
+    const link=card.querySelector('a'), name=card.querySelector('h3').textContent;
+    link.target='_blank';
+    link.rel='noopener';
+    resource(link.pathname.split('/')[2],name,link,'liveries');
+    const developer=name.match(/^(Fenix|FlyByWire|Headwind|iniBuilds|Aerosoft) /)?.[1];
+    if(developer)card.querySelector('p').append(' · '+developer);
+    if(name.includes('(refreshed)'))card.querySelector('p').append(' · Updated');
+    if (/Vixen|Noddy Holder|Polar Express|Lost in New York|Gateway to the Midlands/.test(name))
+        card.querySelector('p').append(' · Special livery');
+}
+function resourceList(root,keys) {
+    for(const key of keys) {
+        const item=resources.get(key);
+        if(!item) continue;
+        const button=make('button',item.name);
+        button.onclick=()=>{
+            el('matches').hidden=true;
+            el('find').value='';
+            if(item.page==='library') navLinks.get('library').click();
+            item.control.click();
+        };
+        root.append(button);
+    }
+}
+function renderSaved(){
+    for(const [key,{star}] of resources) if(star){
+        star.textContent=pinned.includes(key)?'★':'☆';
+        star.setAttribute('aria-pressed',String(pinned.includes(key)));
+    }
+    const root=el('saved');
+    root.replaceChildren();
+    for(const [title,ids] of [['Favourites',pinned],['Recently opened',recent.filter(id=>!pinned.includes(id)&&id!=='overview')]]){
+        if(!ids.some(id=>resources.has(id))) continue;
+        const section=make('details','');
+        section.open=title==='Favourites';
+        section.append(make('summary',title));
+        resourceList(section,ids);
+        root.append(section);
+    }
+    root.hidden=!root.childElementCount;
+}
+el('find').oninput=()=>{
+    const words=el('find').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const list=el('matches');
+    list.replaceChildren();
+    list.hidden=!words.length;
+    if(!words.length)return;
+    resourceList(list,[...resources].filter(([key,item])=>words.every(w=>(key+' '+item.name+' '+(item.page||'')+' '+(item.keywords||'')).toLowerCase().includes(w))).map(([key])=>key));
+    if(!list.childElementCount) list.textContent='No matching resources';
+};
+el('find').onfocus=el('find').oninput;
+document.addEventListener('click',e=>{if(!e.target.closest('.finder'))el('matches').hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')el('matches').hidden=true;});
+
+function resetDashboard(){
+    account='';
+    pinned=[];recent=[];
+    renderSaved();
+    el('find').value=el('noticeText').value=search.value=aircraft.value='';
+    filterLiveries();
+    el('editor').hidden=el('ack').hidden=el('matches').hidden=true;
+    el('ack').onclick=null;
+    for(const id of ['identity','months','legs','matches','publishStatus','crew-pilot-id','hub-title']) el(id).replaceChildren();
+    for(const id of ['hours','flights','next']) el(id).textContent='Checking…';
+    for(const d of hub.querySelectorAll('details'))d.open=false;
+}
+function showNotice(row){
+    el('noticeText').value=row.body;
+    const ack=el('ack');
+    ack.hidden=false;
+    ack.disabled=readPref(account+'read','')===row.published_at;
+    ack.textContent=ack.disabled?'Read on this device':'Mark as read';
+    ack.onclick=()=>{
+        writePref(account+'read',row.published_at);
+        ack.disabled=true;ack.textContent='Read on this device';
+    };
+}
+el('publish').onclick=async()=>{
+    const token=accessToken, body=el('noticeText').value.trim();
+    if(!token||!body||!confirm('Replace the operations notice in all pilot briefings with this message?'))return;
+    el('publish').disabled=true;
+    try{
+        const response=await request('/rest/v1/rpc/acars_publish_operations_notice',{method:'POST',body:JSON.stringify({notice_body:body})},token);
+        if(!response.ok)throw Error();
+        if(token!==accessToken)return;
+        el('publishStatus').textContent='Published';
+        await loadCrewBriefing(token);
+    }catch{if(token===accessToken)el('publishStatus').textContent='Unable to confirm publication. Check ACARS before retrying.';}
+    finally{el('publish').disabled=false;}
+};
+function startDashboard(uid,token){
+    account='crew.'+uid+'.';
+    el('identity').textContent=heading.textContent.replace(/^Welcome, /,'')+' · '+el('crew-pilot-id').textContent+' · Active';
+    const ids=key=>{const list=readPref(account+key,[]);return Array.isArray(list)?list.filter(id=>resources.has(id)):[];};
+    pinned=ids('pins');recent=ids('recent');renderSaved();
+    async function load(path,options,render,fail){
+        try{
+            const r=await request('/rest/v1/'+path,options,token);
+            if(!r.ok)throw Error();
+            const data=await r.json();
+            if(accessToken===token)render(data);
+        }catch{if(accessToken===token)fail();}
+    }
+    const fields=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
+    const uk=fields.year+'-'+fields.month+'-'+fields.day+' '+fields.hour+':'+fields.minute;
+    const duration=n=>Math.floor(n/60)+'h '+String(n%60).padStart(2,'0')+'m';
+    load('rpc/acars_logbook_activity',{},rows=>{
+        const months=rows.filter(r=>r.category==='month').sort((a,b)=>b.label.localeCompare(a.label));
+        el('hours').textContent=duration(months.reduce((n,m)=>n+Number(m.block_minutes),0));
+        el('flights').textContent=months.find(m=>m.label===uk.slice(0,7))?.flights??0;
+        el('months').append(make('p','Eligible flights · UK months'));
+        for(const m of months)el('months').append(make('p',m.label+' · '+m.flights+' flights · '+duration(+m.block_minutes)));
+    },()=>{el('hours').textContent=el('flights').textContent='Unavailable';});
+    load('acars_shared_rosters?select=legs,sharing_enabled&owner_id=eq.'+encodeURIComponent(uid)+'&limit=1',{},([row])=>{
+        const when=l=>l.Day+' '+l.Time;
+        const legs=[...(row?.legs||[])].sort((a,b)=>when(a).localeCompare(when(b)));
+        const next=legs.find(l=>l.Status!=='Flown'&&when(l)>=uk);
+        el('next').textContent=next?next.Departure+' – '+next.Arrival:'None scheduled';
+        if(next)el('next').append(make('small',when(next)));
+        el('legs').append(make('p',row?.sharing_enabled===false?'Roster sharing is off in ACARS.':legs.length?'Last saved ACARS roster':'No synced flights.'));
+        for(const l of legs)el('legs').append(make('p',when(l)+' · '+l.Flight+' · '+l.Departure+' – '+l.Arrival+' · '+l.Status));
+    },()=>el('next').textContent='Unavailable');
+    load('rpc/acars_can_manage_events',{method:'POST',body:'{}'},allowed=>el('editor').hidden=allowed!==true,()=>{});
+    fetch('https://api.github.com/repos/joshua-nicholls-bmv/British-Midland-ACARS-Releases/releases/latest',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)})
+        .then(r=>r.json()).then(release=>{if(release.tag_name)el('version').textContent=release.tag_name;}).catch(()=>{});
+}
+
+el('forget').onclick=()=>{
+    if(!account||!confirm('Clear your favourites, recent resources and notice acknowledgement on this browser?'))return;
+    for(const key of ['pins','recent','read'])writePref(account+key,null);
+    pinned=[];recent=[];renderSaved();
+    el('ack').disabled=false;
+    el('ack').textContent='Mark as read';
+};
+
