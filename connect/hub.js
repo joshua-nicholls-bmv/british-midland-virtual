@@ -59,19 +59,6 @@ const hub=(()=>{
         }catch{if(current===s)write('deviceList','Device list unavailable.');}
     }
     $('listDevices').onclick=list;
-    function services(result,run){
-        write('serviceKeys','');
-        if(!result.controls)return;
-        for(const label of ['Boarding','Deboarding','Refuelling','Catering','Pushback']){
-            const id=label.toLowerCase();
-            const match=(result.options||[]).find(item=>new RegExp('\\b'+({pushback:'push ?back',refuelling:'refuel+ing',deboarding:'de-?boarding'}[id]||id)+'\\b','i').test(item.label)&&!(id==='boarding'&&/de-?boarding/i.test(item.label)));
-            const b=add('serviceKeys','button',label);
-            const status={'gsx-state-requested':'Requested','gsx-state-performed':'In progress','gsx-state-completed':'Complete','gsx-state-waiting':'Waiting'}[match?.state];
-            if(status)b.append(' · '+status);
-            b.disabled=!!status||result.shown&&!match?.choice;
-            b.onclick=()=>{if(current&&!$('ground').hidden&&confirm('Request '+label.toLowerCase()+' from GSX?'))run('gsx_service',id);};
-        }
-    }
     const fields=['Clearance / readback','Taxi instructions','Departure clearance','ATIS','General notes'];
     for(const label of fields){
         const row=add('padFields','label',label),area=document.createElement('textarea');
@@ -180,6 +167,6 @@ const hub=(()=>{
         for(const id of ['deviceList','checks','checkStatus','delivery','notesState'])write(id,'');
         $('checkType').value='';
     }
-    return {sync,list,resume,pair,brief,services,clear,enter(page){if(page==='devices')list();if(page==='library')sync();}};
+    return {sync,list,resume,pair,brief,clear,enter(page){if(page==='devices')list();if(page==='library')sync();}};
 })();
 
