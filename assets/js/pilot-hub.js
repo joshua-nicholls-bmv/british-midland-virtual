@@ -102,19 +102,31 @@ form.querySelector('button').disabled = false;
 const search = document.querySelector('#livery-search');
 const aircraft = document.querySelector('#livery-type');
 const cards = [...document.querySelectorAll('[data-aircraft]')];
-const aircraftHeadings = new Map();
-for (const card of cards) {
-    const type = card.dataset.aircraft;
-    if (aircraftHeadings.has(type)) continue;
-    const heading = document.createElement('h3');
-    heading.textContent = type;
-    heading.style.gridColumn = '1 / -1';
-    heading.style.fontSize = '1rem';
-    heading.style.margin = '1.25rem 0 0';
-    heading.style.paddingBottom = '.5rem';
-    heading.style.borderBottom = '1px solid #dce1e6';
-    card.before(heading);
-    aircraftHeadings.set(type, heading);
+const aircraftSections = new Map();
+const libraryGrid = cards[0]?.parentElement;
+if (libraryGrid) {
+    libraryGrid.classList.remove('pilot-grid');
+    for (const card of cards) {
+        const type = card.dataset.aircraft;
+        let group = aircraftSections.get(type);
+        if (!group) {
+            const section = document.createElement('section');
+            const heading = document.createElement('h3');
+            heading.textContent = type;
+            heading.style.fontSize = '1.1rem';
+            heading.style.margin = '0 0 1rem';
+            heading.style.paddingBottom = '.6rem';
+            heading.style.borderBottom = '1px solid #dce1e6';
+            const grid = document.createElement('div');
+            grid.className = 'pilot-grid';
+            section.style.marginBottom = '2rem';
+            section.append(heading, grid);
+            libraryGrid.append(section);
+            group = { section, grid };
+            aircraftSections.set(type, group);
+        }
+        group.grid.append(card);
+    }
 }
 function filterLiveries() {
     const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -124,8 +136,8 @@ function filterLiveries() {
             !words.every(word => card.textContent.toLowerCase().includes(word)));
         if (!card.hidden) count++;
     }
-    for (const [type, heading] of aircraftHeadings) {
-        heading.hidden = !cards.some(card => card.dataset.aircraft === type && !card.hidden);
+    for (const [type, group] of aircraftSections) {
+        group.section.hidden = !cards.some(card => card.dataset.aircraft === type && !card.hidden);
     }
     document.querySelector('#livery-count').textContent = count ? `${count} ${count === 1 ? 'livery' : 'liveries'}` : 'No liveries match your filters.';
 }
