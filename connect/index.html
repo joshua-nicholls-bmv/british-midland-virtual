@@ -4,7 +4,7 @@
 <title>Midland Connect | British Midland Virtual</title>
 <meta name="theme-color" content="#061b33"><meta name="apple-mobile-web-app-title" content="Midland Connect">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="leaflet.css"><script defer src="leaflet.js"></script><link rel="stylesheet" href="connect.css?v=15"><script defer src="connect.js?v=15"></script><script defer src="map.js?v=15"></script><script defer src="operations.js?v=15"></script><script defer src="ground.js?v=16"></script><script defer src="radios.js?v=15"></script><script defer src="progress.js?v=15"></script><script defer src="arrival.js?v=15"></script><script defer src="deck.js?v=15"></script><script defer src="hub.js?v=16"></script><script defer src="radar.js?v=15"></script><script defer src="flight-mail.js?v=15"></script></head>
+<link rel="stylesheet" href="leaflet.css"><script defer src="leaflet.js"></script><link rel="stylesheet" href="connect.css?v=15"><script defer src="connect.js?v=15"></script><script defer src="map.js?v=15"></script><script defer src="operations.js?v=15"></script><script defer src="ground.js?v=17"></script><script defer src="radios.js?v=15"></script><script defer src="progress.js?v=15"></script><script defer src="arrival.js?v=15"></script><script defer src="deck.js?v=15"></script><script defer src="hub.js?v=16"></script><script defer src="radar.js?v=15"></script><script defer src="flight-mail.js?v=15"></script></head>
 <body>
 <header><button hidden id="menu" aria-label="Toggle navigation">☰</button><div class="brand"><img src="/apple-touch-icon.png" alt="">Midland <b>Connect</b></div><time id="clock"></time><button id="mode">Day mode</button><button id="exit" hidden>Sign out</button></header>
 <main>
@@ -80,7 +80,7 @@
 <small>Ground operations / GSX Pro</small>
 <div class="row"><h2>Ground services</h2><button id="groundRefresh">Refresh GSX</button><button id="groundPair">Devices</button></div>
 <article><small id="groundTime"></small><h3 id="groundTitle"></h3><p id="groundInfo"></p>
-<p id="groundNotice" role="status"></p></article>
+<p id="groundNotice" role="status"></p><button id="openInSim" hidden>Open GSX in simulator</button></article>
 <div class="grid" id="groundMenu"></div>
 <details><summary>Set up GSX</summary><p>Enable the remote control server in GSX Settings → Network. In desktop ACARS Settings → Midland Connect, enable GSX and match the local port. Pair this device. To request equipment, also allow service requests on the PC and connect to MSFS while stationary on stand.</p><p>GSX determines which services are available. Follow-up options appear here when GSX shares them. If another add-on manages a service, check its progress before requesting it again.</p></details>
 </section>

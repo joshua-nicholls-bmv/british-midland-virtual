@@ -1,6 +1,6 @@
 'use strict';
 const groundPanel=(()=>{
-    let timer,active='',request=0,queued=null,menuKey='',canOpen=true,followUntil=0;
+    let timer,active='',request=0,queued=null,menuKey='',followUntil=0;
     const states={'gsx-state-requested':'Requested','gsx-state-performed':'In progress','gsx-state-completed':'Complete','gsx-state-waiting':'Waiting'};
     const visible=()=>current&&!document.hidden&&!$('ground').hidden;
     const notice=text=>write('groundNotice',text);
@@ -13,7 +13,7 @@ const groundPanel=(()=>{
         request++;
         active='';
         queued=null;
-        canOpen=true;
+        $('openInSim').hidden=true;
         followUntil=0;
         clearMenu();
         $('groundRefresh').disabled=false;
@@ -31,7 +31,18 @@ const groundPanel=(()=>{
             notice('Checking '+item.label+'…');
         }else if(!active)run('gsx_pick',item.choice,item.label);
     }
+    function hold(){
+        menuKey='';
+        for(const b of $('groundMenu').children)b.disabled=true;
+        write('groundTime',$('groundMenu').children.length?'Last menu · waiting for live options':'Waiting for GSX');
+    }
     function render(result){
+        $('openInSim').hidden=result.shown!==false||!result.controls;
+        if(!result.shown||!result.options?.length){
+            hold();
+            if(result.status)write('groundInfo',result.status);
+            return;
+        }
         arrivalDesk.ground(result);
         write('groundTime','Updated '+new Date().toISOString().slice(11,19)+' UTC');
         write('groundTitle',result.title||'GSX Pro');
@@ -58,34 +69,22 @@ const groundPanel=(()=>{
         clearTimeout(timer);
         const s=current,id=++request;
         const valid=()=>current===s&&id===request&&visible();
+        let next;
         active=action;
         $('groundRefresh').disabled=true;
-        if(action==='gsx_pick'){
-            for(const button of $('groundMenu').children)button.disabled=true;
-            menuKey='';
-            notice('Sending '+label+'…');
-            canOpen=false;
-        }else if(!menuKey)notice('Reading GSX…');
-        let next;
+        if(action!=='gsx_read'){
+            hold();
+            $('openInSim').hidden=true;
+            notice(action==='gsx_open'?'Opening GSX in simulator…':'Sending '+label+'…');
+            followUntil=Date.now()+18000;
+        }else if(!$('groundMenu').children.length)notice('Reading GSX…');
         try{
-            let result=JSON.parse(await desktop(s,action,value));
+            const result=JSON.parse(await desktop(s,action,value));
             if(!valid())return;
-            // A closed menu gets one open attempt per visit or selection.
-            if(result.shown===false&&result.controls&&canOpen&&!queued&&!result.message){
-                clearMenu();
-                canOpen=false;
-                active='gsx_open';
-                notice('Loading available services…');
-                result=JSON.parse(await desktop(s,'gsx_open'));
-                if(!valid())return;
-            }
             if(result.message){
-                clearMenu();
+                hold();
+                $('openInSim').hidden=true;
                 const sent=result.message.startsWith('Sent to GSX');
-                if(sent&&action==='gsx_pick'){
-                    followUntil=Date.now()+15000;
-                    canOpen=true;
-                }
                 notice(sent&&label?label+' sent. Checking GSX…':result.message);
                 schedule(sent?650:6000);
                 return;
@@ -99,15 +98,16 @@ const groundPanel=(()=>{
                 }
                 notice('Menu changed. Select again from the current options.');
             }else if(!result.controls)notice('View only. Allow requests in ACARS and stop on the ground with MSFS connected.');
-            else if(!result.shown)notice('GSX menu closed. Tap Refresh GSX to reopen.');
+            else if(!result.shown)notice('GSX menu closed. Listening for new options automatically.');
             else if(!result.options?.length)notice('Waiting for GSX options…');
             else notice(result.more?'Additional options are available in the simulator.':'Tap an option to send it directly to GSX.');
             schedule(Date.now()<followUntil?1200:4500);
         }catch(e){
             if(!valid())return;
-            clearMenu();
+            hold();
+            $('openInSim').hidden=true;
             notice(active==='gsx_read'?'No current GSX data. Check Devices, desktop pairing and GSX settings.':'Delivery unconfirmed. Check service status before trying again.');
-            write('groundTime','');write('groundInfo','');write('groundTitle','GSX Pro');
+
             schedule(8000);
         }finally{
             if(id===request){
@@ -118,9 +118,11 @@ const groundPanel=(()=>{
             }
         }
     }
-    $('groundRefresh').onclick=()=>{canOpen=true;run();};
+    $('groundRefresh').onclick=()=>run();
+    $('openInSim').onclick=()=>run('gsx_open');
     $('groundPair').onclick=()=>view('devices');
     $('groundShortcut').onclick=()=>view('ground');
     document.addEventListener('visibilitychange',()=>{if(visible())run();else reset();});
     return {reset,run};
 })();
+
