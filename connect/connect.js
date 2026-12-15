@@ -27,7 +27,7 @@ function view(page){
         if(active) button.setAttribute('aria-current','page');
         else button.removeAttribute('aria-current');
     }
-    radioPanel.enter();progressPanelUI.enter();arrivalDesk.enter();
+    hub.enter(page);radioPanel.enter();progressPanelUI.enter();arrivalDesk.enter();if(page==="home")flightDeck.render();
     if(page==='ground')groundPanel.run();else groundPanel.reset();
     if(page==='briefing')getRelease();
     if(page==='flight'){movingMap.update();if(!current.release)getRelease();}
@@ -74,8 +74,8 @@ function lock(message){
     const old=current;
     if(old)link(old,'disconnect').catch(()=>{});
     current=null;
-    groundPanel.reset();
-    radioPanel.reset();progressPanelUI.reset();arrivalDesk.reset();
+    hub.clear();groundPanel.reset();
+    radioPanel.reset();progressPanelUI.reset();arrivalDesk.reset();flightDeck.reset();
     resetOps();
     $('menu').hidden=true;
     movingMap.clear();
@@ -110,7 +110,7 @@ $('login').onsubmit=async e=>{
         render(current);
         write('who',[p.nickname,p.pilot_id].filter(Boolean).join(' · '));
         view('home');
-        refresh(true);
+        await hub.resume(current);if(current?.uid===uid)refresh(true);
     }catch{lock('Could not sign in. Check your account and connection.');}
     finally{$('submit').disabled=false;}
 };
@@ -146,7 +146,7 @@ function render(s){
     else if(plan)add('details','p',minutes?'Planned block '+Math.floor(minutes/60)+'h '+minutes%60+'m':'Block time unavailable');
     else add('details','p',next?next.Status:'No recent plan available.');
     add('details','p','Open Briefing for your filed plan or shared dispatch.');
-    s.airports=[dep,arr];stations(s);
+    s.airports=[dep,arr];stations(s);flightDeck.render();
     write('weather','');
     for(const code of new Set([dep,arr]))if(/^[A-Z0-9]{4}$/.test(code)){
         const btn=add('weather','button',code);
@@ -188,14 +188,14 @@ async function refresh(full=false){
     s.checked=new Date().toISOString().slice(11,16);
     s.busy=false;
     $('refresh').disabled=false;
-    render(s);
-    movingMap.update();radioPanel.render();arrivalDesk.sync();progressPanelUI.render();
+    render(s);hub.sync();
+    movingMap.update();radioPanel.render();arrivalDesk.sync();progressPanelUI.render();if(!$("home").hidden&&s.live)progressPanelUI.enter();
     if(full&&(!$('briefing').hidden||!$('flight').hidden))getRelease();
 }
 $('refresh').onclick=()=>refresh(true);
 document.addEventListener('visibilitychange',()=>{if(current&&!document.hidden){render(current);refresh(true);}});
 setInterval(()=>refresh(),30000);
-for(const [file,name] of documentsList){
+for(const [file,name] of documentsList.filter(([file])=>file.includes('checklist'))){
     add('documents','button',name).onclick=async()=>{
         closeDoc();
         const s=current,id=docId;
@@ -216,6 +216,7 @@ for(const [file,name] of documentsList){
 
 // Dispatch is independent of the last filed plan. Never accept by route alone.
 function resetRelease(){
+    hub.brief(null);
     $('release').replaceChildren();
     write('releaseStatus','');
     write('releaseLabel','Refresh briefing');
@@ -270,7 +271,7 @@ async function getRelease(){
             if(!b.Weather?.length)section('Imported weather','No reports supplied');
             section('Imported NOTAMs',b.Notams?.length?[b.NotamGenerated,...b.Notams.map(n=>[n.Airport,n.Identifier,n.Text].filter(Boolean).join(' '))].join('\n\n'):'No entries supplied. Check desktop ACARS.');
         }
-        s.release=row;
+        s.release=row;hub.brief(row);hub.sync();
         write('releaseStatus',row.accepted_at?'Accepted in Connect. Check the desktop briefing window.':'Pair in Devices and keep the matching desktop briefing open while you review.');
         $('consent').hidden=$('accept').hidden=!!row.accepted_at;
         $('accept').disabled=!$('reviewed').checked;
@@ -303,6 +304,7 @@ $('accept').onclick=async()=>{
         if(current===s)write('releaseStatus','Acceptance unconfirmed. Refresh to check or continue on desktop.');
     }finally{s.accepting=false;}
 };
+
 
 
 

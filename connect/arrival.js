@@ -70,7 +70,7 @@ const arrivalDesk=(()=>{
         const alt=t.alt;
         const [obs,other]=await Promise.all([fetchWx(current,t.id,'metar'),alt&&fetchWx(current,alt,'metar')]);
         if(t!==trip)return;
-        write('arrMetar',reportText(obs));
+        write('arrMetar',reportText(obs));t.report=obs.raw;flightDeck.render();
         if(alt&&alt===t.alt)write('altMetar',reportText(other));
         if(obs.raw){
             const age=Date.now()-observationTime(obs.raw);
@@ -84,7 +84,7 @@ const arrivalDesk=(()=>{
         const [rows,atis]=await Promise.all([radioPanel.destination(t.id),radioPanel.atis(t.id)]);
         if(t!==trip)return;
         write('arrAtc',rows?rows.map(c=>c.call+'   '+c.freq).join('\n')||'No local stations online.':'Controller data unavailable.');
-        write('arrAtis',atis.text);
+        write('arrAtis',atis.text);t.controllers=rows;t.atcStamp=Date.now();flightDeck.render();
         if(rows){
             const app=rows.filter(c=>c.approach&& !/_DEP$/.test(c.call));
             if(t.app===false&&app.length)notice(t,'app'+t.atc,app[0].call+' online · '+app[0].freq);
@@ -110,7 +110,7 @@ const arrivalDesk=(()=>{
         }
         $('updateArrival').disabled=time-(t.manual||0)<60000;
     }
-    function update({f,plane,match,hours,projected,eta,tod}){
+    function update({remaining,next,pct,f,plane,match,hours,projected,eta,tod}){
         const t=trip,l=current?.live;
         if(!t||!l)return;
         const b=match?current.release.briefing:null,plan=b?.ArrivalPlan;
@@ -141,6 +141,7 @@ const arrivalDesk=(()=>{
             if(projected<minimum)notice(t,'fuel','Estimated landing fuel below alternate plus final reserve. Check fuel on board.');
             else t.keys.delete('fuel');
         }
+        t.stats={remaining,next,pct,f,eta,hours,projected,minimum,tod,runway,match};flightDeck.render();
         monitor(t);
     }
     function open(){view('flight');progressPanelUI.arrival();window.scrollTo(0,0);}
@@ -150,5 +151,5 @@ const arrivalDesk=(()=>{
         if(!trip)return;
         trip.manual=Date.now();getRelease();monitor(trip,true);
     };
-    return {sync,reset,ground,update,enter(){if(opened())monitor(trip);},canRead:()=>!!trip&&!current.pendingRead&&quiet()&&!trip.waiting&&trip.fresh};
+    return {snapshot:()=>trip,sync,reset,ground,update,enter(){if(opened())monitor(trip);},canRead:()=>!!trip&&!current.pendingRead&&quiet()&&!trip.waiting&&trip.fresh};
 })();

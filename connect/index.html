@@ -4,32 +4,38 @@
 <title>Midland Connect | British Midland Virtual</title>
 <meta name="theme-color" content="#061b33"><meta name="apple-mobile-web-app-title" content="Midland Connect">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="connect.css?v=10"><script defer src="connect.js?v=10"></script><script defer src="map.js?v=10"></script><script defer src="operations.js?v=10"></script><script defer src="ground.js?v=10"></script><script defer src="radios.js?v=10"></script><script defer src="progress.js?v=10"></script><script defer src="arrival.js?v=10"></script></head>
+<link rel="stylesheet" href="leaflet.css"><script defer src="leaflet.js"></script><link rel="stylesheet" href="connect.css?v=12"><script defer src="connect.js?v=12"></script><script defer src="map.js?v=12"></script><script defer src="operations.js?v=12"></script><script defer src="ground.js?v=12"></script><script defer src="radios.js?v=12"></script><script defer src="progress.js?v=12"></script><script defer src="arrival.js?v=12"></script><script defer src="deck.js?v=12"></script><script defer src="hub.js?v=12"></script></head>
 <body>
 <header><button hidden id="menu" aria-label="Toggle navigation">☰</button><div class="brand"><img src="/apple-touch-icon.png" alt="">Midland <b>Connect</b></div><time id="clock"></time><button id="mode">Day mode</button><button id="exit" hidden>Sign out</button></header>
 <main>
 <section id="gate">
-<div class="photo"><small>British Midland Group &nbsp; / &nbsp; Flight operations</small><h1>Midland Connect</h1><p>Your flight, roster and crew documents on your tablet.</p></div>
+<div class="photo"><small>British Midland Group &nbsp; / &nbsp; Flight operations</small><h1>Midland Connect</h1><p>Your flight, roster and checklists on your tablet.</p></div>
 <form id="login" method="post"><h2>Crew sign-in</h2><p>Use your BMAcars account.</p>
 <label>Pilot ID<input required id="pilot" autocomplete="username" autocapitalize="characters" maxlength="32"></label>
 <label>Password<input required id="password" type="password" autocomplete="current-password"></label>
 <button class="primary" id="submit" disabled>Sign in</button><p role="status" id="message"></p></form></section>
 <div id="app" hidden>
-<div class="row"><strong id="who"></strong><span id="status" role="status"></span><button id="refresh">Refresh</button></div>
-<div id="strip" class="row"></div>
-<aside id="flightAlert" hidden><strong id="alertText" role="status"></strong><button id="alertOpen">Arrival</button><button id="alertDismiss">Dismiss</button></aside><section id="home"><div class="photo"><small id="source"></small><h1 id="route"></h1><p id="airframe"></p></div>
+<div class="row"><strong id="who"></strong><span id="status" role="status"></span><button id="notesButton">Scratchpad</button><button id="refresh">Refresh</button></div>
+<dialog id="scratch"><div class="row"><h2>VATSIM notes</h2><button id="closePad">Done</button></div><p id="notesState"></p><div id="padFields"></div><button id="clearPad">Clear notes</button></dialog><div id="strip" class="row"></div>
+<aside id="flightAlert" hidden><strong id="alertText" role="status"></strong><button id="alertOpen">Arrival</button><button id="alertDismiss">Dismiss</button></aside><section id="home"><div id="cockpit"><div class="photo"><small id="source"></small><h1 id="route"></h1><p id="airframe"></p><div id="deckActions"></div></div>
+<article id="dispatcher">
+<div class="deskTop"><img id="karlos" alt="" width="98" height="92"><div><small>Midland dispatch</small><h2>Ask Karlos</h2></div></div>
+<div id="bubble"><p id="dispatchReply" role="status"></p><button id="dispatchGo"></button></div>
+<div id="topics" role="group" aria-label="Ask Karlos"><button data-ask="brief">Update</button><button data-ask="wx">Weather</button><button data-ask="fuel">Fuel</button><button data-ask="route">Progress</button><button data-ask="atc">ATC</button></div>
+</article></div>
+<div id="deckData" hidden></div>
 <article id="journey" hidden><div class="row"><h2>Flight timeline</h2><button id="openArrival">Arrival briefing</button></div><ol id="timeline"></ol><p id="journeyNote"></p></article><div class="grid"><article><small>Flight details</small><div id="details"></div></article>
 <article><small>Weather</small><p>Tap a station for its latest METAR.</p><div id="weather"></div></article>
 <article><small>Operations notice</small><p id="notice"></p></article></div></section>
-<section id="briefing" hidden><div class="row"><h2>Dispatch briefing</h2><button id="releaseLabel">Refresh briefing</button></div>
+<section id="briefing" hidden><article id="kBrief" hidden></article><div class="row"><h2>Dispatch briefing</h2><button id="releaseLabel">Refresh briefing</button></div>
 <p id="releaseStatus" role="status"></p><div id="release"></div>
 <label hidden id="consent"><input type="checkbox" id="reviewed"> I have reviewed this dispatch briefing.</label>
-<button hidden id="accept" class="primary" disabled>Accept briefing</button></section><section id="flight" hidden><div class="row"><button id="mapTab" aria-pressed="true">Map</button><button id="progressTab" aria-pressed="false">Progress &amp; fuel</button><button id="arrivalTab" aria-pressed="false">Arrival</button></div><div id="arrivalPanel" hidden><article><small>Arrival briefing</small><div class="row"><h2 id="arrivalTitle"></h2><button id="updateArrival">Refresh arrival</button></div><div id="arrivalNumbers" class="pValues"></div><p id="arrivalHint"></p></article><div class="grid"><article><h2>Destination</h2><p id="arrMetar"></p><p id="arrTaf"></p></article><article><h2>VATSIM</h2><p id="arrAtc"></p><p id="arrAtis"></p></article><article><h2 id="altTitle">Alternate</h2><p id="altMetar"></p></article></div><article><h2>Flight updates</h2><div id="arrUpdates"></div></article></div><div id="progressPanel" hidden><article><small id="progressPhase"></small><h2 id="progressRoute"></h2><progress id="routeBar" max="100" aria-label="Route completion"></progress><p id="progressNote"></p><div class="pValues" id="tripValues"></div></article><article><h2>Fuel monitor</h2><p role="status" id="fuelState"></p><div class="pValues" id="fuelValues"></div><p id="fuelHint"></p><details id="planFuel"><summary>SimBrief fuel plan</summary><p id="planValues"></p></details></article><article><h2>Flight times · UTC</h2><div class="pValues" id="flightTimes"></div></article></div><div id="mapPanel"><div class="row"><h2>Flight map</h2><button id="vatsimMap" aria-pressed="false">VATSIM</button><button id="fit">Fit route</button><button id="follow" disabled>Follow</button><button id="farther" aria-label="Zoom out">−</button><button id="closer" aria-label="Zoom in">+</button></div>
-<canvas id="chart" aria-label="North-up flight map. Drag to pan."></canvas>
-<div class="row legend"><span id="course"></span><span id="flown">Recorded track</span><span>North up · Natural Earth</span></div>
+<button hidden id="accept" class="primary" disabled>Accept briefing</button></section><section id="flight" hidden><div class="row"><button id="mapTab" aria-pressed="true">Map</button><button id="progressTab" aria-pressed="false">Progress &amp; fuel</button><button id="arrivalTab" aria-pressed="false">Arrival</button></div><div id="arrivalPanel" hidden><article><small>Arrival briefing</small><div class="row"><h2 id="arrivalTitle"></h2><button id="updateArrival">Refresh arrival</button></div><div id="arrivalNumbers" class="pValues"></div><p id="arrivalHint"></p></article><div class="grid"><article><h2>Destination</h2><p id="arrMetar"></p><p id="arrTaf"></p></article><article><h2>VATSIM</h2><p id="arrAtc"></p><p id="arrAtis"></p></article><article><h2 id="altTitle">Alternate</h2><p id="altMetar"></p></article></div><article><h2>Flight updates</h2><div id="arrUpdates"></div></article></div><div id="progressPanel" hidden><article><small id="progressPhase"></small><h2 id="progressRoute"></h2><progress id="routeBar" max="100" aria-label="Route completion"></progress><p id="progressNote"></p><div class="pValues" id="tripValues"></div></article><article><h2>Fuel monitor</h2><p role="status" id="fuelState"></p><div class="pValues" id="fuelValues"></div><p id="fuelHint"></p><details id="planFuel"><summary>SimBrief fuel plan</summary><p id="planValues"></p></details></article><article><h2>Flight times · UTC</h2><div class="pValues" id="flightTimes"></div></article></div><div id="mapPanel"><div class="row"><h2>Flight map</h2><button id="detailMap" aria-pressed="true">Detailed map</button><button id="vatsimMap" aria-pressed="false">VATSIM</button><button id="fit">Fit route</button><button id="follow" disabled>Follow</button><button id="farther" aria-label="Zoom out">−</button><button id="closer" aria-label="Zoom in">+</button></div>
+<div id="mapFrame"><div id="baseMap"></div><canvas id="chart" aria-label="North-up flight map. Drag to pan."></canvas><a id="credit" hidden href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div class="row legend"><span id="course"></span><span id="flown">Recorded track</span><span>North up</span></div>
 <div id="mapAtc"></div><p id="mapInfo"></p><h2>Live flight</h2><p id="heartbeat"></p><div class="grid" id="metrics"></div></div></section>
 <section id="roster" hidden><h2>My roster</h2><p>Last synced from ACARS · UK time</p><div id="legs"></div></section>
-<section id="library" hidden><h2>Flight documents</h2><p>Select a document to read or download.</p><div id="documents" class="grid"></div><p role="status" id="docStatus"></p><a hidden id="open" target="_blank" rel="noopener">Open PDF ↗</a> <a hidden id="save">Download PDF</a></section>
+<section id="library" hidden><h2>Aircraft checklists</h2><p>Simulation only · Check aircraft applicability against the original PDF.</p><div class="row"><select aria-label="Aircraft checklist" id="checkType"><option value="">Choose aircraft</option><option value="0">Airbus</option><option value="1">Fokker 100</option></select><button id="resetChecks">Reset checklist</button></div><p id="checkStatus"></p><div id="checks"></div><h3>Original checklists</h3><div id="documents" class="grid"></div><p role="status" id="docStatus"></p><a hidden id="open" target="_blank" rel="noopener">Open PDF ↗</a> <a hidden id="save">Download PDF</a></section>
 <section id="wx" hidden>
 <small>Flight operations / Weather</small><h2>Station weather</h2>
 <p>METAR via VATSIM · NOAA forecasts via paired ACARS. Reports may differ from your simulator.</p>
@@ -38,7 +44,7 @@
 <div id="reports" aria-live="polite"></div>
 </section>
 <section id="telex" hidden>
-<small>British Midland / Company datalink</small><h2>Company telex</h2>
+<small>British Midland / Company datalink</small><h2>Company telex</h2><button id="managementButton">Message Management</button><form hidden id="mgmtForm"><label>Message to managers<textarea id="mgmtText" required maxlength="800" rows="4"></textarea></label><button>Send to management</button><p id="delivery" role="status"></p></form>
 <p>Automated dispatch · Weather and VATSIM ATIS</p>
 <div class="stations"></div>
 <form id="sendWx" class="request"><label>Station ICAO<input id="destination" required maxlength="4" pattern="[A-Za-z]{4}" placeholder="EFRO" autocapitalize="characters"></label><label>Report<select id="kind"><option value="metar">METAR</option><option value="taf">TAF</option><option value="both">METAR + TAF</option><option value="atis">VATSIM ATIS</option></select></label><button class="primary">Send request</button></form>
@@ -53,7 +59,7 @@
 <div class="comrow"><b>COM2</b><output id="a2">—</output><output id="s2">—</output><button id="swap2" disabled>Swap</button></div>
 <div class="row"><small id="xpdr">Squawk —</small><small id="radioTime"></small></div>
 <p id="radioNotice" role="status"></p>
-<form class="request" id="manualRadio"><label>Standby MHz<input inputmode="decimal" id="manualFreq" maxlength="7" placeholder="118.305" required></label><button disabled value="1">Set COM1</button><button disabled value="2">Set COM2</button></form>
+<form class="request" id="squawkForm"><label>Squawk<input id="squawk" inputmode="numeric" maxlength="4" pattern="[0-7]{4}" required placeholder="0000" autocomplete="off"></label><button id="setSquawk" disabled>Set squawk</button></form><form class="request" id="manualRadio"><label>Standby MHz<input inputmode="decimal" id="manualFreq" maxlength="7" placeholder="118.305" required></label><button disabled value="1">Set COM1</button><button disabled value="2">Set COM2</button></form>
 </article>
 <div class="row"><h2>Online stations</h2><small id="feedTime"></small></div>
 <p>Distances are to radio sites, not sector boundaries. Follow controller handoffs. Tap a frequency to load standby.</p>
@@ -66,19 +72,19 @@
 <div class="row"><h2>Ground services</h2><button id="groundRefresh">Refresh GSX</button><button id="groundPair">Devices</button></div>
 <article><small id="groundTime"></small><h3 id="groundTitle"></h3><p id="groundInfo"></p>
 <p id="groundNotice" role="status"></p><button class="primary" id="groundOpen" hidden>Open GSX menu</button></article>
-<div class="grid" id="groundMenu"></div>
+<div class="grid" id="serviceKeys"></div><div class="grid" id="groundMenu"></div>
 <details><summary>Set up GSX</summary><p>Enable the remote control server in GSX Settings → Network. In desktop ACARS Settings → Midland Connect, enable GSX and match the local port. Pair this device. To request equipment, also allow service requests on the PC and connect to MSFS while stationary on stand.</p><p>GSX determines which services are available. Complete additional prompts in the simulator. If another add-on manages a service, check its progress before requesting it again.</p></details>
 </section>
 <section id="devices" hidden>
 <small>Midland Connect / Devices</small><h2>Desktop connection</h2>
-<article><h3>Pair with ACARS</h3><p>In the updated desktop app, open Settings → Midland Connect → Generate code. Sign in to both devices with the same pilot account. Pairing replaces the previous device and lasts up to 12 hours.</p>
-<form id="pairForm" class="request"><label>One-time code<input id="pairCode" autocomplete="off" autocapitalize="characters" maxlength="8" required pattern="[a-fA-F0-9]{8}"></label><button class="primary">Pair tablet</button></form>
-<div class="row"><button id="ping">Request desktop status</button><button id="unpair">Disconnect</button></div><p id="pairStatus" role="status"></p></article>
-<div class="grid"><article><small>Radios</small><p>Pair and enable standby tuning in desktop ACARS Settings.</p></article><article><small>Ground services</small><p>Use your paired ACARS desktop to view and request GSX services.</p><button id="groundShortcut">Open Ground</button><p></p></article></div>
+<article><h3>Pair with ACARS</h3><p>In the updated desktop app, open Settings → Midland Connect → Generate code. Sign in to both devices with the same pilot account. Use one code per browser. Your pairing is saved on this device. Paired devices can control COM and squawk. Only pair trusted devices.</p>
+<form id="pairForm" class="request"><label>Device name<input id="deviceName" maxlength="40" placeholder="My tablet"></label><label>One-time code<input id="pairCode" autocomplete="off" autocapitalize="characters" maxlength="8" required pattern="[a-fA-F0-9]{8}"></label><button class="primary">Pair device</button></form>
+<div class="row"><button id="ping">Request desktop status</button><button id="unpair">Disconnect session</button></div><p id="pairStatus" role="status"></p></article>
+<article><div class="row"><h2>Paired devices</h2><button id="listDevices">Refresh devices</button></div><div id="deviceList"></div></article><div class="grid"><article><small>Radios</small><p>Pair once to tune COM and set squawk. Pause control in ACARS Settings.</p></article><article><small>Ground services</small><p>Use your paired ACARS desktop to view and request GSX services.</p><button id="groundShortcut">Open Ground</button><p></p></article></div>
 <label class="wake"><input type="checkbox" id="awake"> Keep screen awake while visible</label><p id="wakeStatus"></p>
 </section>
 <nav aria-label="Connect">
-<button data-page="home" aria-current="page">Home</button><button data-page="briefing">Briefing</button><button data-page="flight">Map</button><button data-page="wx">Weather</button><button data-page="telex">Telex <b id="unread" hidden></b></button><button data-page="radios">Radios</button><button data-page="ground">Ground</button><button data-page="roster">Roster</button><button data-page="library">Documents</button><button data-page="devices">Devices</button>
+<button data-page="home" aria-current="page">Home</button><button data-page="briefing">Briefing</button><button data-page="flight">Map</button><button data-page="wx">Weather</button><button data-page="telex">Telex <b id="unread" hidden></b></button><button data-page="radios">Radios</button><button data-page="ground">Ground</button><button data-page="roster">Roster</button><button data-page="library">Checklists</button><button data-page="devices">Devices</button>
 </nav>
 
 </div>

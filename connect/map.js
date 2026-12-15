@@ -9,7 +9,7 @@ const movingMap=(()=>{
     const merc=lat=>Math.asinh(Math.tan(Math.min(85,Math.max(-85,lat))*rad))/rad;
     const project=(p,ref)=>[ref+wrap(p.lon-ref),merc(p.lat)];
     function clear(){
-        identity='';track=[];latest='';mode='fit';historyError=false;
+        if(base){base.remove();base=tiles=null;loaded=false;$('credit').hidden=true;}identity='';track=[];latest='';mode='fit';historyError=false;
         ctx.clearRect(0,0,canvas.width,canvas.height);
         write('mapInfo','');write('course','');
     }
@@ -43,6 +43,24 @@ const movingMap=(()=>{
         if(!planned)points=[airports.get(from)||points.find(p=>p.name===from),airports.get(to)||points.find(p=>p.name===to)].filter(Boolean);
         return {plane,points,planned,from,to,match};
     }
+    // Live Operations tile layer under the Connect flight and VATSIM overlay.
+    let base,tiles,detailed=true,loaded=false;
+    function layer(){
+        if(!window.L||!detailed){$('baseMap').hidden=$('credit').hidden=true;return false;}
+        $('baseMap').hidden=false;
+        if(!base){
+            base=L.map('baseMap',{zoomControl:false,attributionControl:false,zoomSnap:0,zoomAnimation:false,fadeAnimation:false,keyboard:false,dragging:false,touchZoom:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false});
+            tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18});
+            tiles.on('tileload',()=>{if(!loaded){loaded=true;requestAnimationFrame(draw);}});
+            tiles.on('tileerror',()=>{if(!detailed)return;detailed=false;$('detailMap').setAttribute('aria-pressed','false');requestAnimationFrame(draw);});
+            tiles.addTo(base);
+        }
+        base.invalidateSize({pan:false});
+        base.setView([Math.atan(Math.sinh(cy*rad))/rad,cx],Math.log2(scale*360/256),{animate:false});
+        $('credit').hidden=!loaded;
+        return loaded;
+    }
+    $('detailMap').onclick=()=>{detailed=!detailed;$('detailMap').setAttribute('aria-pressed',String(detailed));if(detailed&&tiles)tiles.redraw();draw();};
     function draw(){
         if(!current||panel.hidden||$('app').hidden)return;
         const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio||1,2);
@@ -60,7 +78,7 @@ const movingMap=(()=>{
             }else{cx=-2;cy=merc(52);scale=Math.min(w,h)/40;}
         }else if(mode==='follow'){[cx,cy]=project(plane,cx);}
         const day=document.body.classList.contains('day');
-        ctx.fillStyle=day?'#c6dfec':'#071d33';ctx.fillRect(0,0,w,h);
+        const detailedBase=layer();if(!detailedBase){ctx.fillStyle=day?'#c6dfec':'#071d33';ctx.fillRect(0,0,w,h);}
         const pos=([x,y])=>[w/2+(x-cx)*scale,h/2-(y-cy)*scale];
         const line=(pts,colour,width,fill=false)=>{
             ctx.beginPath();
@@ -68,12 +86,13 @@ const movingMap=(()=>{
             if(fill){ctx.closePath();ctx.fillStyle=day?'#ebf1e5':'#1d3b4d';ctx.fill();}
             ctx.strokeStyle=colour;ctx.lineWidth=width;ctx.stroke();
         };
-        const step=scale>55?1:scale>12?5:20;
+        if(!detailedBase){const step=scale>55?1:scale>12?5:20;
         for(let x=Math.floor((cx-w/2/scale)/step)*step;x<cx+w/2/scale;x+=step)
             line([[x,-180],[x,180]],'#659abb44',1);
         for(let y=-80;y<=80;y+=step)line([[cx-w/scale,merc(y)],[cx+w/scale,merc(y)]],'#659abb44',1);
         for(let copy=Math.floor((cx-w/2/scale+180)/360);copy<=Math.floor((cx+w/2/scale+180)/360);copy++)
             for(const ring of land)line(ring.map(([x,y])=>[x+copy*360,y]),day?'#91acaa':'#436176',1,true);
+        }
         const path=rows=>{
             let x=cx;
             return rows.map(p=>{const xy=project(p,x);x=xy[0];return xy;});

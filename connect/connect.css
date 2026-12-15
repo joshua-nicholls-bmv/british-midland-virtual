@@ -156,3 +156,61 @@ nav button[aria-current]{box-shadow:inset 3px 0 #ff4b53}
 @media(max-width:600px){#flight>.row:first-child{gap:4px}#flight>.row:first-child button{flex:1 0 auto;padding:8px;font-size:.85rem}#journey{padding:14px}}
 
 #flightAlert{position:sticky;top:6px;z-index:4;box-shadow:0 5px 18px #00102330}
+/* Flight deck */
+#cockpit{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(355px,1fr);gap:14px;margin:16px 0}
+#home #cockpit #dispatcher{grid-column:auto;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+#app #cockpit .photo{padding:clamp(18px,2.5vw,34px);background-image:linear-gradient(0deg,#001633f5,#021b3980 72%,#041a2820),url('/assets/images/group/portal-sunset.png');overflow-wrap:anywhere}
+#cockpit h1{font-size:clamp(1.8rem,3.4vw,3.15rem);margin:12px 0 2px}
+#deckActions,#topics,.deskTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#deckActions{margin-top:14px}
+#deckActions button{padding:10px 14px;background:#092443dc;color:white;border:1px solid #91b1cf88}
+#deckActions button:first-child{background:#c32132;border-color:#c32132}
+#deckActions button:hover{border-color:white}
+.deskTop{gap:16px}
+#karlos{object-fit:contain;object-position:bottom;background:linear-gradient(150deg,#40668b,#081f38);border-radius:14px;width:90px;height:82px}
+#bubble{background:var(--bg);border:1px solid var(--line);padding:14px 16px 2px;border-radius:14px;position:relative;flex:1}
+#bubble:before{content:'';position:absolute;left:38px;top:-7px;background:var(--bg);width:12px;height:12px;transform:rotate(45deg);border:solid var(--line);border-width:1px 0 0 1px}
+#dispatchReply{color:var(--ink);margin:0;line-height:1.5}
+#dispatchGo{border:0;background:transparent;padding:4px 0;color:var(--link)}
+#topics{gap:5px}
+#topics button{font-size:.85rem;flex:1;padding:7px 8px}
+#topics button[aria-pressed=true]{background:#185c91;border-color:#317eb7;color:white}
+#deckData{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+#deckData div{padding:14px 18px;border:1px solid var(--line);background:var(--panel);border-radius:14px;min-width:0;overflow-wrap:anywhere}
+#deckData strong{display:block;font-size:clamp(1.1rem,2vw,1.55rem);font-variant-numeric:tabular-nums}
+@media(max-width:1010px){#cockpit{grid-template-columns:minmax(0,1fr)}#app #cockpit .photo{min-height:0;padding:18px}#cockpit h1{margin:4px 0}#deckActions{margin-top:4px}#deckData div{padding:10px}#deckData small{font-size:.65rem}#karlos{width:74px;height:68px}}
+@media(max-width:680px){#deckData{grid-template-columns:repeat(2,minmax(0,1fr))}#deckActions button{padding:8px 10px;flex:auto}#topics button{font-size:.8rem;padding:6px}#cockpit #airframe{margin:5px 0}#home #cockpit #dispatcher{padding:12px}}
+#topics button{flex:1 0 auto;white-space:nowrap;padding-inline:6px}
+#app #cockpit .photo{background-color:#143656}
+@media(max-width:480px){#topics button{font-size:.78rem;padding-inline:5px}}
+@media(max-width:370px){#topics button{flex-basis:28%}}
+
+#flightAlert{top:calc(var(--head) + 56px)}
+@media(max-width:740px){
+ #flightAlert{position:static;display:grid;grid-template-columns:1fr 1fr}
+ #alertText{grid-column:1/-1}
+ #strip{position:static}
+}
+#mapFrame{isolation:isolate;overflow:hidden;border-radius:14px;position:relative}
+#baseMap{position:absolute;inset:0;z-index:0;pointer-events:none}
+body:not(.day) #baseMap{filter:invert(.93) hue-rotate(175deg) brightness(.8)}
+#chart{position:relative;display:block;z-index:1}
+#credit{position:absolute;bottom:0;right:0;font-size:.75rem;z-index:2;background:#fff;color:#12314c;padding:4px;margin:0}
+#detailMap[aria-pressed=true]{background:#185c91;color:white}
+#deviceList input{flex:1 1 155px;min-width:110px;margin:0}
+#deviceList .row{border-top:1px solid var(--line);padding-top:14px}
+#scratch{width:min(92%,660px);max-height:85dvh;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink)}
+#scratch::backdrop{background:#001730aa}
+#scratch .row{position:sticky;top:0;background:var(--panel);justify-content:space-between}
+#scratch textarea,#mgmtText,#checkType{display:block;width:100%;background:var(--bg);font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;margin:6px 0 12px}
+#checkType{width:auto;max-width:100%}
+#checks details{margin:9px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+#checks summary,#checks label{padding:14px;cursor:pointer;min-height:50px}
+#checks label{border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;margin:0}
+#checks input{width:24px;height:24px;flex:none;accent-color:#2f936b;margin:0}
+#checks label:has(:checked){color:var(--muted);background:#21866020}
+#kBrief{margin-bottom:18px;overflow:auto;border-left:4px solid #db3046}
+#kBrief img{float:right;width:min(28%,145px);margin-left:15px}
+#serviceKeys button{min-height:60px}
+#radioStack button,#squawkForm button,#serviceKeys button{touch-action:manipulation}
+@media(max-width:740px){nav button[data-page=library]{font-size:.68rem}#serviceKeys{grid-template-columns:1fr 1fr}}

@@ -15,7 +15,7 @@ const radioPanel=(()=>{
             $('manualRadio').querySelector('button[value="'+n+'"]').disabled=!ready(n);
             for(const b of document.querySelectorAll('[data-com="'+n+'"]'))b.disabled=!ready(n);
         }
-        $('radioRefresh').disabled=pending;
+        $('radioRefresh').disabled=pending;$('setSquawk').disabled=pending||!reading?.token||Date.now()-reading.time>=45000;
         write('xpdr','Squawk '+(reading?.squawk||'—'));
         write('radioTime',reading?'Read '+timeLabel(reading.time):'');
     }
@@ -44,9 +44,10 @@ const radioPanel=(()=>{
         if(!ready(n))return;
         if(!swap&&!valid(khz)){write('radioNotice','Enter a valid COM channel between 118.000 and 136.990 MHz.');return;}
         const target=swap?reading.standby[n-1]:khz;
-        if(!confirm(swap?'Make '+fmt(target)+' active on COM'+n+'?':'Set COM'+n+' standby to '+fmt(target)+' MHz?'))return;
+        if(!swap&&!confirm('Set COM'+n+' standby to '+fmt(target)+' MHz?'))return;
         if(ready(n))request(swap?'radio_swap':'radio_set',reading.token+':'+n+(swap?'':':'+khz));
     }
+    $('squawkForm').onsubmit=e=>{e.preventDefault();const code=$('squawk').value;if(!pending&&reading?.token&&Date.now()-reading.time<45000&&/^[0-7]{4}$/.test(code))request('radio_squawk',reading.token+':'+code);};
     $('manualRadio').onsubmit=e=>{e.preventDefault();if(e.submitter)tune(+e.submitter.value,parse($('manualFreq').value));};
     for(const n of [1,2])$('swap'+n).onclick=()=>tune(n,null,true);
     $('radioRefresh').onclick=()=>request();

@@ -42,10 +42,10 @@ async function deviceAction(action){
         let message;
         if(action==='status')message=await desktop(s,'status');
         else{
-            const state=(await link(s,action,$('pairCode').value.trim().toUpperCase())).state;
-            message=action==='disconnect'?'Disconnected.':state==='paired'?'Paired. Allow a few seconds for desktop confirmation.':'Code invalid or expired. Generate a new one on desktop.';
+            const state=action==="pair"?await hub.pair(s): (await link(s,action)).state;
+            message=action==='disconnect'?'Disconnected.':state==='temporary'?'Paired temporarily. Install the device SQL for saved pairing.':state==='paired'?'Paired. This browser is remembered.':'Code invalid or expired. Generate a new one on desktop.';
         }
-        if(s===current)write('pairStatus',message);
+        if(s===current){write('pairStatus',message);hub.list();}
     }catch(e){if(s===current)write('pairStatus',/^\d+$/.test(e.message)?'Pairing unavailable. Check desktop and database setup.':e.message);}
     finally{if(s===current)$('pairCode').value='';s.linking=false;}
 }
@@ -148,7 +148,7 @@ function stations(s){
     }
 }
 function mailbox(s){
-    const messages=s.messages||[];
+    const messages=(s.messages||[]).filter(m=>s.sent||m.kind!=='management');
     const unread=messages.filter(m=>m.reports&&!m.read).length;
     $('unread').hidden=!unread;write('unread',unread);
     $('inboxTab').setAttribute('aria-pressed',String(!s.sent));
@@ -160,6 +160,7 @@ function mailbox(s){
         title.textContent=(s.sent?'TO BMA DISPATCH':'FROM BMA DISPATCH')+(m.kind==='atis'?' / ATIS ':' / WX ')+m.id+' / '+timeLabel(s.sent?m.time:m.received||m.time);
         const body=document.createElement('p');
         body.textContent=s.sent?'REQ '+m.kind.toUpperCase()+' '+m.id:m.reports?m.reports.map(reportText).join('\n\n'):'Awaiting response…';
+        if(m.kind==='management'){title.textContent='TO MANAGEMENT · '+timeLabel(m.time);body.textContent=m.text;}
         card.append(title,body);
         if(!s.sent&&m.reports){
             

@@ -7,7 +7,7 @@ const groundPanel=(()=>{
         clearTimeout(timer);
         request++;
         active=false;
-        $('groundRefresh').disabled=false;
+        write('serviceKeys','');$('groundRefresh').disabled=false;
         $('groundOpen').hidden=true;
         for(const key of ['groundTitle','groundInfo','groundMenu','groundNotice','groundTime'])write(key,'');
     }
@@ -17,6 +17,7 @@ const groundPanel=(()=>{
     }
     function render(result){
         arrivalDesk.ground(result);
+        hub.services(result,run);
         write('groundTime','Updated '+new Date().toISOString().slice(11,19)+' UTC');
         write('groundTitle',result.title||'GSX Pro');
         write('groundInfo',result.status||'');
@@ -51,7 +52,7 @@ const groundPanel=(()=>{
         clearTimeout(timer);
         const s=current,id=++request;
         active=true;
-        $('groundRefresh').disabled=$('groundOpen').disabled=true;
+        write('serviceKeys','');$('groundRefresh').disabled=$('groundOpen').disabled=true;
         for(const b of $('groundMenu').children)b.disabled=true;
         write('groundNotice',action==='gsx_read'?'Reading GSX…':'Sending request…');
         try{

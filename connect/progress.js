@@ -50,7 +50,7 @@ const progressPanelUI=(()=>{
         const projected=hours!=null&&f?.air&&f.rate>0&&Number.isFinite(f.kg)?f.kg-hours*f.rate:null;
         values('fuelValues',[['On board',kg(f?.kg)],['Used since start',kg(f?.used)],['Recent burn',f?.rate?kg(f.rate)+'/h':null],['Est. at arrival',projected<0?'Shortfall '+kg(-projected):kg(projected)]]);
         write('fuelHint',!f?'Pair in Devices and keep desktop ACARS connected.':!Number.isFinite(f.kg)?'No valid fuel reading.':!f.rate?'Burn trend needs at least 90 seconds of continuous airborne readings.':'Estimate uses up to five minutes of fuel readings and current ground speed. Assumes normal simulator speed and unchanged conditions.');
-        arrivalDesk.update({f,plane,match,hours,projected,eta:hours!=null?utc(plane.time+hours*3600000):null,tod:planned&&!off?track?.tod:null});
+        arrivalDesk.update({remaining,next:!off&&track?.next,pct:!off?track?.pct:null,f,plane,match,hours,projected,eta:hours!=null?utc(plane.time+hours*3600000):null,tod:planned&&!off?track?.tod:null});
         const fuel=match&&current.release.briefing.FuelPlan;
         $('planFuel').hidden=!fuel;write('planValues',fuel||'');
         values('flightTimes',['OUT · Stand','OFF · Take-off','ON · Landing','IN · Stand'].map((label,i)=>{
