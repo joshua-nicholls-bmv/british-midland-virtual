@@ -41,7 +41,7 @@ const movingMap=(()=>{
         let points=match&&Array.isArray(b.Waypoints)?b.Waypoints.filter(valid):[];
         const planned=points.length>2;
         if(!planned)points=[airports.get(from)||points.find(p=>p.name===from),airports.get(to)||points.find(p=>p.name===to)].filter(Boolean);
-        return {plane,points,planned,from,to};
+        return {plane,points,planned,from,to,match};
     }
     function draw(){
         if(!current||panel.hidden||$('app').hidden)return;
@@ -165,5 +165,6 @@ const movingMap=(()=>{
     canvas.onlostpointercapture=()=>drag=null;
     new ResizeObserver(draw).observe(canvas);
     $('mode').addEventListener('click',draw);
-    return {update,clear,draw,chartData};
+    return {update,clear,draw,chartData,load};
 })();
+

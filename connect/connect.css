@@ -133,3 +133,10 @@ nav button[aria-current]{box-shadow:inset 3px 0 #ff4b53}
 #mapAtc{font-size:.84rem}
 @media(max-width:740px){#radioStack{padding:12px}.comrow{gap:4px;font-size:.8rem}.comrow small{font-size:.62rem;letter-spacing:0}.comrow button{padding:5px}.comrow output{font-size:clamp(.83rem,4vw,1.15rem)}#radios h2{font-size:1.3rem}#stationsOnline article{padding:14px}#stationsOnline strong{width:100%}}
 
+#progressPanel{display:grid;gap:14px;font-variant-numeric:tabular-nums}
+#routeBar{width:100%;height:14px;accent-color:#268bc8;margin-top:14px}
+.pValues{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,45%),1fr));gap:14px 8px;margin:14px 0}
+.pValues div{border-top:1px solid var(--line);padding-top:10px;color:var(--muted);font-size:.85rem}
+.pValues b{display:block;font-size:clamp(1rem,2vw,1.35rem);color:var(--ink);overflow-wrap:anywhere}
+#planValues{white-space:pre-line}#planFuel summary{cursor:pointer;color:var(--link);padding:10px 0}
+#flight>.row button[aria-pressed=true]{background:#186399;color:white}

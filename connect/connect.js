@@ -27,7 +27,7 @@ function view(page){
         if(active) button.setAttribute('aria-current','page');
         else button.removeAttribute('aria-current');
     }
-    radioPanel.enter();
+    radioPanel.enter();progressPanelUI.enter();
     if(page==='ground')groundPanel.run();else groundPanel.reset();
     if(page==='briefing')getRelease();
     if(page==='flight'){movingMap.update();if(!current.release)getRelease();}
@@ -75,7 +75,7 @@ function lock(message){
     if(old)link(old,'disconnect').catch(()=>{});
     current=null;
     groundPanel.reset();
-    radioPanel.reset();
+    radioPanel.reset();progressPanelUI.reset();
     resetOps();
     $('menu').hidden=true;
     movingMap.clear();
@@ -189,7 +189,7 @@ async function refresh(full=false){
     s.busy=false;
     $('refresh').disabled=false;
     render(s);
-    movingMap.update();radioPanel.render();
+    movingMap.update();radioPanel.render();progressPanelUI.render();
     if(full&&(!$('briefing').hidden||!$('flight').hidden))getRelease();
 }
 $('refresh').onclick=()=>refresh(true);
@@ -279,7 +279,7 @@ async function getRelease(){
         resetRelease();s.release=null;
         planSummary(s);
         write('releaseStatus',e.message==='404'?'Briefing sync is awaiting activation. Continue on desktop ACARS.':'Briefing unavailable. Refresh or use desktop ACARS.');
-    }finally{s.reading=false;if(current===s)stations(s);movingMap.draw();}
+    }finally{s.reading=false;if(current===s)stations(s);movingMap.draw();progressPanelUI.render();}
 }
 $('reviewed').onchange=()=>$('accept').disabled=!$('reviewed').checked;
 $('releaseLabel').onclick=getRelease;
@@ -303,5 +303,6 @@ $('accept').onclick=async()=>{
         if(current===s)write('releaseStatus','Acceptance unconfirmed. Refresh to check or continue on desktop.');
     }finally{s.accepting=false;}
 };
+
 
 
