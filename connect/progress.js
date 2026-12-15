@@ -72,7 +72,7 @@ const progressPanelUI=(()=>{
             if(current===s&&id===s.live?.id){sample=null;message='Fuel unavailable. Check pairing and Stage 9 setup.';}
         }finally{busy=false;render();}
     }
-    function show(on,arrival=false){
+    function show(on,arrival=false){if(on||arrival)radar.close();
         $('arrivalPanel').hidden=!arrival;$('arrivalTab').setAttribute('aria-pressed',String(arrival));
         $('progressPanel').hidden=!on;$('mapPanel').hidden=on||arrival;
         $('progressTab').setAttribute('aria-pressed',String(on));$('mapTab').setAttribute('aria-pressed',String(!on&&!arrival));

@@ -10,7 +10,7 @@ async function desktop(s,action,value=''){
     if(s.pendingRead&&(background||['gsx_read','radio_read','status'].includes(action))){
         if(action==='progress_read')throw Error('Desktop busy');
         await s.pendingRead;
-        if(current!==s||action==='radio_read'&&$('radios').hidden||action==='gsx_read'&&$('ground').hidden)throw Error('View closed');
+        if(current!==s||action==='radio_read'&&$('radios').hidden&&$('stationDesk').hidden||action==='gsx_read'&&$('ground').hidden)throw Error('View closed');
     }
     const task=desktopRequest(s,action,value);
     if(background){

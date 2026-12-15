@@ -27,7 +27,7 @@ function view(page){
         if(active) button.setAttribute('aria-current','page');
         else button.removeAttribute('aria-current');
     }
-    hub.enter(page);radioPanel.enter();progressPanelUI.enter();arrivalDesk.enter();if(page==="home")flightDeck.render();
+    if(page!=='flight')radar.close();hub.enter(page);radioPanel.enter();progressPanelUI.enter();arrivalDesk.enter();if(page==="home")flightDeck.render();
     if(page==='ground')groundPanel.run();else groundPanel.reset();
     if(page==='briefing')getRelease();
     if(page==='flight'){movingMap.update();if(!current.release)getRelease();}

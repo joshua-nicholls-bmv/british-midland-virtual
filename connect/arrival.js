@@ -151,5 +151,5 @@ const arrivalDesk=(()=>{
         if(!trip)return;
         trip.manual=Date.now();getRelease();monitor(trip,true);
     };
-    return {snapshot:()=>trip,sync,reset,ground,update,enter(){if(opened())monitor(trip);},canRead:()=>!!trip&&!current.pendingRead&&quiet()&&!trip.waiting&&trip.fresh};
+    return {snapshot:()=>trip,sync,reset,ground,update,enter(){if(opened())monitor(trip);},canRead:()=>$('stationDesk').hidden&&!!trip&&!current.pendingRead&&quiet()&&!trip.waiting&&trip.fresh};
 })();

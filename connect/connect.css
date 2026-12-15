@@ -250,3 +250,31 @@ body:not(.day) #baseMap{filter:invert(.93) hue-rotate(175deg) brightness(.8)}
 @media(max-width:990px){.dlLayout{grid-template-columns:100%}.dlBox{padding:14px}}
 @media(max-width:480px){#telex .dlKeys button{font-size:.81rem;padding:8px}.dlMeta{letter-spacing:0}.dlBox{padding:12px}}
 #telex #mgmtForm{padding:0}#telex #mgmtText{min-height:164px}
+#radarTools,#stationDesk,#sectorNext{position:absolute;z-index:4;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 5px 24px #00132466}
+#radarTools,#stationDesk{top:8px;right:8px;width:min(340px,calc(100% - 16px));padding:14px;max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain}
+#stationDesk>.row{justify-content:space-between;position:sticky;top:-14px;padding:8px 0;background:var(--panel)}
+#stationTitle{flex:1}
+#stationBody div{padding:8px;margin:10px 0;background:var(--bg);border-radius:7px}
+#stationBody strong{display:block;font-variant-numeric:tabular-nums}
+#stationBody button{padding:8px;font-size:.83rem;margin:6px 5px 0 0}
+#stationBody p{white-space:pre-wrap;font-size:.9rem}
+#radarChecks label{display:flex;align-items:center;min-height:44px;margin:0;gap:10px;cursor:pointer}
+#radarChecks input{width:21px;height:21px;margin:0}
+#radarLegend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:.8rem}
+#radarLegend span{padding-left:5px}
+#sectorNext{z-index:3;left:8px;bottom:28px;font-size:.82rem}
+#sectorNext strong{display:block;margin-top:3px}
+#sectorNext button{font:inherit;text-align:left}
+#mapPanel>.row{gap:6px}
+#mapPanel>.row button{font-size:.85rem;padding:8px 11px}
+#mapPanel button[aria-expanded=true],#mapPanel button[aria-pressed=true]{background:#165887;color:white}
+body.radarOpen{overflow:hidden}
+#app #mapPanel.expandedMap{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--bg);padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom))}
+#mapPanel.expandedMap>*{display:none}
+#mapPanel.expandedMap>.row:first-child{display:flex;margin-bottom:8px}
+#mapPanel.expandedMap #mapFrame{display:block;flex:1;min-height:0}
+#app #mapPanel.expandedMap #chart{height:100%;position:absolute;inset:0}
+#mapPanel.expandedMap #mapAtc{display:block;padding:4px}
+@media(max-width:740px){#mapPanel>.row h2{display:none}#mapPanel>.row button{flex:auto;padding-inline:7px}#app #mapFrame #chart{height:55dvh}}
+
+#sectorNext{top:8px;bottom:auto;max-width:190px}#sectorNext button{width:100%;font-size:.8rem}#mapFrame:has(#stationDesk:not([hidden])) #sectorNext{display:none}

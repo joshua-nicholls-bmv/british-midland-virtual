@@ -98,23 +98,25 @@ const movingMap=(()=>{
             return rows.map(p=>{const xy=project(p,x);x=xy[0];return xy;});
         };
         const course=path(points);
+        const screen=p=>pos(project(p,cx));
+        radar.paint(ctx,screen,scale,cx,cy,plane,points,planned);
         ctx.setLineDash(planned?[]:[7,6]);
-        line(course,day?'#a31178':'#ff83da',2.5);ctx.setLineDash([]);
+        if(radar.layers.route)line(course,day?'#a31178':'#ff83da',2.5);ctx.setLineDash([]);
         const colour=day?'#006d82':'#52d9ed';
         let part=[];
         for(const point of plane?[...track,plane]:track){
             const delta=point.time-part.at(-1)?.time;
             if(delta>120000||delta<0){
-                line(path(part),colour,3);
+                if(radar.layers.track)line(path(part),colour,3);
                 part=[];
             }
             part.push(point);
         }
-        line(path(part),colour,3);
+        if(radar.layers.track)line(path(part),colour,3);
         ctx.font='bold 12px system-ui';ctx.textAlign='center';
         const labels=[];
         for(const i of [0,points.length-1,...points.map((_,i)=>i).slice(1,-1)]){
-            if(!points[i])continue;
+            if(!radar.layers.route||!points[i])continue;
             const [x,y]=pos(course[i]);
             if(x<0||x>w||y<0||y>h)continue;
             ctx.fillStyle='#f8fbff';ctx.strokeStyle='#142f48';ctx.lineWidth=2;
@@ -123,7 +125,7 @@ const movingMap=(()=>{
             labels.push([x,y]);ctx.lineWidth=4;
             ctx.strokeText(points[i].name,x,y-12);ctx.fillText(points[i].name,x,y-12);
         }
-        radioPanel.plot(ctx,p=>pos(project(p,cx)),plane);
+        radar.markers(ctx,screen,plane,points);
         if(plane){
             const [x,y]=pos(project(plane,cx));
             ctx.save();ctx.translate(x,y);ctx.rotate((current.live.heading||0)*rad);
@@ -172,16 +174,25 @@ const movingMap=(()=>{
     }
     $('fit').onclick=()=>{mode='fit';draw();};
     $('follow').onclick=()=>{mode='follow';scale=Math.max(40,scale);draw();};
-    function zoom(factor){if(mode==='fit')mode='manual';scale=Math.max(1,Math.min(500,scale*factor));draw();}
+    function zoom(factor){if(mode==='fit')mode='manual';scale=Math.max(1,Math.min(8000,scale*factor));draw();}
     $('closer').onclick=()=>zoom(1.6);
     $('farther').onclick=()=>zoom(1/1.6);
     let drag;
-    canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e;};
+    const pointers=new Map();
+    const span=()=>{const [a,b]=pointers.values();return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);};
+    canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e);drag=e;};
     canvas.onpointermove=e=>{
+        if(!pointers.has(e.pointerId))return;
+        if(pointers.size===2){
+            const was=span();pointers.set(e.pointerId,e);drag=null;radar.dragged(e);
+            if(was>10&&span()>10)zoom(span()/was);
+            return;
+        }
+        pointers.set(e.pointerId,e);
         if(drag?.pointerId!==e.pointerId)return;
-        mode='manual';cx-=(e.clientX-drag.clientX)/scale;cy=Math.min(180,Math.max(-180,cy+(e.clientY-drag.clientY)/scale));drag=e;draw();
+        radar.dragged(e);mode='manual';cx-=(e.clientX-drag.clientX)/scale;cy=Math.min(180,Math.max(-180,cy+(e.clientY-drag.clientY)/scale));drag=e;draw();
     };
-    canvas.onlostpointercapture=()=>drag=null;
+    canvas.onlostpointercapture=e=>{pointers.delete(e.pointerId);drag=null;};
     new ResizeObserver(draw).observe(canvas);
     $('mode').addEventListener('click',draw);
     return {update,clear,draw,chartData,load};

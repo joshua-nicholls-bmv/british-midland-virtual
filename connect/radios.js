@@ -1,12 +1,12 @@
 'use strict';
 const radioPanel=(()=>{
-    let reading=null,pending=false,epoch=0,timer,band='departure',hits=[],overlay=false,lastFetch=0,loading,feed,history=new Map();
+    let reading=null,pending=false,epoch=0,timer,band='departure',overlay=false,lastFetch=0,loading,feed,history=new Map();
     const names=['','ATIS','Delivery','Ground','Tower','Approach','Control','Oceanic'];
     const valid=n=>Number.isInteger(n)&&n>=118000&&n<=136990&&n%5===0&&n%25!==20;
     const fmt=n=>valid(n)?(n/1000).toFixed(3):'—';
     const parse=text=>{const t=text.trim().replace(',','.');return /^\d{3}(\.\d{1,3})?$/.test(t)?Math.round(Number(t)*1000):/^\d{6}$/.test(t)?Number(t):0;};
     const ready=n=>!pending&&reading?.token&&Date.now()-reading.time<45000&&valid(reading.active[n-1])&&valid(reading.standby[n-1]);
-    const visible=()=>current&&!document.hidden&&!$('radios').hidden;
+    const visible=()=>current&&!document.hidden&&(!$('radios').hidden||(!$('flight').hidden&&!$('mapPanel').hidden&&!$('stationDesk').hidden&&overlay));
     function panel(){
         for(const n of [1,2]){
             write('a'+n,fmt(reading?.active[n-1]));
@@ -17,13 +17,14 @@ const radioPanel=(()=>{
         }
         $('radioRefresh').disabled=pending;$('setSquawk').disabled=pending||!reading?.token||Date.now()-reading.time>=45000;
         write('xpdr','Squawk '+(reading?.squawk||'—'));
-        write('radioTime',reading?'Read '+timeLabel(reading.time):'');
+        write('mapRadio',$('radioNotice').textContent);write('radioTime',reading?'Read '+timeLabel(reading.time):'');
     }
     async function request(action='radio_read',value=''){
         if(pending||!visible())return;
         const id=++epoch,s=current;
         clearTimeout(timer);pending=true;panel();
         write('radioNotice',action==='radio_read'?'Reading cockpit…':'Waiting for simulator readback…');
+        write('mapRadio',$('radioNotice').textContent);
         try{
             const data=JSON.parse(await desktop(s,action,value));
             if(id!==epoch||current!==s)return;
@@ -79,7 +80,7 @@ const radioPanel=(()=>{
                 const rows=[];
                 for(const c of [...d.controllers,...d.atis]){
                     const freq=parse(c.frequency||'');
-                    if(!valid(freq)||!c.callsign||!c.facility)continue;
+                    if(!valid(freq)||!c.callsign||(!c.facility&&!c.callsign.endsWith('_ATIS')))continue;
                     const atis=c.facility===1||c.callsign.endsWith('_ATIS');
                     const text=(c.text_atis||[]).join('\n');
                     const prev=history.get(c.callsign);
@@ -89,7 +90,7 @@ const radioPanel=(()=>{
                         changed:atis&&prev!==undefined&&prev!==version,
                         sites:(sites.get(c.callsign)||[]).filter(coords).map(t=>({lat:t.latDeg,lon:t.lonDeg}))});
                 }
-                const traffic=d.pilots.filter(p=>Number.isFinite(p.latitude)&&Number.isFinite(p.longitude)).map(p=>({lat:p.latitude,lon:p.longitude,call:p.callsign,heading:p.heading,alt:p.altitude}));
+                const traffic=new Set(d.pilots.map(p=>String(p.callsign||'').toUpperCase()).filter(c=>/^BMA[A-Z0-9]+$/.test(c)));
                 feed={time,rows,traffic,sites:tx.length>0};
             }catch{if(current===pilot)feed=null;}
             finally{if(current===pilot){loading=null;render();if(overlay)movingMap.draw();}}
@@ -122,7 +123,7 @@ const radioPanel=(()=>{
     }
     function matches(c,icao){return icao&&(c.call.startsWith(icao+'_')||(/^K[A-Z]{3}$/.test(icao)&&c.call.startsWith(icao.slice(1)+'_')));}
     function render(){
-        if(!visible())return;
+        if($('radios').hidden||!visible())return;
         const {plane,points,from,to}=movingMap.chartData();
         const dep=from||current.airports?.[0],arr=to||current.airports?.[1];
         const q=$('findStation').value.trim().toUpperCase();
@@ -167,49 +168,6 @@ const radioPanel=(()=>{
     for(const b of document.querySelectorAll('[data-band]'))b.onclick=()=>{band=b.dataset.band;writeSearch('');};
     function writeSearch(q){$('findStation').value=q;render();}
     $('findStation').oninput=render;
-    function plot(ctx,screen,plane){
-        hits=[];
-        if(!overlay||!usable())return;
-        const origin=plane||movingMap.chartData().points[0];
-        if(!origin)return;
-        ctx.save();ctx.font='bold 11px system-ui';ctx.textAlign='left';
-        const own=current.live?.atc_callsign||current.live?.flight_number;
-        for(const p of feed.traffic){
-            if(p.call===own||distance(p,origin)>100)continue;
-            const [x,y]=screen(p);
-            const company=/^(BMA|BMR|ECV)\d/.test(p.call);
-            ctx.save();ctx.translate(x,y);ctx.rotate((p.heading||0)*Math.PI/180);
-            ctx.fillStyle=company?'#ff5566':'#98b1cc';ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(4,5);ctx.lineTo(0,3);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();ctx.restore();
-            if(company){ctx.fillStyle='#ff5566';ctx.fillText(p.call,x+6,y);}
-        }
-        for(const c of sorted()){
-            if(!c.site||c.nm>180)continue;
-            const [x,y]=screen(c.site);
-            if(x<0||y<0||x>$('chart').clientWidth||y>$('chart').clientHeight)continue;
-            const group=hits.find(g=>Math.abs(g.x-x)<86&&Math.abs(g.y-y)<30);
-            if(group)group.calls.push(c.call);else hits.push({x,y,calls:[c.call]});
-        }
-        for(const g of hits){
-            ctx.fillStyle='#084d59';ctx.fillRect(g.x-5,g.y-12,83,24);ctx.fillStyle='#adf5da';
-            ctx.fillText(g.calls.length>1?g.calls.length+' stations':g.calls[0],g.x,g.y+4,74);
-        }
-        ctx.restore();
-    }
-    $('vatsimMap').onclick=()=>{
-        overlay=!overlay;$('vatsimMap').setAttribute('aria-pressed',String(overlay));
-        write('mapAtc',overlay?'Tap a station label to view frequencies · Traffic within 100 NM · Red denotes BMA, BMR or ECV callsigns':'');
-        if(overlay)load();movingMap.draw();
-    };
-    $('chart').addEventListener('click',e=>{
-        if(!overlay||!usable())return;
-        const hit=hits.find(g=>e.offsetX>=g.x-9&&e.offsetX<=g.x+82&&Math.abs(g.y-e.offsetY)<16);
-        if(!hit)return;
-        if(hit.calls.length===1){view('radios');writeSearch(hit.calls[0]);}
-        else{
-            write('mapAtc','');
-            for(const call of hit.calls){const b=add('mapAtc','button',call);b.onclick=()=>{view('radios');writeSearch(call);};}
-        }
-    });
     function enter(){
         clearTimeout(timer);
         if(!visible()){epoch++;pending=false;reading=null;panel();return;}
@@ -218,7 +176,7 @@ const radioPanel=(()=>{
     setInterval(()=>{if(visible()||(!document.hidden&&overlay&&!$('flight').hidden)){load();render();}},15000);
     document.addEventListener('visibilitychange',enter);
     function reset(){
-        epoch++;clearTimeout(timer);pending=false;reading=feed=loading=null;lastFetch=0;overlay=false;hits=[];history.clear();band='departure';
+        epoch++;clearTimeout(timer);pending=false;reading=feed=loading=null;lastFetch=0;overlay=false;radar.reset();history.clear();band='departure';
         $('vatsimMap').setAttribute('aria-pressed','false');$('findStation').value=$('manualFreq').value='';
         for(const id of ['stationsOnline','radioNotice','feedTime','mapAtc','feedHint'])write(id,'');
         panel();
@@ -228,5 +186,6 @@ const radioPanel=(()=>{
         if(!usable())return null;
         return feed.rows.filter(c=>matches(c,id)&&!c.atis).map(c=>({call:c.call,freq:fmt(c.freq),approach:c.facility===5}));
     }
-    return {enter,render,reset,atis,plot,destination};
+    return {enter,render,reset,atis,destination,load,fmt,ready,tune,enabled:()=>overlay,live:()=>usable()?feed:null,
+        toggle(on){overlay=on;$('vatsimMap').setAttribute('aria-pressed',String(on));if(on)load();movingMap.draw();}};
 })();
