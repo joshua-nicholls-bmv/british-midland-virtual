@@ -20,15 +20,12 @@
 
     <link rel="stylesheet" href="/assets/css/base.css?v=6">
 
-    <link
-        rel="stylesheet"
-        href="/assets/css/route-directory.css?v=1"
-    >
+    
 
 <link rel="stylesheet" href="/assets/css/navigation.css?v=2">
 <script src="/assets/js/navigation.js?v=1" defer></script>
 <link rel="stylesheet" href="/assets/css/site-refresh.css?v=1">
-</head>
+<link rel="stylesheet" href="/connect/leaflet.css"><link rel="stylesheet" href="/assets/css/route-explorer.css?v=1"><script defer src="/connect/leaflet.js"></script><script defer src="/assets/js/route-explorer.js?v=1"></script></head>
 
 <body class="site-refresh">
 
@@ -51,7 +48,45 @@
 </header>
 
 
-<main class="route-directory" id="main-content">
+<main id="main-content" class="nx">
+<section class="nx-hero"><div class="container">
+<div class="eyebrow">British Midland Virtual</div>
+<h1>Our network</h1>
+<p>Where will your next flight take you?</p>
+<div id="stats"></div>
+</div></section>
+<div class="container nx-wrap">
+<form id="filters" class="nx-box">
+<div class="nx-row"><h2>Find a flight</h2><button type="reset" class="link">Clear filters</button></div>
+<div class="nx-inputs">
+<label>Departure<input type="search" id="dep" placeholder="City or airport code" list="ports" autocomplete="off"></label>
+<button type="button" id="reverse" aria-label="Swap departure and destination" title="Reverse route">⇄</button>
+<label>Destination<input type="search" id="arr" placeholder="City or airport code" list="ports" autocomplete="off"></label>
+<label>Aircraft<select id="type"><option value="">All aircraft</option></select></label>
+<label>Operation<select id="op"><option value="">All operations</option></select></label>
+<label>Trip<select id="trip"><option value="one">One way</option><option value="both">Return</option></select></label>
+<label>Block time <output id="duration"></output><input id="limit" type="range" min="15" step="5" max="1800" value="1800"></label>
+</div><datalist id="ports"></datalist>
+</form>
+<div class="nx-row nx-tools"><span id="source" role="status">Loading schedule…</span>
+<div class="toggle"><button id="mapView" aria-pressed="true">Map</button><button id="listView" aria-pressed="false">List</button></div></div>
+<section id="atlas" aria-label="Interactive route map">
+<div id="canvas"></div>
+<div class="map-buttons"><button id="fit">Fit routes</button><button id="expand" aria-label="Toggle fullscreen map">⛶</button></div>
+<div id="mapInfo"></div><div id="legend"></div>
+</section>
+<div class="nx-row nx-caption"><span id="mapHint">Choose an airport on the map to see its departures.</span><a href="#flights" id="jump">View flights ↓</a></div>
+<section id="bases"><div class="nx-row"><h2>Explore by base</h2><span>Short-haul network</span></div><div id="tiles"></div></section>
+<section id="flights">
+<div class="nx-row"><h2 tabindex="-1" id="resultTitle">Available flights</h2>
+<label>Sort by <select id="sort"><option value="city">Destination</option><option value="popular">Most flown · 90 days</option><option value="fast">Shortest first</option><option value="long">Longest first</option><option value="number">Flight number</option></select></label></div>
+<div id="shortcuts"><button data-set="new">New routes</button><button data-set="popular">Most flown</button><button data-set="fast">3 shortest</button><button data-set="long">3 longest</button><button data-set="season">Seasonal</button></div><div id="total" role="status"></div>
+<div id="results"></div>
+<div id="pager" class="nx-row"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
+</section>
+<div class="nx-foot">Times are scheduled block times. Return totals exclude turnaround. Aircraft availability and individual registration restrictions apply in ACARS. Unscheduled flying is available through <a href="/group/">Midland Aero Club and British Midland Executive</a>.<br>Airport data from <a href="https://ourairports.com/data/">OurAirports</a>. Weather from <a href="https://metar.vatsim.net/">VATSIM</a> for simulation use.</div>
+</div></main>
+<noscript><style>.nx{display:none}</style><link rel="stylesheet" href="/assets/css/route-directory.css?v=1"><main class="route-directory" id="timetable">
 <section class="route-heading"><div class="container"><h1>Route Network</h1><p>Browse scheduled flights across British Midland Virtual, British Midland Regional and European Cargo Virtual.</p><p class="route-date">ACARS schedule · Year-round network</p></div></section>
 <div class="container route-content">
 <nav class="route-shortcuts" aria-label="Network sections"><a href="#beating-heart">Beating Heart · short haul <span>114</span></a><a href="#pioneer">Pioneer · long haul <span>10</span></a><a href="#foundry">British Midland Regional <span>40</span></a><a href="#cargo-hubs">European Cargo Virtual <span>18</span></a></nav>
@@ -275,7 +310,7 @@
 </section>
 <p class="route-note">Midland Aero Club and British Midland Executive offer unscheduled flying. Explore both on the <a href="/group/">Group page</a>.</p>
 </div>
-</main>
+</main></noscript>
 
 
 <!-- =========================================================
@@ -321,7 +356,7 @@
 
 
 
-<script src="/assets/js/route-directory.js?v=1" defer></script>
+
 </body>
 
 </html>
