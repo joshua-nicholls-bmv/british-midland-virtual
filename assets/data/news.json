@@ -1,9 +1,281 @@
 [
   {
+    "id": 39,
+    "published": "2026-12-16",
+    "author": "British Midland Group",
+    "featured": true,
+    "title": "British Midland Virtual Announces Its Biggest Network Expansion Yet",
+    "category": "Group",
+    "image": "/assets/images/home/network-preview.jpg",
+    "summary": "100 new return routes bring the timetable to 182 pairs, giving pilots 364 individual scheduled flights to choose from.",
+    "tags": [
+      "Group",
+      "Network"
+    ],
+    "content": [
+      "A 45-minute hop from East Midlands to Cardiff and an eight-hour crossing from Birmingham to New York now sit in the same 364-flight timetable. With 100 return routes added in one expansion, British Midland Virtual has more than doubled the number of city pairs available to pilots.",
+      "The biggest change is on short haul. Beating Heart now offers 114 return routes and Foundry a further 40. Together they give pilots 65 short-haul choices from Birmingham, 43 from Heathrow, 31 from Manchester and 15 from East Midlands.",
+      "Two familiar Birmingham services are worth looking up before your next flight. Amsterdam moves to British Midland Regional as BMR601 and BMR602. Edinburgh keeps BMR561 and BMR562 and joins the Foundry programme too.",
+      "Beyond short haul, the timetable retains ten Pioneer and 18 European Cargo return routes. Every service has its own flight number in each direction, so you can begin at either end.",
+      "<a href=\"/network/\">Explore all 182 routes</a> or start with <a href=\"/article/?id=27\">ten flights picked from the new timetable</a>."
+    ]
+  },
+  {
+    "id": 38,
+    "published": "2026-12-16",
+    "author": "British Midland Group",
+    "featured": false,
+    "title": "British Midland Welcomes the Boeing 737-800",
+    "category": "Fleet",
+    "image": "/assets/images/news/b738-trio.svg",
+    "summary": "Three Birmingham-based Boeing 737-800s join Beating Heart, carrying the names of Worcester, Hereford and Stoke-on-Trent.",
+    "tags": [
+      "Fleet",
+      "Network"
+    ],
+    "content": [
+      "The next time you plan a British Midland flight from Birmingham, look for B738 in the aircraft list. Three Boeing 737-800s have entered service at EGBB, each named for a city in the Midlands.",
+      "<strong>Meet the three aircraft</strong><br><a href=\"/article/?id=32\">G-BMFS · The City of Worcester</a><br><a href=\"/article/?id=31\">G-BMFJ · The City of Hereford</a><br><a href=\"/article/?id=30\">G-BMFG · The City of Stoke-on-Trent</a>",
+      "All 114 current Beating Heart route pairs pass the ACARS range check for the 737-800. Existing Airbus assignments remain in place. On Birmingham to Porto, for example, pilots can fly BMA1001 in an eligible A320 or take one of the new Boeings.",
+      "To try the aircraft, choose 737-800 in the <a href=\"/network/\">Route Explorer</a>. In My Flight, select your airports and check which registration is available before building the plan in SimBrief."
+    ]
+  },
+  {
+    "id": 37,
+    "published": "2026-12-16",
+    "author": "British Midland Group",
+    "featured": false,
+    "title": "Introducing Our New Interactive Route Explorer",
+    "category": "Development",
+    "image": "/assets/images/home/hero-2.jpg",
+    "summary": "Search by airport, choose an aircraft and see which flights fit the time you have available.",
+    "tags": [
+      "Development",
+      "Network"
+    ],
+    "content": [
+      "If you have three hours and want to finish where you started, open the <a href=\"/network/\">Route Explorer</a>, select Return and move the block time slider to three hours. The results now include the flying schedule for both legs. Leave extra time for the turnaround.",
+      "The map opens over Europe. Choose an airport to see its departures, select a colour in the legend to isolate an operation, or use Fit routes to bring the full network into view. List view takes you straight to the timetable.",
+      "Try searching for Amsterdam, AMS or EHAM. Swap the airports to see the opposite direction, then expand a flight card for its return number, aircraft options and estimated distance. You can copy the details or request the latest available arrival METAR without leaving the page.",
+      "The page checks the published ACARS timetable every five minutes while open. If that connection is interrupted, a label tells you when you are looking at a saved timetable. Check My Flight for the latest aircraft availability before dispatch."
+    ]
+  },
+  {
+    "id": 36,
+    "published": "2026-12-16",
+    "author": "British Midland Group",
+    "featured": false,
+    "title": "Strengthening Our Presence at Birmingham Airport",
+    "category": "Operations",
+    "image": "/assets/images/home/aircraft-terminal-960.webp",
+    "summary": "Birmingham now offers 50 Beating Heart and 15 Foundry return routes, alongside three newly based Boeing 737-800s.",
+    "tags": [
+      "Operations",
+      "Network"
+    ],
+    "content": [
+      "From a single starting point at EGBB, pilots can fly a regional return to Edinburgh in under two hours of scheduled block time or spend most of a day flying to La Palma and back.",
+      "<strong>A short evening</strong><br>BMR561 to Edinburgh takes 55 minutes each way. The flight numbers stay the same, but the service now belongs to Foundry. Choose an available ATR 72-600, Fokker 100 or Embraer E190 for the trip.",
+      "<strong>An afternoon in the 737</strong><br>The three new Birmingham-based Boeings open up another way to fly Beating Heart services. BMA1017 to Hamburg is scheduled at 1h 40m outbound and 1h 45m home as BMA1018.",
+      "<strong>Beyond the 65</strong><br>The short-haul total excludes Pioneer and European Cargo. For a change of pace, ECV521 takes the A321F from Birmingham to Billund in 1h 35m. The return, ECV522, is scheduled at the same length.",
+      "Select Birmingham under <a href=\"/network/#bases\">Explore by base</a> for the 65 short-haul pairs. Enter EGBB in the departure field to see every operation."
+    ]
+  },
+  {
+    "id": 35,
+    "published": "2026-12-16",
+    "author": "British Midland Group",
+    "featured": false,
+    "title": "British Midland Expands Its Canary Islands Programme",
+    "category": "Operations",
+    "image": "/assets/images/group/portal-sunset.png",
+    "summary": "Seven year-round additions bring La Palma into the network and give pilots more ways to reach the islands from three UK bases.",
+    "tags": [
+      "Operations",
+      "Network"
+    ],
+    "content": [
+      "For the first time in the expanded timetable, Birmingham pilots can select La Palma directly. BMA1135 takes 4h 40m to reach GCLA, with BMA1136 scheduled for 4h 30m on the way home.",
+      "<strong>Seven additions to explore</strong><br>Birmingham — Lanzarote (BMA1131/1132), Fuerteventura (BMA1133/1134) and La Palma (BMA1135/1136).<br>Heathrow — Tenerife South (BMA1137/1138), Gran Canaria (BMA1139/1140) and Fuerteventura (BMA1141/1142).<br>Manchester — Lanzarote (BMA1143/1144).",
+      "Those seven services join an existing choice of island flights, including Manchester to Tenerife South and Gran Canaria. With the full programme in place, pilots can reach Tenerife South, Gran Canaria, Lanzarote and Fuerteventura from each of the three bases.",
+      "For a trip that starts in the sunshine, enter the island as your departure in the <a href=\"/network/\">Route Explorer</a>. The return flight number and its own block time will appear first.",
+      "<a href=\"/article/?id=29\">Read our destination spotlight on La Palma</a>."
+    ]
+  },
+  {
+    "id": 34,
+    "published": "2026-12-16",
+    "author": "British Midland Group",
+    "featured": false,
+    "title": "East Midlands Takes Centre Stage in Regional Expansion",
+    "category": "Operations",
+    "image": "/assets/images/home/regional-above-clouds-960.webp",
+    "summary": "All 15 East Midlands return routes are open to the Foundry fleet, from a 45-minute Cardiff sector to a visit to Luxembourg.",
+    "tags": [
+      "Operations",
+      "Network"
+    ],
+    "content": [
+      "East Midlands now gives regional pilots a choice of 30 individual scheduled flights. The shortest outbound service is BMR319 to Cardiff at 45 minutes. At the other end of the timetable, BMR623 to Luxembourg takes 1h 30m, with 1h 40m scheduled for the flight home.",
+      "<strong>Across the UK</strong><br>Southampton, Exeter, Cardiff, Newquay, Edinburgh, Aberdeen, Glasgow and Belfast International give pilots eight domestic destinations. For an evening return, Edinburgh comes in at 2h 15m of combined block time.",
+      "<strong>Island services</strong><br>The Isle of Man, Jersey and Guernsey each have a return service. Try BMR611 to Guernsey and BMR612 back to East Midlands, with 1h 10m scheduled in each direction.",
+      "<strong>Across the water</strong><br>Dublin, Paris Charles de Gaulle, Luxembourg and Rotterdam complete the programme. Fly BMR625 to Rotterdam in an ATR 72-600 and revisit the same 70-minute sector in a Fokker 100 or E190 to compare the experience.",
+      "<a href=\"/network/#bases\">Choose East Midlands in the Route Explorer</a> to browse the full Foundry timetable."
+    ]
+  },
+  {
+    "id": 33,
+    "published": "2026-12-16",
+    "author": "British Midland Group",
+    "featured": false,
+    "title": "ACARS V1.15.6 — Supporting Our Growing Network",
+    "category": "Development",
+    "image": "/assets/images/home/regional-cockpit-rain-960.webp",
+    "summary": "The latest Windows release includes the expanded offline timetable and new aircraft eligibility checks for the Boeing 737-800.",
+    "tags": [
+      "Development",
+      "Network"
+    ],
+    "content": [
+      "With 100 more return routes to choose from, the quickest way to check your update is to look for Birmingham to La Palma. The outbound service is BMA1135 and the return is BMA1136. Both are included in the timetable bundled with V1.15.6.",
+      "<strong>Planning with the new fleet</strong><br>ACARS checks the 737-800 against the route and aircraft class before offering it for a scheduled Beating Heart flight. The range check is a planning filter. Use the SimBrief plan for the flight-specific fuel, payload and routing.",
+      "<strong>Changes to regional flying</strong><br>Foundry pilots can now choose any of the three regional aircraft types across the programme. For Birmingham to Amsterdam, look for BMR601/602 in place of the previous BMA flight numbers.",
+      "<strong>When the connection drops</strong><br>The updated built-in timetable includes all 182 return pairs. A successful live schedule refresh takes precedence, so check the schedule status on My Flight before planning.",
+      "<a href=\"/bmacars/\">Download ACARS for Windows</a> or <a href=\"https://github.com/joshua-nicholls-bmv/British-Midland-ACARS-Releases/releases/tag/v1.15.6\">read the V1.15.6 release notes</a>."
+    ]
+  },
+  {
+    "id": 32,
+    "published": "2026-12-16",
+    "author": "British Midland Group",
+    "featured": false,
+    "title": "Meet the Fleet — The City of Worcester",
+    "category": "Fleet",
+    "image": "/assets/images/news/g-bmfs.svg",
+    "summary": "G-BMFS carries Worcester’s name into the Beating Heart fleet. Our suggested first outing is a return from Birmingham to Porto.",
+    "tags": [
+      "Fleet",
+      "Network"
+    ],
+    "content": [
+      "A city on the Severn lends its name to a flight to the Douro. For our first look at G-BMFS, The City of Worcester, we’ve picked a trip from its Birmingham base to Porto in northern Portugal.",
+      "<strong>Aircraft record</strong><br>G-BMFS · Boeing 737-800 · Beating Heart<br>Home base: Birmingham (EGBB)",
+      "There’s a useful number to remember for this trip. BMA1001 is the first service in the new four-digit mainline sequence. It leaves Birmingham for Porto (LPPR) with a scheduled block time of 2h 30m. BMA1002 brings you home in 2h 25m.",
+      "If you have an evening free, try just the outward leg. Save the return number in your notes and start your next session in Porto. Flying both sectors in one sitting calls for 4h 55m of block time plus your turnaround.",
+      "This is a suggested pairing for G-BMFS. You’ll find the aircraft available for other eligible services too. <a href=\"/network/\">Choose the 737-800 and explore the timetable</a>."
+    ]
+  },
+  {
+    "id": 31,
+    "published": "2026-12-16",
+    "author": "British Midland Group",
+    "featured": false,
+    "title": "Meet the Fleet — The City of Hereford",
+    "category": "Fleet",
+    "image": "/assets/images/news/g-bmfj.svg",
+    "summary": "Meet G-BMFJ, the Birmingham-based 737-800 wearing Hereford’s name, and try a two-hour sector to Bilbao.",
+    "tags": [
+      "Fleet",
+      "Network"
+    ],
+    "content": [
+      "Hereford’s name joins the fleet on G-BMFJ. For this aircraft’s suggested first trip, we’re heading from the Midlands to the Basque Country, with a crossing of the Bay of Biscay on the way to Bilbao.",
+      "<strong>Aircraft record</strong><br>G-BMFJ · Boeing 737-800 · Beating Heart<br>Home base: Birmingham (EGBB)",
+      "The appeal of BMA1043 is its neat timing. Birmingham to Bilbao (LEBB) is scheduled at two hours, and BMA1044 takes the same time back. That makes it an easy pair to fit into a weekend session, with a break between legs.",
+      "If you’ve already flown this service in an A319, try G-BMFJ over the same route. Compare the two SimBrief plans and see how the planned cruise level and fuel change with the aircraft and conditions on the day.",
+      "<a href=\"/article/?id=28\">Read the Airbus and Boeing guide</a> or <a href=\"/network/\">find another service for The City of Hereford</a>."
+    ]
+  },
+  {
+    "id": 30,
+    "published": "2026-12-16",
+    "author": "British Midland Group",
+    "featured": false,
+    "title": "Meet the Fleet — The City of Stoke-on-Trent",
+    "category": "Fleet",
+    "image": "/assets/images/news/g-bmfg.svg",
+    "summary": "G-BMFG completes the trio of new 737-800s. We’ve chosen a longer flight to the Canary Islands for the aircraft named after the Potteries.",
+    "tags": [
+      "Fleet",
+      "Network"
+    ],
+    "content": [
+      "The City of Stoke-on-Trent takes the name of the Potteries to Birmingham’s Beating Heart operation. For G-BMFG, our suggested flight takes the Boeing south to Lanzarote, one of the latest additions to the Birmingham timetable.",
+      "<strong>Aircraft record</strong><br>G-BMFG · Boeing 737-800 · Beating Heart<br>Home base: Birmingham (EGBB)",
+      "BMA1131 is scheduled to take 4h 25m from Birmingham to Lanzarote (GCRR). The return flight, BMA1132, is ten minutes shorter. Both sectors together make 8h 40m of block time, a good candidate for a two-day trip.",
+      "On the way back, look up GCRR as your departure and EGBB as your destination. The Route Explorer will bring the homeward flight to the top of the card, with the right time for that direction.",
+      "<a href=\"/article/?id=35\">Explore the seven new Canary Islands services</a> or meet the other two aircraft, <a href=\"/article/?id=32\">G-BMFS</a> and <a href=\"/article/?id=31\">G-BMFJ</a>."
+    ]
+  },
+  {
+    "id": 29,
+    "published": "2026-12-16",
+    "author": "British Midland Group",
+    "featured": false,
+    "title": "Destination Spotlight — La Palma",
+    "category": "Operations",
+    "image": "/assets/images/news/la-palma.svg",
+    "summary": "A new service from Birmingham puts La Palma’s volcanic landscape and Atlantic coastline on the year-round timetable.",
+    "tags": [
+      "Operations",
+      "Network"
+    ],
+    "content": [
+      "Look for SPC on the map. La Palma sits in the western Canary Islands, with the airport on the island’s east coast. The contrast between the Atlantic and the steep green slopes behind the shoreline is a good reason to plan a daylight arrival in the simulator.",
+      "<strong>Three similar names, three different airports</strong><br>For La Palma, enter GCLA. Palma de Mallorca is LEPA in the Balearics, while Gran Canaria, serving Las Palmas, is GCLP. Checking the four-letter code before importing your flight plan is particularly worthwhile on this trip.",
+      "<strong>From Birmingham</strong><br>BMA1135 is scheduled for 4h 40m from EGBB to GCLA. The service retains its A320 assignment and is also eligible for the new Boeing 737-800. Check the aircraft list in My Flight for the registrations available to you.",
+      "<strong>Island departure</strong><br>Start at GCLA for BMA1136 to Birmingham. The schedule allows 4h 30m for the return. If you’re planning both legs, allow 9h 10m plus time on the ground.",
+      "<a href=\"/network/\">Search GCLA in the Route Explorer</a> and open the arrival METAR from the flight card."
+    ]
+  },
+  {
+    "id": 28,
+    "published": "2026-12-16",
+    "author": "British Midland Group",
+    "featured": false,
+    "title": "Airbus or Boeing? A New Choice for British Midland Pilots",
+    "category": "Fleet",
+    "image": "/assets/images/home/aircraft-boarding-960.webp",
+    "summary": "Three familiar Birmingham routes show how the new 737-800 fits alongside the A319, A320 and A321.",
+    "tags": [
+      "Fleet",
+      "Network"
+    ],
+    "content": [
+      "You know the flight number, you know the route, and now there’s another choice to make. The Boeing 737-800 joins the aircraft available on eligible Beating Heart services. Here are three ways to try it without changing your destination.",
+      "<strong>Prague · BMA361/362</strong><br>The Birmingham to Prague service retains its A319 assignment. With 1h 55m scheduled each way, it makes a manageable first comparison between the Airbus and the 737-800.",
+      "<strong>Nice · BMA1025/1026</strong><br>Try the A320 on the way out and plan a separate session in the Boeing over the same sector. The outbound time is 2h 10m. For a return to Birmingham, the timetable allows five minutes more.",
+      "<strong>Rome · BMA351/352</strong><br>The A321 remains an option on this Birmingham service, alongside the Boeing. Both directions have a scheduled block time of 2h 25m.",
+      "The published time belongs to the service. Your flight plan reflects the aircraft you choose, so generate a fresh SimBrief plan whenever you switch type or registration. In ACARS, confirm the aircraft in My Flight before dispatch.",
+      "<a href=\"/network/\">Filter by aircraft</a> or <a href=\"/article/?id=38\">meet the three new 737-800s</a>."
+    ]
+  },
+  {
+    "id": 27,
+    "published": "2026-12-16",
+    "author": "British Midland Group",
+    "featured": false,
+    "title": "Where Will You Fly Next? Ten Routes Worth Discovering",
+    "category": "Community",
+    "image": "/assets/images/home/hero-3.jpg",
+    "summary": "From a quick regional flight to Cardiff to a full Atlantic crossing, pick a flight that fits your next session.",
+    "tags": [
+      "Community",
+      "Network"
+    ],
+    "content": [
+      "We’ve picked ten departures across all four scheduled operations. The times below are one-way block times, so you can choose a flight before you even open the planner.",
+      "<strong>Under 90 minutes</strong><br><br><strong>1. East Midlands to Cardiff · BMR319 · 45m</strong><br>Our shortest pick gives you a full regional sector with very little time in the cruise.<br><br><strong>2. Birmingham to Edinburgh · BMR561 · 55m</strong><br>Revisit a familiar route in a Foundry aircraft. The return fits inside the same time again.<br><br><strong>3. East Midlands to Guernsey · BMR611 · 1h 10m</strong><br>Trade the English countryside for a Channel Islands arrival.",
+      "<strong>Up to two hours</strong><br><br><strong>4. Birmingham to Billund · ECV521 · 1h 35m</strong><br>Take the A321F to Denmark for a short introduction to European Cargo.<br><br><strong>5. Birmingham to Bilbao · BMA1043 · 2h</strong><br>Try the new 737-800 on a route that also takes the A319.<br><br><strong>6. Manchester to Innsbruck · BMA371 · 2h</strong><br>Save a daylight slot for the mountain scenery in the Inn Valley.",
+      "<strong>Further afield</strong><br><br><strong>7. Manchester to Keflavík · BMA301 · 3h 05m</strong><br>Cross the North Atlantic to the lava fields of Iceland’s Reykjanes Peninsula.<br><br><strong>8. Manchester to Tromsø · BMA291 · 3h 25m</strong><br>Head north for fjords and the changing light of Arctic Norway.<br><br><strong>9. Birmingham to La Palma · BMA1135 · 4h 40m</strong><br>Choose the new island service for an afternoon over the Atlantic.<br><br><strong>10. Birmingham to New York JFK · BMA1 · 8h</strong><br>Set aside a full session for a Pioneer crossing to New York.",
+      "<a href=\"/network/\">Open the Route Explorer</a> and swap the two airports to find the flight home."
+    ]
+  },
+  {
     "id": 21,
     "published": "2026-12-03",
     "author": "British Midland Group",
-    "featured": true,
+    "featured": false,
     "title": "British Midland Executive opens for charter flying",
     "category": "Operations",
     "image": "/assets/images/group/executive.jpg",

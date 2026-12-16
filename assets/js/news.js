@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     try {
 
-        const response = await fetch("/assets/data/news.json?v=20261203");
+        const response = await fetch("/assets/data/news.json?v=20261216");
 
         if (!response.ok) {
             throw new Error(

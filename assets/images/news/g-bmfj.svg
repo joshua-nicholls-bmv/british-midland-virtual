@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+ <defs><linearGradient id="sky" x2=".95" y2=".75"><stop stop-color="#001938"/><stop offset=".65" stop-color="#134c64"/><stop offset="1" stop-color="#7ab3a9"/></linearGradient><pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M0 64V0H64" stroke="#ffffff" opacity=".13" fill="none"/></pattern></defs>
+ <rect width="1600" height="900" fill="url(#sky)"/><rect width="1600" height="900" fill="url(#grid)"/>
+ <g transform="translate(800 395)" fill="none" stroke="#fff" opacity=".27"><circle r="351"/><circle r="332" stroke-dasharray="2 12.49" stroke-width="14"/><circle r="299"/><circle r="470" stroke-dasharray="8 15"/></g>
+ <path d="M-100 700 Q380 40 815 180 T1700 20" stroke="white" stroke-width="3" stroke-dasharray="12 12" opacity=".46" fill="none"/>
+ <path d="M0 850L1200 590L1600 665V900H0Z" fill="#00224c" opacity=".5"/>
+ <path fill="#001b3e" d="M0 750L660 700L1140 754L1600 543V900H0Z"/>
+ <g font-family="Arial,sans-serif" text-anchor="middle" fill="white"><text x="800" y="300" font-size="28" font-weight="bold" letter-spacing="6">BEATING HEART</text><text x="800" y="447" font-size="144" font-weight="bold">G-BMFJ</text><rect x="562" y="485" width="476" height="9" fill="#f43145"/><text x="800" y="553" font-size="31" letter-spacing="4">HEREFORD</text></g>
+ </svg>
