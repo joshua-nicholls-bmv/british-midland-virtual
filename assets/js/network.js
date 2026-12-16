@@ -29,7 +29,7 @@ function buildCards(){
  network.routes.filter(r=>r.class!=='beating-heart').forEach(r=>{
   const h=network.hubs[r.origin],c=network.classes[r.class],card=document.createElement('article');
   card.id='card-'+r.flight;card.className=`destination-card ${r.class}-card`;
-  card.innerHTML=`<span class="destination-status class-badge">${c.name} Class</span><div class="route-card-flight">${r.flight} / ${r.returnFlight}</div><h3>${r.city}</h3><p class="airport">${r.origin} ↔ ${r.iata}</p><p class="destination-description">${h.name} to ${r.city}.${r.class==='foundry'?' Your choice of Fokker 100 or ATR 72.':''}</p><div class="destination-info"><div><span>Aircraft</span><strong>${r.aircraft}</strong></div><div><span>Estimated block time</span><strong>${r.time}${r.time===r.returnTime?' each way':' out / '+r.returnTime+' return'}</strong></div><div><span>Outbound · ${r.origin} → ${r.iata}</span><strong>${r.flight}</strong></div><div><span>Return · ${r.iata} → ${r.origin}</span><strong>${r.returnFlight}</strong></div></div><button type="button" class="map-route-button" aria-label="Show ${h.name} to ${r.city} on map">View on map</button>`;
+  card.innerHTML=`<span class="destination-status class-badge">${c.name} Class</span><div class="route-card-flight">${r.flight} / ${r.returnFlight}</div><h3>${r.city}</h3><p class="airport">${r.origin} ↔ ${r.iata}</p><p class="destination-description">${h.name} to ${r.city}.${r.class==='foundry'?' Your choice of any eligible Foundry aircraft.':''}</p><div class="destination-info"><div><span>Aircraft</span><strong>${r.aircraft}</strong></div><div><span>Estimated block time</span><strong>${r.time}${r.time===r.returnTime?' each way':' out / '+r.returnTime+' return'}</strong></div><div><span>Outbound · ${r.origin} → ${r.iata}</span><strong>${r.flight}</strong></div><div><span>Return · ${r.iata} → ${r.origin}</span><strong>${r.returnFlight}</strong></div></div><button type="button" class="map-route-button" aria-label="Show ${h.name} to ${r.city} on map">View on map</button>`;
   card.querySelector('button').addEventListener('click',()=>{if(!map)return;drawRoutes(r.class);map.fitBounds(lines.get(r.flight).getBounds(),{padding:[40,40],maxZoom:8,animate:false});lines.get(r.flight).openPopup();document.getElementById('network-map').scrollIntoView({behavior:smooth(),block:'center'});});
   document.getElementById(r.class==='foundry'?`foundry-${r.origin}-grid`:`${r.class}-grid`).appendChild(card);
  });
@@ -52,7 +52,7 @@ function buildSchedule() {
 }
 async function buildNetwork(){
  const status=document.getElementById('map-status');
- try{const response=await fetch('/assets/data/network.json?v=13');if(!response.ok)throw Error('Route data unavailable');network=await response.json();buildSchedule();buildCards();}
+ try{const response=await fetch('/assets/data/network.json?v=14');if(!response.ok)throw Error('Route data unavailable');network=await response.json();buildSchedule();buildCards();}
  catch(error){status.textContent='The route schedule could not be loaded. Please refresh to try again.';console.error(error);return;}
  if(typeof L==='undefined'){status.textContent='The interactive map is unavailable. All route details are listed below.';document.querySelectorAll('.map-route-button,[data-filter]').forEach(b=>b.disabled=true);return;}
  map=L.map('network-map',{scrollWheelZoom:false,minZoom:2,maxZoom:18});
