@@ -1,614 +1,67 @@
-/* ==========================================================
-   BRITISH MIDLAND VIRTUAL
-   NEWS PAGE
-   News Loading & Category Filtering
-========================================================== */
-
-document.addEventListener("DOMContentLoaded", async () => {
-
-    try {
-
-        const response = await fetch("/assets/data/news.json?v=20261216");
-
-        if (!response.ok) {
-            throw new Error(
-                `Failed to load news.json (${response.status})`
-            );
-        }
-
-        const articles = await response.json();
-
-        /*
-         * Only publicly visible articles are allowed
-         * onto the News page.
-         *
-         * Articles marked:
-         *
-         * "hidden": true
-         *
-         * remain available in the JSON but are not displayed.
-         */
-
-        const visibleArticles = articles.filter(
-            article => article.hidden !== true
-        );
-
-
-        /*
-         * Set up the category filter.
-         */
-
-        setupFilters(visibleArticles);
-
-
-        /*
-         * Check whether a category was supplied
-         * in the URL.
-         *
-         * Example:
-         *
-         * news.html?category=fleet
-         */
-
-        const params = new URLSearchParams(
-            window.location.search
-        );
-
-        const requestedCategory =
-            params.get("category");
-
-
-        /*
-         * Validate the requested category.
-         *
-         * If the category doesn't exist, default to all.
-         */
-
-        const validCategories = [
-            "all",
-            "group",
-            "fleet",
-            "operations",
-            "partnership",
-            "community",
-            "development"
-        ];
-
-
-        const startingCategory =
-            requestedCategory &&
-            validCategories.includes(
-                requestedCategory.toLowerCase()
-            )
-                ? requestedCategory.toLowerCase()
-                : "all";
-
-
-        /*
-         * Render the initial page.
-         */
-
-        setActiveFilter(startingCategory);
-
-        renderNews(
-            visibleArticles,
-            startingCategory
-        );
-
-
-    } catch (error) {
-
-        console.error(
-            "News loading error:",
-            error
-        );
-
-
-        const featured =
-            document.getElementById(
-                "featured-news"
-            );
-
-        const grid =
-            document.getElementById(
-                "news-grid"
-            );
-
-
-        if (featured) {
-
-            featured.innerHTML = `
-
-                <div class="featured-card">
-
-                    <div class="featured-content">
-
-                        <span class="badge">
-                            Error
-                        </span>
-
-                        <h2>
-                            Unable to load news
-                        </h2>
-
-                        <p>
-                            Please try again later.
-                        </p>
-
-                    </div>
-
-                </div>
-
-            `;
-
-        }
-
-
-        if (grid) {
-            grid.innerHTML = "";
-        }
-
-    }
-
-});
-
-
-/* ==========================================================
-   CATEGORY FILTER SETUP
-========================================================== */
-
-function setupFilters(articles) {
-
-    const buttons =
-        document.querySelectorAll(
-            ".news-filter-button"
-        );
-
-
-    buttons.forEach(button => {
-
-        button.addEventListener(
-            "click",
-            () => {
-
-                const category =
-                    button.dataset.category ||
-                    "all";
-
-
-                /*
-                 * Update active button.
-                 */
-
-                setActiveFilter(category);
-
-
-                /*
-                 * Render matching articles.
-                 */
-
-                renderNews(
-                    articles,
-                    category
-                );
-
-
-                /*
-                 * Update the URL without
-                 * reloading the page.
-                 */
-
-                updateCategoryUrl(
-                    category
-                );
-
-            }
-        );
-
-    });
-
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const topics={all:'All news',group:'Group',operations:'Operations',fleet:'Fleet',destinations:'Destinations',development:'ACARS & website',community:'Community',partnership:'Partnerships'};
+const params=new URLSearchParams(location.search);
+let topic=(params.get('category')||'all').toLowerCase(),limit=9,items=[];
+if(!Object.hasOwn(topics,topic))topic='all';
+$('searchNews').value=params.get('q')||'';
+$('sortNews').value=params.get('sort')==='asc'?'asc':'desc';
+const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+function el(parent,t,c,text){
+ const e=document.createElement(t);if(c)e.className=c;if(text)e.textContent=text;parent.append(e);return e;
 }
-
-
-/* ==========================================================
-   SET ACTIVE FILTER
-========================================================== */
-
-function setActiveFilter(category) {
-
-    const buttons =
-        document.querySelectorAll(
-            ".news-filter-button"
-        );
-
-
-    buttons.forEach(button => {
-
-        const buttonCategory =
-            button.dataset.category;
-
-
-        button.classList.toggle(
-            "active",
-            buttonCategory === category
-        );
-
-    });
-
+function card(host,a,kind){
+ const root=el(host,'article','story '+kind),link=el(root,'a');
+ link.href='/article/?id='+a.id;
+ const img=el(link,'img');img.alt='';if(kind==='regular')img.loading='lazy';img.src=a.image;
+ const body=el(link,'div','story-copy'),by=el(body,'div','byline');
+ el(by,'span','',kind==='lead'?'Featured':topics[a.section]||a.category);
+ const date=el(by,'time','',a.date);date.dateTime=a.published;
+ el(body,kind==='regular'?'h3':'h2','',a.title);
+ el(body,'p','',a.summary);
+ el(body,'span','read','Read story →');
 }
-
-
-/* ==========================================================
-   UPDATE URL
-========================================================== */
-
-function updateCategoryUrl(category) {
-
-    const url =
-        new URL(
-            window.location.href
-        );
-
-
-    if (category === "all") {
-
-        url.searchParams.delete(
-            "category"
-        );
-
-    } else {
-
-        url.searchParams.set(
-            "category",
-            category
-        );
-
-    }
-
-
-    window.history.replaceState(
-        {},
-        "",
-        url
-    );
-
+function render(){
+ const q=$('searchNews').value.trim(),words=q.split(/\s+/).map(clean),desc=$('sortNews').value==='desc';
+ const rows=items.filter(a=>(topic==='all'||a.section===topic||a.category.toLowerCase()===topic)&&words.every(w=>a.index.includes(w))).sort((a,b)=>(desc?1:-1)*b.published.localeCompare(a.published));
+ for(const b of $('topics').children)b.setAttribute('aria-pressed',b.dataset.category===topic);
+ const home=topic==='all'&&!q&&desc;
+ const leads=$('leads');leads.hidden=!home;leads.replaceChildren();
+ if(home&&rows.length){
+ const feature=rows.find(a=>a.featured)||rows[0];
+ rows.splice(rows.indexOf(feature),1);card(leads,feature,'lead');
+ if(rows.length)card(leads,rows.shift(),'second');
+ }
+ $('heading').textContent=q?'Search results':home?'Latest stories':topics[topic];
+ $('count').textContent=rows.length?(home?'Browse all '+items.length+' stories across the newsroom':rows.length+' '+(rows.length===1?'story':'stories')):'No matching stories. Try another search or reset the filters.';
+ $('clearNews').hidden=home;
+ const host=$('stories');host.replaceChildren();
+ rows.slice(0,limit).forEach(a=>card(host,a,'regular'));
+ $('moreNews').hidden=limit>=rows.length;
+ $('moreNews').textContent='Load more stories ('+Math.max(0,rows.length-limit)+' remaining)';
 }
-
-
-/* ==========================================================
-   RENDER NEWS
-========================================================== */
-
-function renderNews(
-    articles,
-    category
-) {
-
-    /*
-     * Filter by category.
-     *
-     * "group" is displayed publicly
-     * as "Corporate".
-     */
-
-    let filteredArticles;
-
-
-    if (category === "all") {
-
-        filteredArticles =
-            [...articles];
-
-    } else {
-
-        filteredArticles =
-            articles.filter(
-                article =>
-                    article.category &&
-                    article.category.toLowerCase() ===
-                    category
-            );
-
-    }
-
-
-    /*
-     * Featured article.
-     *
-     * On ALL NEWS we use the article explicitly
-     * marked as featured.
-     *
-     * On category pages we use the most recent
-     * article in that category.
-     */
-
-    let featured;
-
-
-    if (category === "all") {
-
-        featured =
-            filteredArticles.find(
-                article => article.featured
-            );
-
-    } else {
-
-        featured =
-            getMostRecent(
-                filteredArticles
-            );
-
-    }
-
-
-    /*
-     * Render featured story.
-     */
-
-    renderFeatured(
-        featured
-    );
-
-
-    /*
-     * Do not duplicate the featured article
-     * in the card grid.
-     */
-
-    const gridArticles =
-        featured
-            ? filteredArticles.filter(
-                article =>
-                    article.id !== featured.id
-            )
-            : filteredArticles;
-
-
-    /*
-     * Render cards.
-     */
-
-    renderNewsCards(
-        gridArticles
-    );
-
-
-    /*
-     * Empty state.
-     */
-
-    renderEmptyState(
-        filteredArticles
-    );
-
+function refresh(){
+ limit=9;const url=new URL(location.href);
+ for(const [key,val] of [['category',topic==='all'?'':topic],['q',$('searchNews').value.trim()],['sort',$('sortNews').value==='asc'?'asc':'']])val?url.searchParams.set(key,val):url.searchParams.delete(key);
+ history.replaceState(null,'',url);render();
 }
-
-
-/* ==========================================================
-   GET MOST RECENT ARTICLE
-========================================================== */
-
-function getMostRecent(articles) {
-
-    if (!articles.length) {
-        return null;
-    }
-
-
-    return [...articles].sort(
-        (a, b) =>
-            new Date(b.published) -
-            new Date(a.published)
-    )[0];
-
+async function init(){
+ try{
+ const response=await fetch('/assets/data/news.json?v=20261216b');if(!response.ok)throw Error();
+ items=(await response.json()).filter(a=>!a.hidden).map(a=>{
+ const text=new DOMParser().parseFromString(a.content.join(' '),'text/html').body.textContent;
+ const section=a.tags?.includes('Destinations')?'destinations':a.category.toLowerCase();
+ return {...a,section,date:new Date(a.published+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),index:clean([a.title,a.summary,a.category,topics[section],...(a.tags||[]),text].join(' '))};
+ });
+ for(const [key,label] of Object.entries(topics)){
+ const b=el($('topics'),'button','',label);b.dataset.category=key;b.onclick=()=>{topic=key;refresh()};
+ }
+ $('searchNews').oninput=refresh;$('sortNews').onchange=refresh;
+ $('clearNews').onclick=()=>{topic='all';$('searchNews').value='';$('sortNews').value='desc';refresh()};
+ $('moreNews').onclick=()=>{const first=limit;limit+=9;render();$('stories').children[first]?.querySelector('a').focus({preventScroll:true})};
+ render()
+ }catch{$('count').textContent='News is temporarily unavailable. Please reload this page.'}
 }
-
-
-/* ==========================================================
-   FEATURED ARTICLE
-========================================================== */
-
-function renderFeatured(article) {
-
-    const container =
-        document.getElementById(
-            "featured-news"
-        );
-
-
-    if (!container) {
-        return;
-    }
-
-
-    container.innerHTML = "";
-
-
-    if (!article) {
-        return;
-    }
-
-
-    container.innerHTML = `
-
-        <article class="featured-card">
-
-            <img
-                src="${article.image}"
-                alt="${article.title}"
-                loading="eager"
-            >
-
-            <div class="featured-content">
-
-                <span class="badge">
-                    ${getDisplayCategory(
-                        article.category
-                    )}
-                </span>
-
-                <h2>
-                    ${article.title}
-                </h2>
-
-                <p>
-                    ${article.summary}
-                </p>
-
-                <a
-                    class="read-button"
-                    href="/article/?id=${article.id}"
-                >
-                    Read Article →
-                </a>
-
-            </div>
-
-        </article>
-
-    `;
-
-}
-
-
-/* ==========================================================
-   NEWS CARDS
-========================================================== */
-
-function renderNewsCards(articles) {
-
-    const grid =
-        document.getElementById(
-            "news-grid"
-        );
-
-
-    if (!grid) {
-        return;
-    }
-
-
-    grid.innerHTML = "";
-
-
-    articles.forEach(article => {
-
-        grid.innerHTML += `
-
-            <article class="news-card">
-
-                <img
-                    src="${article.image}"
-                    alt="${article.title}"
-                    loading="lazy"
-                >
-
-                <div class="news-card-content">
-
-                    <span class="badge">
-                        ${getDisplayCategory(
-                            article.category
-                        )}
-                    </span>
-
-                    <h3>
-                        ${article.title}
-                    </h3>
-
-                    <p>
-                        ${article.summary}
-                    </p>
-
-                    <a
-                        href="/article/?id=${article.id}"
-                    >
-                        Read More →
-                    </a>
-
-                </div>
-
-            </article>
-
-        `;
-
-    });
-
-}
-
-
-/* ==========================================================
-   EMPTY STATE
-========================================================== */
-
-function renderEmptyState(articles) {
-
-    const empty =
-        document.getElementById(
-            "news-empty"
-        );
-
-
-    if (!empty) {
-        return;
-    }
-
-
-    if (articles.length === 0) {
-
-        empty.hidden = false;
-
-    } else {
-
-        empty.hidden = true;
-
-    }
-
-}
-
-
-/* ==========================================================
-   DISPLAY CATEGORY
-========================================================== */
-
-function getDisplayCategory(category) {
-
-    if (!category) {
-        return "";
-    }
-
-
-    const categoryNames = {
-
-        "Group":
-            "Corporate",
-
-        "Fleet":
-            "Fleet",
-
-        "Operations":
-            "Operations",
-
-        "Partnership":
-            "Partnerships",
-
-        "Community":
-            "Community",
-
-        "Development":
-            "Development"
-
-    };
-
-
-    return (
-        categoryNames[category] ||
-        category
-    );
-
-}
-
-
-/* ==========================================================
-   END OF NEWS.JS
-========================================================== */
+init()
+})();

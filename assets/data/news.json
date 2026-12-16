@@ -27,7 +27,7 @@
     "featured": false,
     "title": "British Midland Welcomes the Boeing 737-800",
     "category": "Fleet",
-    "image": "/assets/images/news/b738-trio.svg",
+    "image": "/assets/images/news/g-bmfj-flight.png",
     "summary": "Three Birmingham-based Boeing 737-800s join Beating Heart, carrying the names of Worcester, Hereford and Stoke-on-Trent.",
     "tags": [
       "Fleet",
@@ -92,7 +92,8 @@
     "summary": "Seven year-round additions bring La Palma into the network and give pilots more ways to reach the islands from three UK bases.",
     "tags": [
       "Operations",
-      "Network"
+      "Network",
+      "Destinations"
     ],
     "content": [
       "For the first time in the expanded timetable, Birmingham pilots can select La Palma directly. BMA1135 takes 4h 40m to reach GCLA, with BMA1136 scheduled for 4h 30m on the way home.",
@@ -218,7 +219,8 @@
     "summary": "A new service from Birmingham puts La Palma’s volcanic landscape and Atlantic coastline on the year-round timetable.",
     "tags": [
       "Operations",
-      "Network"
+      "Network",
+      "Destinations"
     ],
     "content": [
       "Look for SPC on the map. La Palma sits in the western Canary Islands, with the airport on the island’s east coast. The contrast between the Atlantic and the steep green slopes behind the shoreline is a good reason to plan a daylight arrival in the simulator.",
@@ -261,7 +263,8 @@
     "summary": "From a quick regional flight to Cardiff to a full Atlantic crossing, pick a flight that fits your next session.",
     "tags": [
       "Community",
-      "Network"
+      "Network",
+      "Destinations"
     ],
     "content": [
       "We’ve picked ten departures across all four scheduled operations. The times below are one-way block times, so you can choose a flight before you even open the planner.",

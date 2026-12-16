@@ -51,7 +51,7 @@
     >
 
     <title>
-        British Midland News | British Midland Virtual
+        British Midland Group Newsroom | British Midland Virtual
     </title>
 
 
@@ -87,7 +87,7 @@
 
     <link
         rel="stylesheet"
-        href="/assets/css/news.css?v=6"
+        href="/assets/css/newsroom.css?v=1"
     >
 
 <link rel="stylesheet" href="/assets/css/navigation.css?v=2">
@@ -122,175 +122,19 @@
      MAIN
 ========================================================== -->
 
-<main class="news-page">
-
-
-<!-- ==========================================================
-     NEWS HERO
-========================================================== -->
-
-<section class="news-hero">
-
-    <div class="container news-hero-content">
-
-        <span class="eyebrow">
-            NEWSROOM
-        </span>
-
-        <h1>
-            British Midland News
-        </h1>
-
-        <div class="hero-divider"></div>
-
-        <p>
-            Fleet announcements, network expansion, operational updates,
-            community news and everything happening across British Midland Virtual.
-        </p>
-
-    </div>
-
-</section>
-
-
-<!-- ==========================================================
-     NEWS FILTER
-========================================================== -->
-
-<section class="news-filter-section">
-
-    <div class="container">
-
-        <nav
-            class="news-filter"
-            aria-label="News categories"
-        >
-
-            <button
-                class="news-filter-button active"
-                type="button"
-                data-category="all"
-            >
-                All News
-            </button>
-
-            <button
-                class="news-filter-button"
-                type="button"
-                data-category="group"
-            >
-                Corporate
-            </button>
-
-            <button
-                class="news-filter-button"
-                type="button"
-                data-category="fleet"
-            >
-                Fleet
-            </button>
-
-            <button
-                class="news-filter-button"
-                type="button"
-                data-category="operations"
-            >
-                Operations
-            </button>
-
-            <button
-                class="news-filter-button"
-                type="button"
-                data-category="partnership"
-            >
-                Partnerships
-            </button>
-
-            <button
-                class="news-filter-button"
-                type="button"
-                data-category="community"
-            >
-                Community
-            </button>
-
-            <button
-                class="news-filter-button"
-                type="button"
-                data-category="development"
-            >
-                Development
-            </button>
-
-        </nav>
-
-    </div>
-
-</section>
-
-
-<!-- ==========================================================
-     FEATURED STORY
-========================================================== -->
-
-<section class="featured-section">
-
-    <div class="container">
-
-        <div id="featured-news"></div>
-
-    </div>
-
-</section>
-
-
-<!-- ==========================================================
-     LATEST NEWS
-========================================================== -->
-
-<section class="news-section">
-
-    <div class="container">
-
-
-        <div class="section-title"><h2>Latest stories</h2></div>
-
-
-        <div
-            id="news-grid"
-            class="news-grid"
-        ></div>
-
-
-        <!-- Empty State -->
-
-        <div
-            id="news-empty"
-            class="news-empty"
-            hidden
-        >
-
-            <span class="section-kicker">
-                NO STORIES
-            </span>
-
-            <h3>
-                No news in this category
-            </h3>
-
-            <p>
-                There are currently no published stories
-                in this section.
-            </p>
-
-        </div>
-
-    </div>
-
-</section>
-
-
+<main class="press container" id="main-content">
+<div class="press-head">
+<div><div class="press-brand">British Midland Group</div><h1>Newsroom</h1></div>
+<label class="press-search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="searchNews" placeholder="Search stories, routes or aircraft" aria-label="Search the newsroom"></label>
+</div>
+<nav id="topics" aria-label="News categories"></nav>
+<div id="leads"></div>
+<div class="press-tools"><div><h2 id="heading" tabindex="-1">Latest stories</h2><span id="count" role="status">Loading the newsroom…</span></div>
+<div class="press-options"><label>Sort by <select id="sortNews"><option value="desc">Newest first</option><option value="asc">Oldest first</option></select></label><button id="clearNews" hidden>Reset</button></div></div>
+<div id="stories"></div><div class="more"><button id="moreNews" hidden>Load more stories</button></div>
+<noscript>Please enable JavaScript to browse the news archive.</noscript>
 </main>
+
 
 
 <!-- ==========================================================
@@ -331,7 +175,7 @@
      JAVASCRIPT
 ========================================================== -->
 
-<script src="/assets/js/news.js?v=20261216"></script>
+<script src="/assets/js/news.js?v=20261216b"></script>
 
 
 </body>

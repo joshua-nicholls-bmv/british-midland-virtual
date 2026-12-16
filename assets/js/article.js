@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const params = new URLSearchParams(window.location.search);
         const id = Number(params.get("id"));
 
-        const response = await fetch("/assets/data/news.json?v=20261216");
+        const response = await fetch("/assets/data/news.json?v=20261216b");
         const articles = await response.json();
 
         const article = articles.find(a => a.id === id);
@@ -44,12 +44,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         container.innerHTML = `
 
-            <section class="article-hero">
+            <section class="article-hero ${article.id===38?"welcome-737":""}">
 
                 <img
                     class="hero-image"
                     src="${article.image}"
-                    alt="${article.title}"
+                    alt="${article.id===38?"British Midland Boeing 737-800 G-BMFJ, The City of Hereford, in flight":article.title}"
                 >
 
                 <div class="hero-overlay"></div>
