@@ -11,7 +11,7 @@ body.night #pilot-resources{--sheet:#112c48;--text:#ecf5ff;--edge:#385470;--tint
 #pilot-resources .crew-actions a:hover{background:#a72334}
 #pilot-resources .pilot-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px}
 #pilot-resources .pilot-filters :is(select,input,label){min-width:0;width:100%;max-width:100%}
-#pilot-resources .aircraft-group summary img{height:clamp(62px,8vw,95px);width:clamp(92px,20vw,220px);object-fit:cover;border-radius:9px;max-width:42%;position:static}
+
 #pilot-resources .aircraft-group summary{height:auto;display:flex;gap:12px;align-items:center;padding:12px;flex-wrap:wrap}
 #pilot-resources .pilot-downloads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;padding:0}
 #pilot-resources .pilot-downloads li{padding:13px;border:1px solid var(--edge);border-radius:14px;background:var(--sheet);display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0}

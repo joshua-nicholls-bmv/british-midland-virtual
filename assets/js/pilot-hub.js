@@ -337,20 +337,6 @@ for(const section of hub.querySelectorAll('[data-hub-page]')) {
 }
 for(const button of hub.querySelectorAll('[data-pilot-download]'))
     resource(button.dataset.pilotDownload,button.firstElementChild.textContent,button,'library');
-const photos={'Boeing 737-800':'news/g-bmfj-flight.png',A330:'aircraft/a330.svg',A319:'fleet/a319.jpg',A320:'fleet/a320.jpg',A321:'fleet/a321.jpg',A350:'fleet/a350-1000.jpg',
-    'ATR 72':'fleet/atr72.jpg',E190:'fleet/e190.png','Fokker 100':'fleet/f100.jpg',A340:'group/cargo.jpg',
-    'Global 6000':'group/executive.jpg','PA-28':'group/aero-club.jpg','Fleet packs':'fleet/fleet-hero.jpg'};
-for(const [type,group] of aircraftSections) {
-    const photo=photos[type];
-    if(photo){
-        const img=new Image();
-        img.alt='';
-        img.loading='lazy';
-        img.src='/assets/images/'+photo;
-        img.onerror=()=>img.remove();
-        group.section.querySelector('summary').append(img);
-    }
-}
 for(const card of cards) {
     const link=card.querySelector('a'), name=card.querySelector('h3').textContent;
     link.target='_blank';
