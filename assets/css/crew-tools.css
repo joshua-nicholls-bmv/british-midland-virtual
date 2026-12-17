@@ -1,0 +1,57 @@
+
+#pilot-resources{--sheet:#fff;--text:#062346;--edge:#cad8e4;--tint:#edf4fb;--accent:#06618c}
+body.night #pilot-resources{--sheet:#112c48;--text:#ecf5ff;--edge:#385470;--tint:#183958;--accent:#91d8ff}
+#pilot-resources .crew-welcome{background:linear-gradient(95deg,#001a39 5%,#012348d4 43%,#03234524),url(/assets/images/news/g-bmfj-flight.png) center 53%/cover;border-radius:16px;padding:clamp(20px,4vw,42px);margin-bottom:18px}
+#pilot-resources .crew-welcome :is(h2,p,span){color:white;margin:0;overflow-wrap:anywhere}
+#pilot-resources .crew-welcome h2{font-size:clamp(24px,3vw,38px);margin:8px 0}
+#pilot-resources .crew-welcome span,#pilot-resources .guide-setup small{display:block;font-weight:800;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+#pilot-resources .crew-welcome span{color:#b7dfff}
+#pilot-resources .crew-actions{margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:9px}
+#pilot-resources .crew-actions a{background:#073563;color:white;border-radius:9px;text-align:center;padding:14px 8px}
+#pilot-resources .crew-actions a:hover{background:#a72334}
+#pilot-resources .pilot-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px}
+#pilot-resources .pilot-filters :is(select,input,label){min-width:0;width:100%;max-width:100%}
+#pilot-resources .aircraft-group summary img{height:clamp(62px,8vw,95px);width:clamp(92px,20vw,220px);object-fit:cover;border-radius:9px;max-width:42%;position:static}
+#pilot-resources .aircraft-group summary{height:auto;display:flex;gap:12px;align-items:center;padding:12px;flex-wrap:wrap}
+#pilot-resources .pilot-downloads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;padding:0}
+#pilot-resources .pilot-downloads li{padding:13px;border:1px solid var(--edge);border-radius:14px;background:var(--sheet);display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0}
+#pilot-resources .pdf-cover{width:100%;display:grid;align-content:center;gap:10px;background:linear-gradient(120deg,#021e42,#13466e);border-left:5px solid #cf2739;padding:20px;min-height:164px;border-radius:8px;color:white}
+#pilot-resources .pdf-cover>*{color:white}
+#pilot-resources .pdf-cover strong{font-size:20px}
+#pilot-resources .pdf-cover small{letter-spacing:.12em;font-size:10px}
+#pilot-resources .pdf-cover span{font-size:14px;color:#cfe8ff}
+#pilot-resources .file-date:empty,#pilot-resources [data-pilot-download] span[aria-hidden]{display:none}
+#pilot-resources .guide-setup{display:grid;gap:14px;grid-template-columns:1fr;padding:0}
+#pilot-resources .guide-setup>li{display:grid;grid-template-columns:clamp(62px,11vw,124px) minmax(0,1fr);align-items:center;gap:16px;padding:16px;background:var(--sheet);color:var(--text);border:1px solid var(--edge);border-radius:12px}
+#pilot-resources .guide-setup>li:before{display:none}
+.crew-step-icon{background:var(--tint);border-radius:12px;padding:8px;color:var(--accent)}
+.crew-step-icon svg{display:block;width:100%}
+#pilot-resources .guide-setup small{color:var(--accent);margin-bottom:6px}
+#pilot-resources .crew-fold,#pilot-resources .crew-progress{border:1px solid var(--edge);background:var(--sheet);color:var(--text);margin:12px 0;border-radius:12px;padding:0 18px;scroll-margin-top:120px}
+#pilot-resources .crew-fold summary{padding:17px 0;cursor:pointer;font-weight:750;color:var(--text)}
+#pilot-resources .crew-fold[open] summary{color:var(--accent);border-bottom:1px solid var(--edge);margin-bottom:16px}
+#pilot-resources .crew-fold .guide-step{padding:0;border:0;background:none}
+#pilot-resources .crew-fold p{margin:8px 0 18px}
+#pilot-resources .crew-person{display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:var(--sheet);border:1px solid var(--edge);border-top:4px solid #236394;padding:20px;border-radius:14px}
+#pilot-resources .crew-person :is(p,h4){margin:0;color:var(--text)}
+#pilot-resources .crew-person h4{font-size:22px}
+#pilot-resources .crew-person .crew-avatar{position:static;background:#06284c;color:white;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;font-weight:bold}
+#pilot-resources .crew-person button,#pilot-resources .crew-progress button{margin-top:auto;cursor:pointer;background:var(--tint);border:0;border-radius:8px;color:var(--accent);font-weight:700;padding:12px;min-height:44px}
+#pilot-resources .crew-progress{padding:16px}
+#pilot-resources .crew-progress progress{display:block;width:100%;accent-color:#068068;margin:12px 0}
+#pilot-resources .crew-progress label{display:flex;align-items:center;gap:12px;min-height:50px;padding:10px 0;border-top:1px solid var(--edge);cursor:pointer;color:var(--text)}
+#pilot-resources .crew-progress input{width:21px;height:21px;flex:none;accent-color:#087b67}
+#pilot-resources .crew-progress input:checked+span{text-decoration:line-through}
+#pilot-resources .crew-install{display:inline-block;padding:14px 18px;margin:12px 0;background:#bb2031;color:white;border-radius:9px;font-weight:700}
+#pilot-resources .walkthrough{grid-template-columns:1fr;gap:14px;margin-bottom:24px}
+#pilot-resources .walkthrough article{border-left:4px solid var(--accent);padding:20px;background:var(--sheet)}
+#pilot-resources .walkthrough h3{color:var(--text)}
+#pilot-resources [hidden]{display:none!important}
+
+#pilot-resources .pilot-downloads{grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr))}
+#pilot-resources .pilot-downloads li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#pilot-resources .pilot-downloads :is(.pdf-cover,.file-date){grid-column:1/-1}
+#pilot-resources .pilot-downloads .pdf-cover{height:100%}
+#pilot-resources .pilot-downloads [data-pilot-download]{background:var(--tint);color:var(--accent);border-radius:8px;padding:12px}
+#pilot-resources .aircraft-group summary:after{content:'+';margin-left:auto;font-size:20px}
+#pilot-resources .aircraft-group[open] summary:after{content:'−'}

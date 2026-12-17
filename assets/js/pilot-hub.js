@@ -131,12 +131,12 @@ function filterLiveries() {
     const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
     let count = 0;
     for (const card of cards) {
-        card.hidden = Boolean((aircraft.value && aircraft.value !== card.dataset.aircraft) ||
+        card.hidden = Boolean((document.getElementById('crew-maker')?.value && document.getElementById('crew-maker').value!==card.dataset.maker) || (aircraft.value && aircraft.value !== card.dataset.aircraft) ||
             !words.every(word => card.textContent.toLowerCase().includes(word)));
         if (!card.hidden) count++;
     }
     for (const [type, group] of aircraftSections) {
-        if (words.length || aircraft.value) group.section.open = true;
+        if (words.length || document.getElementById('crew-maker')?.value || aircraft.value) group.section.open = true;
         group.section.hidden = !cards.some(card => card.dataset.aircraft === type && !card.hidden);
     }
     document.querySelector('#livery-count').textContent = count ? `${count} ${count === 1 ? 'livery' : 'liveries'}` : 'No liveries match your filters.';
@@ -158,7 +158,7 @@ for (const button of document.querySelectorAll('[data-pilot-download]')) {
             const object = filename.split('/').map(encodeURIComponent).join('/');
             const response = await request(`/storage/v1/object/authenticated/pilot-resources/${object}`, {}, token);
             if (!response.ok) throw Error('Download unavailable');
-            const blob = await response.blob();
+            if(accessToken===token)fileDate(button,response);const blob = await response.blob();
             if (token !== accessToken) return;
             closeDocument();
             documentUrl = URL.createObjectURL(new Blob([blob], {type: 'application/pdf'}));
@@ -356,8 +356,8 @@ for(const card of cards) {
     link.target='_blank';
     link.rel='noopener';
     resource(link.pathname.split('/')[2],name,link,'liveries');
-    const developer=name.match(/^(Fenix|FlyByWire|Headwind|iniBuilds|Aerosoft) /)?.[1];
-    if(developer)card.querySelector('p').append(' · '+developer);
+    const developer=name.match(/^(PMDG|Fenix|FlyByWire|Headwind|iniBuilds|Aerosoft) /)?.[1];
+    card.dataset.maker=developer||'Unspecified';if(developer)card.querySelector('p').append(' · '+developer);
     if(name.includes('(refreshed)'))card.querySelector('p').append(' · Updated');
     if (/Vixen|Noddy Holder|Polar Express|Lost in New York|Gateway to the Midlands/.test(name))
         card.querySelector('p').append(' · Special livery');
@@ -408,6 +408,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')el('matches').hidden
 
 function resetDashboard(){
     account='';
+    maker.value='';updateWelcome();restoreSteps();
     pinned=[];recent=[];
     renderSaved();
     el('find').value=el('noticeText').value=search.value=aircraft.value='';
@@ -443,7 +444,7 @@ el('publish').onclick=async()=>{
     finally{el('publish').disabled=false;}
 };
 function startDashboard(uid,token){
-    account='crew.'+uid+'.';
+    account='crew.'+uid+'.';updateWelcome();restoreSteps();
     el('identity').textContent=heading.textContent.replace(/^Welcome, /,'')+' · '+el('crew-pilot-id').textContent+' · Active';
     const ids=key=>{const list=readPref(account+key,[]);return Array.isArray(list)?list.filter(id=>resources.has(id)):[];};
     pinned=ids('pins');recent=ids('recent');renderSaved();
@@ -480,10 +481,157 @@ function startDashboard(uid,token){
 }
 
 el('forget').onclick=()=>{
-    if(!account||!confirm('Clear your favourites, recent resources and notice acknowledgement on this browser?'))return;
-    for(const key of ['pins','recent','read'])writePref(account+key,null);
-    pinned=[];recent=[];renderSaved();
+    if(!account||!confirm('Clear your favourites, recent resources and notice acknowledgement and first-flight checklist on this browser?'))return;
+    for(const key of ['pins','recent','read','firstFlight'])writePref(account+key,null);
+    restoreSteps();pinned=[];recent=[];renderSaved();
     el('ack').disabled=false;
     el('ack').textContent='Mark as read';
 };
+
+
+
+const panelFor=key=>hub.querySelector('[data-hub-page="'+key+'"]');
+const overview=panelFor('overview');
+const shortcuts=overview.querySelector('.crew-actions');
+el('snapshot').after(shortcuts,el('saved'));
+const intro=make('div','');
+intro.className='crew-welcome';
+intro.innerHTML='<span>Flight deck · Pilot overview</span><h2></h2><p></p>';
+overview.prepend(intro);
+function updateWelcome(){
+    intro.querySelector('h2').textContent=account?heading.textContent:'';
+    intro.querySelector('p').textContent=account?el('crew-pilot-id').textContent+'  ·  '+new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/London'}).format(new Date()):'';
+}
+const maker=make('select','');
+maker.id='crew-maker';
+maker.add(new Option('All developers',''));
+for(const name of [...new Set(cards.map(c=>c.dataset.maker))].sort())maker.add(new Option(name,name));
+const makerLabel=make('label','Developer');
+makerLabel.append(maker);
+aircraft.parentElement.after(makerLabel);
+maker.onchange=filterLiveries;
+const docs=panelFor('library').querySelector('.pilot-downloads');
+const descriptions=['Operating procedures for British Midland flights','Scheduled services and route reference','Airbus cockpit flow and checks','Fokker 100 cockpit flow and checks'];
+docs.querySelectorAll('[data-pilot-download]').forEach((btn,i)=>{
+    const item=btn.closest('li');
+    const cover=make('div','');
+    cover.className='pdf-cover';
+    cover.append(make('small','BRITISH MIDLAND   /   PDF'),make('strong',btn.firstElementChild.textContent),make('span',descriptions[i]));
+    item.prepend(cover);
+    btn.setAttribute('aria-label','Preview '+btn.firstElementChild.textContent);
+    btn.firstElementChild.textContent='Preview PDF';
+    const stamp=make('small','');
+    stamp.className='file-date';
+    item.append(stamp);
+});
+function fileDate(button,response){
+    const date=Date.parse(response.headers.get('last-modified'));
+    if(Number.isFinite(date))button.closest('li').querySelector('.file-date').textContent='File updated '+new Date(date).toLocaleDateString('en-GB',{dateStyle:'medium'});
+}
+const drawings=[
+'<rect x="14" y="12" width="92" height="62" rx="7"/><path d="M14 27H106M60 35V60M49 50L60 61L71 50M40 66H80"/>',
+'<circle cx="40" cy="31" r="12"/><path d="M18 68Q40 30 62 68M65 42L75 52L99 24"/>',
+'<path d="M13 29H107V65H13V29M32 29V65M48 40H93M48 52H76"/><circle cx="23" cy="47" r="3"/>',
+'<path d="M30 53V41A30 30 0 0 1 90 41V61Q90 73 63 73M30 39H40V61H30ZM80 39H90V61H80Z"/>'
+];
+panelFor('sayintentions').querySelectorAll('.guide-setup>li').forEach((li,i)=>{
+    const body=make('div','');
+    body.append(...li.childNodes);
+    const icon=make('div','');
+    icon.className='crew-step-icon';
+    icon.innerHTML='<svg aria-hidden="true" viewBox="0 0 120 86" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">'+drawings[i]+'</svg>';
+    body.prepend(make('small','STEP 0'+(i+1)));
+    li.append(icon,body);
+});
+function disclosure(title){
+    const d=make('details','');d.className='crew-fold';d.append(make('summary',title));return d;
+}
+const radioGuide=panelFor('vatsim');
+const phrases=disclosure('Radio quick reference');
+phrases.append(make('p','Birmingham to Alicante · Example calls only. Substitute your own callsign, stand and current information.'));
+for(const dt of radioGuide.querySelectorAll('dt')){
+    phrases.append(make('strong',dt.textContent),make('p',dt.nextElementSibling.textContent));
+}
+radioGuide.querySelector('.guide-intro').after(phrases);
+radioGuide.querySelectorAll('.guide-step').forEach((s,i)=>{
+    const h=s.querySelector('h3'),d=disclosure(h.textContent);
+    d.open=i===0;
+    d.id=h.id;
+    h.remove();s.replaceWith(d);d.append(s);
+});
+function revealTopic(){
+    const target=el(location.hash.slice(1));
+    if(target?.matches('#vatsim-guide .crew-fold'))target.open=true;
+}
+window.addEventListener('hashchange',revealTopic);
+radioGuide.addEventListener('click',e=>{
+    const a=e.target.closest('a[href^="#"]');
+    if(a&&el(a.hash.slice(1))?.matches('details'))el(a.hash.slice(1)).open=true;
+});
+revealTopic();
+for(const profile of panelFor('team').querySelectorAll('article')){
+    const role=profile.querySelector('p strong');
+    if(!role)continue;
+    profile.classList.add('crew-person');
+    const action=make('button','Contact through crew support');
+    action.type='button';action.onclick=()=>navLinks.get('support').click();
+    profile.append(action);
+}
+function questions(root,items){
+    for(const [q,a] of items){
+        const d=disclosure(q);d.append(make('p',a));root.append(d);
+    }
+}
+const support=panelFor('support');
+support.append(make('h3','Frequently asked questions'));
+questions(support,[
+['Which account should I use?','Use your BMAcars pilot credentials. If sign-in fails, include your pilot ID and the exact error when contacting the team. Never send a password.'],
+['Why is a livery missing?','Set Aircraft type and Developer to All, then clear the search. Try a registration or aircraft model. Some downloads cover several aircraft.'],
+['Where can I find a downloaded checklist?','Open Flight Documents, preview the checklist and save a copy from the reader. Look in your browser’s downloads list.'],
+['What should I include in a flight report query?','Send your pilot ID, flight number, route, flight date and the submission message. Check your logbook before attempting another submission.']
+]);
+const ready=el('first-ready').parentElement;
+const onboard=ready.querySelector('ol');
+const tasks=['Sign in to BMAcars','Check the route and aircraft availability','Load the simulator at a stand','Prepare the flight in BMAcars','Confirm tracking before leaving the stand','Submit the report and check your logbook'];
+const progress=make('div','');progress.className='crew-progress';
+const statusLine=make('strong','');statusLine.role='status';
+const meter=make('progress','');meter.max=tasks.length;meter.setAttribute('aria-label','First flight progress');
+progress.append(statusLine,meter);
+const checks=tasks.map(name=>{
+    const label=make('label',''),box=make('input','');box.type='checkbox';
+    label.append(box,make('span',name));progress.append(label);
+    box.onchange=()=>saveSteps();return box;
+});
+function countSteps(){
+    meter.value=checks.filter(c=>c.checked).length;
+    statusLine.textContent=meter.value+' of '+tasks.length+' complete · This browser';
+}
+function saveSteps(){
+    countSteps();
+    if(account)writePref(account+'firstFlight',checks.map(c=>c.checked));
+}
+function restoreSteps(){
+    const saved=account?readPref(account+'firstFlight',[]):[];
+    checks.forEach((c,i)=>c.checked=saved?.[i]===true);countSteps();
+}
+const restart=make('button','Reset checklist');restart.type='button';
+restart.onclick=()=>{checks.forEach(c=>c.checked=false);saveSteps()};
+progress.append(restart);
+onboard.before(progress);
+const tips=disclosure('Detailed preflight instructions');onboard.replaceWith(tips);tips.append(onboard);
+const setup=panelFor('bmacarsSetup');
+const steps=setup.querySelector('.pilot-grid');steps.classList.add('walkthrough');
+const install=make('a','Download BMAcars for Windows');
+install.href=el('installer').querySelector('a').href;install.className='crew-install';
+steps.before(install);
+setup.append(make('h3','Installation and tracking help'));
+questions(setup,[
+['Which file should I download?','Choose BritishMidlandVirtual.ACARS-win-Setup.exe under Assets. If your browser blocks the download, check the official release page and contact support before proceeding.'],
+['The installer won’t finish','Close BMAcars, check that the installer finished downloading and try again. Keep any error text and the version number for Crew Support.']
+]);
+for(const id of ['first-connect','first-simbrief','first-report']){
+    const title=el(id),d=disclosure(title.textContent);
+    for(const node of title.parentElement.children)if(node!==title)d.append(node.cloneNode(true));
+    d.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));setup.append(d);
+}
 
