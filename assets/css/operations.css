@@ -80,3 +80,4 @@
 .board td:nth-child(9){grid-area:3/3}.board td:nth-child(8){grid-column:span 2}.board .operations-empty{grid-column:1/-1!important}.score-pill{display:inline-block;padding:2px 6px}
 }
 @media(min-width:960px) and (max-width:1160px){.site-header .bmv-primary,.site-header .bmv-nav{gap:12px!important}.site-header .bmv-primary>li>a,.site-header .bmv-primary summary{font-size:11px!important}.site-header .bmv-primary .bmv-portal,.site-header .bmv-primary .bmv-join{padding-inline:10px!important}}
+@media(max-width:640px){.ops-grid{--height:464px}#radar .radar-tools{position:static;order:-1;padding:7px 10px;justify-content:flex-end}#radar .radar-tools button{flex:auto}}
