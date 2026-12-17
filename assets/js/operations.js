@@ -1,3 +1,5 @@
+(()=>{
+'use strict';
 // ============================================================
 // BRITISH MIDLAND VIRTUAL
 // PUBLIC OPERATIONS CENTRE
@@ -155,6 +157,8 @@ function formatAircraftName(value) {
     if (!value) return "—";
 
     const aircraft = String(value);
+    if (/737-?800|B738/i.test(aircraft))return "Boeing 737-800";
+    if (/A321F/i.test(aircraft))return "Airbus A321F";
 
     if (aircraft.toLowerCase().includes("a319"))
         return "Airbus A319";
@@ -202,11 +206,11 @@ function isEuropeanCargoFlight(flight) {
         flight.flight_number || ""
     ).toUpperCase();
 
-    return flightNumber.startsWith("URO");
+    return /^(URO|ECV)/.test(flightNumber);
 }
 
 function getAircraftIconFile(flight) {
-    if (isEuropeanCargoFlight(flight)) {
+    if (isEuropeanCargoFlight(flight) && !/a321/i.test(flight.aircraft)) {
         return "a340.svg";
     }
 
@@ -257,62 +261,13 @@ function getAircraftIconFile(flight) {
 
 function getFlightColour(flight) {
     return isEuropeanCargoFlight(flight)
-        ? "#8994A1"
-        : "#d02823";
+        ? "#ffb546"
+        : "#ff4b60";
 }
 
 
 // ============================================================
 // CONNECTION STATUS
-// ============================================================
-
-function setConnectionStatus(state, message) {
-    if (operationsStatus)
-        operationsStatus.textContent = message;
-
-    if (!liveStatusBar) return;
-
-    liveStatusBar.classList.remove(
-        "connected",
-        "error"
-    );
-
-    if (state === "connected")
-        liveStatusBar.classList.add("connected");
-
-    if (state === "error")
-        liveStatusBar.classList.add("error");
-}
-
-
-// ============================================================
-// LIVE MAP
-// ============================================================
-
-async function initialiseLiveMap() {
-    if (!liveMapContainer) return;
-
-    liveMap = L.map("liveMap", {
-        zoomControl: true,
-        attributionControl: false
-    });
-
-    liveMap.setView(
-        [52.4539, -1.7480],
-        6
-    );
-
-    L.tileLayer(
-        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        {
-            maxZoom: 18
-        }
-    ).addTo(liveMap);
-}
-
-
-// ============================================================
-// AIRCRAFT ICON
 // ============================================================
 
 function createAircraftIcon(flight) {
@@ -326,11 +281,7 @@ function createAircraftIcon(flight) {
     const iconColour =
         getFlightColour(flight);
 
-    const filter =
-        isEuropeanCargoFlight(flight)
-            ? "brightness(0) saturate(100%) invert(61%) sepia(7%) saturate(400%) hue-rotate(174deg) brightness(91%) contrast(87%)"
-            : "brightness(0) saturate(100%) invert(20%) sepia(91%) saturate(3177%) hue-rotate(351deg) brightness(87%) contrast(88%)";
-
+    const filter = isEuropeanCargoFlight(flight)?"brightness(0) saturate(100%) invert(81%) sepia(77%) saturate(1195%) hue-rotate(321deg)":"brightness(0) saturate(100%) invert(44%) sepia(89%) saturate(2705%) hue-rotate(324deg)";
     return L.divIcon({
 
         className: "bm-aircraft",
@@ -644,557 +595,6 @@ function highlightTrackForSelection() {
 // AIRCRAFT MARKERS
 // ============================================================
 
-function updateAircraftMarkers() {
-    if (!liveMap) return;
-
-    const visibleFlights =
-        new Set();
-
-    liveFlights.forEach(flight => {
-        if (
-            flight.latitude === null ||
-            flight.longitude === null
-        ) {
-            return;
-        }
-
-        visibleFlights.add(
-            flight.flight_id
-        );
-
-        let marker =
-            liveMarkers.get(
-                flight.flight_id
-            );
-
-        if (!marker) {
-            marker =
-                L.marker(
-                    [
-                        flight.latitude,
-                        flight.longitude
-                    ],
-                    {
-                        icon:
-                            createAircraftIcon(
-                                flight
-                            )
-                    }
-                );
-
-            marker.addTo(liveMap);
-
-            marker.on(
-                "click",
-                () => {
-                    selectedFlightId =
-                        flight.flight_id;
-
-                    renderSelectedFlight();
-                    highlightSelectedFlight();
-                    highlightTrackForSelection();
-                }
-            );
-
-            liveMarkers.set(
-                flight.flight_id,
-                marker
-            );
-        }
-
-        marker.setLatLng([
-            flight.latitude,
-            flight.longitude
-        ]);
-
-        marker.setIcon(
-            createAircraftIcon(
-                flight
-            )
-        );
-
-        const pilot = getPilotDisplay(flight);
-
-        marker.bindPopup(`
-            <div class="live-aircraft-popup">
-
-                <div>Pilot ID: ${escapeHtml(pilot.id)}</div>
-                <div>Nickname: ${escapeHtml(pilot.name)}</div>
-
-                <strong>
-                    ${escapeHtml(
-                        flight.flight_number
-                    )}
-                </strong>
-
-                <div>
-                    ${escapeHtml(
-                        flight.departure
-                    )}
-                    →
-                    ${escapeHtml(
-                        flight.arrival
-                    )}
-                </div>
-
-                <div>
-                    ${escapeHtml(
-                        formatAircraftName(
-                            flight.aircraft
-                        )
-                    )}
-                </div>
-
-                <div>
-                    ${flight.ground_speed || 0} kt
-                </div>
-
-                <div>
-                    FL ${Math.round(
-                        (flight.altitude || 0) / 100
-                    )}
-                </div>
-
-            </div>
-        `);
-    });
-
-    liveMarkers.forEach(
-        (marker, id) => {
-            if (
-                !visibleFlights.has(id)
-            ) {
-                liveMap.removeLayer(
-                    marker
-                );
-
-                liveMarkers.delete(id);
-            }
-        }
-    );
-
-    if (
-        firstMapLoad &&
-        liveFlights.length > 0
-    ) {
-        const bounds =
-            L.latLngBounds(
-                liveFlights
-                    .filter(
-                        flight =>
-                            flight.latitude !== null &&
-                            flight.longitude !== null
-                    )
-                    .map(
-                        flight => [
-                            flight.latitude,
-                            flight.longitude
-                        ]
-                    )
-            );
-
-        if (bounds.isValid()) {
-            liveMap.fitBounds(
-                bounds,
-                {
-                    padding: [60, 60]
-                }
-            );
-        }
-
-        firstMapLoad = false;
-    }
-}
-
-
-// ============================================================
-// LIVE OPERATIONS REFRESH
-// ============================================================
-
-async function refreshLiveOperations() {
-    if (liveRefreshInProgress) return;
-    liveRefreshInProgress = true;
-    try {
-        await loadLiveFlights();
-
-        highlightSelectedFlight();
-        highlightTrackForSelection();
-
-        setConnectionStatus(
-            "connected",
-            "OPERATIONAL"
-        );
-    }
-    catch (error) {
-        console.error(
-            "Live Operations refresh failed:",
-            error
-        );
-
-        setConnectionStatus(
-            "error",
-            "LIVE DATA UNAVAILABLE"
-        );
-    }
-    finally {
-        liveRefreshInProgress = false;
-    }
-}
-
-function startLiveOperations() {
-    if (liveRefreshTimer) {
-        clearInterval(
-            liveRefreshTimer
-        );
-    }
-
-    liveRefreshTimer =
-        setInterval(
-            refreshLiveOperations,
-            5000
-        );
-}
-
-function stopLiveOperations() {
-    if (!liveRefreshTimer) return;
-
-    clearInterval(
-        liveRefreshTimer
-    );
-
-    liveRefreshTimer = null;
-}
-
-window.addEventListener(
-    "beforeunload",
-    stopLiveOperations
-);
-
-
-// ============================================================
-// LOAD LIVE FLIGHTS
-// ============================================================
-
-async function loadLiveFlights() {
-    const {
-        data,
-        error
-    } = await supabaseClient
-        .from("public_live_operations")
-        .select("*")
-        .order(
-            "flight_number"
-        );
-
-    if (error) throw error;
-
-    liveFlights =
-        data || [];
-
-    if (liveAircraftCount) {
-        liveAircraftCount.textContent =
-            liveFlights.length;
-    }
-
-    updateAircraftMarkers();
-
-    // Track history is supplementary and must never
-    // interrupt live ACARS data.
-    try {
-        await loadFlightTracks();
-    }
-    catch (trackError) {
-        console.error(
-            "Track history failed (ACARS remains operational):",
-            trackError
-        );
-    }
-
-    renderFlightSidebar();
-    renderSelectedFlight();
-}
-
-
-// ============================================================
-// FLIGHT SIDEBAR
-// ============================================================
-
-function renderFlightSidebar() {
-    if (!liveFlightList) return;
-
-    if (liveFlights.length === 0) {
-        liveFlightList.innerHTML = `
-            <div class="loading-flights">
-                No aircraft are currently online.
-            </div>
-        `;
-
-        return;
-    }
-
-    liveFlightList.innerHTML =
-        liveFlights
-            .map(flight => `
-                <div
-                    class="live-flight-card ${
-                        selectedFlightId ===
-                        flight.flight_id
-                            ? "active"
-                            : ""
-                    }"
-                    data-flight="${
-                        flight.flight_id
-                    }"
-                >
-
-                    <div class="live-flight-header">
-
-                        <div class="live-flight-number">
-                            ${escapeHtml(
-                                flight.flight_number
-                            )}
-                        </div>
-
-                        <div class="live-flight-phase">
-                            ${escapeHtml(
-                                flight.flight_phase ||
-                                "UNKNOWN"
-                            )}
-                        </div>
-
-                    </div>
-
-                    <div class="live-route">
-                        ${escapeHtml(
-                            flight.departure
-                        )}
-                        →
-                        ${escapeHtml(
-                            flight.arrival
-                        )}
-                    </div>
-
-                    <div class="live-flight-details">
-
-                        <div class="live-detail">
-                            <label>Aircraft</label>
-                            <span>
-                                ${escapeHtml(
-                                    formatAircraftName(
-                                        flight.aircraft
-                                    )
-                                )}
-                            </span>
-                        </div>
-
-                        <div class="live-detail">
-                            <label>Altitude</label>
-                            <span>
-                                ${(
-                                    flight.altitude ||
-                                    0
-                                ).toLocaleString()} ft
-                            </span>
-                        </div>
-
-                        <div class="live-detail">
-                            <label>Speed</label>
-                            <span>
-                                ${
-                                    flight.ground_speed ||
-                                    0
-                                } kt
-                            </span>
-                        </div>
-
-                        <div class="live-detail">
-                            <label>Heading</label>
-                            <span>
-                                ${
-                                    flight.heading ||
-                                    0
-                                }°
-                            </span>
-                        </div>
-
-                    </div>
-
-                </div>
-            `)
-            .join("");
-
-    liveFlightList
-        .querySelectorAll(
-            ".live-flight-card"
-        )
-        .forEach(card => {
-            card.addEventListener(
-                "click",
-                () => {
-                    selectedFlightId =
-                        card.dataset.flight;
-
-                    renderSelectedFlight();
-                    highlightSelectedFlight();
-                    highlightTrackForSelection();
-                }
-            );
-        });
-}
-
-
-// ============================================================
-// SELECTED FLIGHT
-// ============================================================
-
-function highlightSelectedFlight() {
-    if (!liveFlightList) return;
-
-    liveFlightList
-        .querySelectorAll(
-            ".live-flight-card"
-        )
-        .forEach(card => {
-            card.classList.toggle(
-                "active",
-                card.dataset.flight ===
-                    selectedFlightId
-            );
-        });
-}
-
-function renderSelectedFlight() {
-    if (!selectedFlightPanel) return;
-
-    if (!selectedFlightId) {
-        selectedFlightPanel.innerHTML = `
-            Select an aircraft from the map or list
-            to view live information.
-        `;
-
-        return;
-    }
-
-    const flight =
-        liveFlights.find(
-            item =>
-                item.flight_id ===
-                selectedFlightId
-        );
-
-    if (!flight) {
-        return;
-    }
-
-    const pilot = getPilotDisplay(flight);
-
-    selectedFlightPanel.innerHTML = `
-        <div class="selected-flight-content">
-
-            <div class="selected-flight-title">
-
-                <h3>
-                    ${escapeHtml(
-                        flight.flight_number
-                    )}
-                </h3>
-
-                <span>
-                    ${escapeHtml(
-                        flight.flight_phase ||
-                        "UNKNOWN"
-                    )}
-                </span>
-
-            </div>
-
-            <div class="selected-grid">
-
-                <div class="selected-item">
-                    <label>Pilot ID</label>
-                    <strong>${escapeHtml(pilot.id)}</strong>
-                </div>
-
-                <div class="selected-item">
-                    <label>Nickname</label>
-                    <strong>${escapeHtml(pilot.name)}</strong>
-                </div>
-
-                <div class="selected-item">
-                    <label>Route</label>
-                    <strong>
-                        ${escapeHtml(
-                            flight.departure
-                        )}
-                        →
-                        ${escapeHtml(
-                            flight.arrival
-                        )}
-                    </strong>
-                </div>
-
-                <div class="selected-item">
-                    <label>Aircraft</label>
-                    <strong>
-                        ${escapeHtml(
-                            formatAircraftName(
-                                flight.aircraft
-                            )
-                        )}
-                    </strong>
-                </div>
-
-                <div class="selected-item">
-                    <label>Altitude</label>
-                    <strong>
-                        ${(
-                            flight.altitude ||
-                            0
-                        ).toLocaleString()} ft
-                    </strong>
-                </div>
-
-                <div class="selected-item">
-                    <label>Ground Speed</label>
-                    <strong>
-                        ${
-                            flight.ground_speed ||
-                            0
-                        } kt
-                    </strong>
-                </div>
-
-                <div class="selected-item">
-                    <label>Heading</label>
-                    <strong>
-                        ${
-                            flight.heading ||
-                            0
-                        }°
-                    </strong>
-                </div>
-
-                <div class="selected-item">
-                    <label>Vertical Speed</label>
-                    <strong>
-                        ${
-                            flight.vertical_speed ||
-                            0
-                        } fpm
-                    </strong>
-                </div>
-
-            </div>
-
-        </div>
-    `;
-}
-
-
-// ============================================================
-// OPERATIONS STATISTICS
-// ============================================================
-
 async function loadOperationsStatistics() {
     const {
         data,
@@ -1334,17 +734,35 @@ function createOperationRow(operation) {
             )}`
             : "";
 
+    const filed=new Date(operation.submitted_at);
+    const stamp=Number.isFinite(filed.getTime())?filed.toISOString():"";
     return `
-        <tr>
+        <tr><td data-label="Filed UTC">${stamp.slice(11,16)}<small>${stamp.slice(0,10)}</small></td>
 
-            <td class="flight-number">
+            <td data-label="Flight" class="flight-number">
                 ${escapeHtml(
                     operation.flight_number ||
                     "—"
                 )}
             </td>
 
-            <td>
+            <td data-label="Route" class="route-cell">
+                ${escapeHtml(
+                    operation.departure ||
+                    "—"
+                )}
+
+                <span class="route-arrow">
+                    →
+                </span>
+
+                ${escapeHtml(
+                    operation.arrival ||
+                    "—"
+                )}
+            </td>
+
+            <td data-label="Pilot">
                 <div class="pilot-cell">
 
                     <strong>
@@ -1365,23 +783,7 @@ function createOperationRow(operation) {
                 </div>
             </td>
 
-            <td class="route-cell">
-                ${escapeHtml(
-                    operation.departure ||
-                    "—"
-                )}
-
-                <span class="route-arrow">
-                    →
-                </span>
-
-                ${escapeHtml(
-                    operation.arrival ||
-                    "—"
-                )}
-            </td>
-
-            <td
+            <td data-label="Aircraft"
                 class="aircraft-cell"
                 title="${escapeHtml(
                     operation.aircraft ||
@@ -1395,14 +797,14 @@ function createOperationRow(operation) {
                 )}
             </td>
 
-            <td class="registration-cell">
+            <td data-label="Registration" class="registration-cell">
                 ${escapeHtml(
                     operation.registration ||
                     "—"
                 )}
             </td>
 
-            <td>
+            <td data-label="Block">
                 ${escapeHtml(
                     formatBlockTime(
                         operation.block_minutes
@@ -1410,7 +812,7 @@ function createOperationRow(operation) {
                 )}
             </td>
 
-            <td class="${landingClass}">
+            <td data-label="Landing" class="${landingClass}">
                 ${
                     operation.landing_rate_fpm !== null &&
                     operation.landing_rate_fpm !== undefined
@@ -1423,7 +825,7 @@ function createOperationRow(operation) {
                 }
             </td>
 
-            <td>
+            <td data-label="Score">
                 <span
                     class="score-pill ${scoreClass}"
                 >
@@ -1482,7 +884,7 @@ async function loadRecentOperations() {
         recentOperations.innerHTML = `
             <tr>
                 <td
-                    colspan="8"
+                    colspan="9"
                     class="operations-empty"
                 >
                     NO COMPLETED ACARS OPERATIONS RECORDED
@@ -1506,73 +908,126 @@ async function loadRecentOperations() {
 // ERROR HANDLING
 // ============================================================
 
-function displayOperationsError(error) {
-    console.error(
-        "British Midland public operations error:",
-        error
-    );
 
-    setConnectionStatus(
-        "error",
-        "DATA UNAVAILABLE"
-    );
-
-    if (recentOperations) {
-        recentOperations.innerHTML = `
-            <tr>
-                <td
-                    colspan="8"
-                    class="operations-error"
-                >
-                    ACARS DATA TEMPORARILY UNAVAILABLE
-                </td>
-            </tr>
-        `;
-    }
+const $=id=>document.getElementById(id);
+const bases=[['BHX',52.454,-1.748],['EMA',52.831,-1.328],['LHR',51.47,-.454],['MAN',53.354,-2.275]];
+const utc=date=>date.toISOString().slice(11,19)+' UTC';
+const locationOf=f=>f.latitude!=null&&f.longitude!=null&&Math.abs(f.latitude)<=90&&Math.abs(f.longitude)<=180?[Number(f.latitude),Number(f.longitude)]:null;
+const safe=v=>escapeHtml(v??'—');
+function fitFlights(){
+ if(!liveMap)return;
+ const points=liveFlights.map(locationOf).filter(Boolean);
+ if(!points.length)liveMap.setView([52.7,-1.6],6);
+ else liveMap.fitBounds(points,{padding:[48,65],maxZoom:8});
 }
-
-
-// ============================================================
-// INITIALISE OPERATIONS CENTRE
-// ============================================================
-
-async function initialiseOperations() {
-    console.log(
-        "British Midland Operations Centre loading..."
-    );
-
-    setConnectionStatus(
-        "connecting",
-        "CONNECTING"
-    );
-
-    try {
-        await Promise.all([
-            loadOperationsStatistics(),
-            loadRecentOperations(),
-            initialiseLiveMap(),
-            loadLiveFlights()
-        ]);
-
-        startLiveOperations();
-
-        setConnectionStatus(
-            "connected",
-            "OPERATIONAL"
-        );
-
-        console.log(
-            "British Midland public ACARS data loaded successfully."
-        );
-    }
-    catch (error) {
-        displayOperationsError(
-            error
-        );
-    }
+function initMap(){
+ if(!window.L){$('mapNote').hidden=false;$('mapNote').textContent='Map unavailable. See active flights below.';return}
+ liveMap=L.map('liveMap',{minZoom:2,maxZoom:18,scrollWheelZoom:false,zoomSnap:.5});
+ liveMap.attributionControl.setPrefix(false);
+ fitFlights();
+ const background=liveMap.createPane('coast');background.style.zIndex=190;
+ background.style.pointerEvents='none';
+ fetch('/assets/data/network-land.geojson').then(r=>r.json()).then(data=>L.geoJSON(data,{pane:'coast',interactive:false,style:{color:'#49759a',weight:1,fillOpacity:1,fillColor:'#21476a'}}).addTo(liveMap)).catch(()=>{});
+ const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(liveMap);
+ for(const [code,x,y] of bases){
+ const dot=L.circleMarker([x,y],{radius:4,color:'#062441',weight:2,fillColor:'#7de2ff',fillOpacity:1,interactive:false}).addTo(liveMap);
+ dot.bindTooltip(code,{permanent:true,className:'airport-tag',direction:code==='BHX'?'left':'right',offset:[0,0]});
+ liveMap.on('zoomend',()=>{if(liveMap.getZoom()<5)dot.closeTooltip();else dot.openTooltip()});
+ }
+ $('detail').onclick=()=>{
+ const street=$('liveMap').classList.toggle('street');
+ $('detail').textContent=street?'Navy map':'Street map';
+ $('detail').setAttribute('aria-pressed',street);
+ };
+ $('fit').onclick=fitFlights;
+ const box=$('radar');
+ $('expand').onclick=async()=>{
+ if(document.fullscreenElement)return document.exitFullscreen();
+ if(box.classList.contains('wide'))box.classList.remove('wide');
+ else try{await box.requestFullscreen()}catch{box.classList.add('wide')}
+ };
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')box.classList.remove('wide')});
+ new ResizeObserver(()=>liveMap.invalidateSize()).observe(box);
 }
+function selectFlight(f,fromMap){
+ selectedFlightId=selectedFlightId===f.flight_id&&!fromMap?null:f.flight_id;
+ renderCards();highlightTrackForSelection();
+ const m=liveMarkers.get(f.flight_id);
+ if(!selectedFlightId){liveMap?.closePopup();return}
+ if(m&&!fromMap){liveMap.setView(m.getLatLng(),Math.max(liveMap.getZoom(),7));m.openPopup()}
+ if(fromMap){
+ const item=liveFlightList.querySelector('.picked');
+ if(item)liveFlightList.scrollTop=item.offsetTop-liveFlightList.offsetTop;
+ }
+}
+function updateMarkers(){
+ if(!liveMap)return;
+ const seen=new Set();
+ for(const f of liveFlights){
+ const point=locationOf(f);if(!point)continue;
+ const id=f.flight_id;seen.add(id);
+ let m=liveMarkers.get(id);
+ if(!m){
+ m=L.marker(point,{icon:createAircraftIcon(f),title:String(f.flight_number||'Flight')}).addTo(liveMap);
+ m.on('click',()=>{const current=liveFlights.find(x=>x.flight_id===id);if(current)selectFlight(current,true)});
+ liveMarkers.set(id,m);
+ }
+ m.setLatLng(point);
+ if(m.bearing!==f.heading){m.setIcon(createAircraftIcon(f));m.bearing=f.heading}
+ const pilot=getPilotDisplay(f);
+ const body='<strong>'+safe(f.flight_number)+' · '+safe(f.flight_phase)+'</strong><br>'+safe(f.departure)+' → '+safe(f.arrival)+'<br>'+safe(formatAircraftName(f.aircraft))+'<br>'+safe(pilot.name)+' · '+safe(pilot.id)+'<br>'+quantity(f.altitude,'ft')+' · '+quantity(f.ground_speed,'kt');
+ if(m.getPopup())m.setPopupContent(body);else m.bindPopup(body);
+ }
+ for(const [id,m] of liveMarkers)if(!seen.has(id)){m.remove();liveMarkers.delete(id)}
+ if(firstMapLoad&&seen.size){fitFlights();firstMapLoad=false}
+ if(!seen.size)firstMapLoad=true;
+}
+function quantity(v,unit){return v==null?'—':formatNumber(Math.round(Number(v)))+' '+unit}
+function renderCards(){
+ if(!liveFlights.length){
+ liveFlightList.innerHTML='<div class="empty"><span aria-hidden="true">✈</span><strong>No active flights</strong><p>Aircraft will appear here when pilots start tracking in ACARS.</p><a href="/network/">Find a route →</a></div>';return;
+ }
+ const panel=liveFlightList,focus=panel.contains(document.activeElement)?document.activeElement.dataset.key:null,scroll=panel.scrollTop;
+ panel.innerHTML=liveFlights.map(f=>{
+ const picked=f.flight_id===selectedFlightId,p=getPilotDisplay(f);
+ const detail=[['Pilot',p.name],['Pilot ID',p.id],['Heading',quantity(f.heading,'°')],['Vertical speed',quantity(f.vertical_speed,'fpm')]];
+ return '<article class="flight '+(picked?'picked':'')+'"><button data-key="'+safe(f.flight_id)+'" aria-expanded="'+picked+'"><span class="ops-row"><b>'+safe(f.flight_number)+'</b><small>'+safe(f.flight_phase||'Tracking')+'</small></span><strong>'+safe(f.departure)+' → '+safe(f.arrival)+'</strong><span>'+safe(formatAircraftName(f.aircraft))+'</span><span class="ops-row telemetry">'+quantity(f.altitude,'ft')+' · '+quantity(f.ground_speed,'kt')+'<b>'+(picked?'−':'+')+'</b></span></button>'+(picked?'<dl>'+detail.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+safe(v)+'</dd></div>').join('')+'</dl>'+(!locationOf(f)?'<p>Waiting for position</p>':''):'')+'</article>'
+ }).join('');
+ panel.querySelectorAll('button').forEach((b,i)=>{b.onclick=()=>selectFlight(liveFlights[i],false);if(focus===b.dataset.key)b.focus({preventScroll:true})});
+ panel.scrollTop=scroll;
+}
+let lastUpdate,tracksPending=false;
+async function refresh(){
+ if(liveRefreshInProgress||document.hidden)return;
+ liveRefreshInProgress=true;$('refresh').disabled=true;
+ try{
+ const {data,error}=await supabaseClient.from('public_live_operations').select('*').order('flight_number');
+ if(error)throw error;
+ liveFlights=data||[];
+ if(!liveFlights.some(f=>f.flight_id===selectedFlightId))selectedFlightId=null;
+ liveAircraftCount.textContent=liveFlights.length;
+ lastUpdate=utc(new Date());$('feed').textContent='Live · '+lastUpdate;$('feed').className='online';
+ renderCards();updateMarkers();
+ if(!tracksPending){
+ tracksPending=true;
+ loadFlightTracks().then(highlightTrackForSelection).catch(console.warn).finally(()=>tracksPending=false);
+ }
+ }catch(e){
+ console.error(e);$('feed').className='offline';$('feed').textContent=lastUpdate?'Last update · '+lastUpdate:'Live feed unavailable';
+ if(!lastUpdate)liveFlightList.textContent='Unable to load aircraft. Retrying automatically.';
+ }finally{liveRefreshInProgress=false;$('refresh').disabled=false}
+}
+async function reports(){
+ if(document.hidden)return;
+ await Promise.allSettled([
+ loadOperationsStatistics().then(()=>{$('statsNote').hidden=true}).catch(()=>{$('statsNote').hidden=false}),
+ loadRecentOperations().then(data=>{$('arrivalsNote').textContent='Last '+data.length+' reports · UTC'}).catch(()=>{$('arrivalsNote').textContent='Reports unavailable · retrying'})
+ ]);
+}
+$('refresh').onclick=refresh;
+try{initMap()}catch(e){console.error(e)}
+refresh();reports();setInterval(refresh,5000);setInterval(reports,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();reports()}});
 
-document.addEventListener(
-    "DOMContentLoaded",
-    initialiseOperations
-);
+
+})();

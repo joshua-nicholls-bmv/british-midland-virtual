@@ -10,7 +10,7 @@
         content="width=device-width, initial-scale=1.0"
     >
 
-    <title>Operations | British Midland Virtual</title>
+    <title>Live Operations | British Midland Virtual</title>
 
     <link
         rel="preconnect"
@@ -35,11 +35,11 @@
 
     <link
         rel="stylesheet"
-        href="/assets/css/operations.css?v=11"
+        href="/assets/css/operations.css?v=21"
     >
     <link
     rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    href="/connect/leaflet.css"
 />
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -72,493 +72,32 @@
 </header>
 
 
-<main>
-
-
-<!-- ===========================================================
-     HERO
-=========================================================== -->
-
-<section class="operations-hero">
-
-    <div class="hero-overlay"></div>
-
-
-    <div class="container hero-content">
-
-        <p class="hero-kicker">
-            BRITISH MIDLAND • OPERATIONS CONTROL
-        </p>
-
-
-        <h1>
-            Operations Built Around Realism.
-        </h1>
-
-
-        <div class="hero-divider"></div>
-
-
-        <p class="hero-copy">
-            Every British Midland flight is recorded through our dedicated
-            <a href="/bmacars/">BMAcars platform</a>, connecting our pilots, aircraft and network
-            through one operational system.
-        </p>
-
-
-        <div class="hero-buttons">
-
-            <a
-                href="#live-operations"
-                class="primary-button"
-            >
-                View Live Map
-            </a>
-
-            <a
-                href="#recent-operations"
-                class="secondary-button"
-            >
-                Recent Flights
-            </a>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-<!-- ===========================================================
-     INTRODUCTION
-=========================================================== -->
-
-
-
-
-<!-- ===========================================================
-     OPERATIONS PILLARS
-=========================================================== -->
-
-
-
-
-<!-- ===========================================================
-     LIVE OPERATIONAL OVERVIEW
-=========================================================== -->
-
-<!-- ===========================================================
-     LIVE OPERATIONS CENTRE
-=========================================================== -->
-
-<section
-    id="live-operations"
-    class="operations-dashboard"
->
-
-    <div class="container">
-
-        <div class="dashboard-header">
-
-            <span class="eyebrow">
-                LIVE OPERATIONS
-            </span>
-
-            <h2>
-                British Midland Operations Centre
-            </h2>
-
-            <div class="title-line"></div>
-
-            <p>
-
-                Live aircraft positions are streamed directly from
-                BM ACARS every few seconds, providing a real-time
-                overview of British Midland operations.
-
-            </p>
-
-        </div>
-
-
-        <!-- ===================================================
-             LIVE STATUS BAR
-        ==================================================== -->
-
-        <div class="live-status-bar">
-
-            <div class="live-status-left">
-
-                <span class="live-dot"></span>
-
-                <div>
-
-                    <strong>
-                        LIVE ACARS NETWORK
-                    </strong>
-
-                    <span id="operationsStatus">
-
-                        CONNECTING
-
-                    </span>
-
-                </div>
-
-            </div>
-
-            <div class="live-status-right">
-
-                <span>
-
-                    ACTIVE AIRCRAFT
-
-                </span>
-
-                <strong id="liveAircraftCount">
-
-                    —
-
-                </strong>
-
-            </div>
-
-        </div>
-
-
-        <!-- ===================================================
-             OVERVIEW STATS
-        ==================================================== -->
-
-        <div class="operations-stats-grid">
-
-            <article class="operations-stat">
-
-                <span class="operations-stat-label">
-                    ACTIVE PILOTS
-                </span>
-
-                <strong id="activePilots">
-                    —
-                </strong>
-
-                <small>
-                    British Midland roster
-                </small>
-
-            </article>
-
-            <article class="operations-stat">
-
-                <span class="operations-stat-label">
-                    COMPLETED FLIGHTS
-                </span>
-
-                <strong id="totalFlights">
-                    —
-                </strong>
-
-                <small>
-                    ACARS recorded
-                </small>
-
-            </article>
-
-            <article class="operations-stat">
-
-                <span class="operations-stat-label">
-                    FLIGHT HOURS
-                </span>
-
-                <strong id="totalFlightTime">
-                    —
-                </strong>
-
-                <small>
-                    Recorded block time
-                </small>
-
-            </article>
-
-            <article class="operations-stat">
-
-                <span class="operations-stat-label">
-                    LANDINGS
-                </span>
-
-                <strong id="totalLandings">
-                    —
-                </strong>
-
-                <small>
-                    Successful arrivals
-                </small>
-
-            </article>
-
-        </div>
-
-
-        <!-- ===================================================
-             LIVE OPERATIONS GRID
-        ==================================================== -->
-
-        <div class="live-operations-grid">
-
-            <!-- MAP -->
-
-            <div class="operations-map-panel">
-
-                <div class="panel-header">
-
-                    <h3>
-
-                        Live Flight Map
-
-                    </h3>
-
-                    <span>
-
-                        Refreshes every 5 seconds
-
-                    </span>
-
-                </div>
-
-                <div id="liveMap"></div>
-
-            </div>
-
-
-            <!-- SIDEBAR -->
-
-            <div class="operations-sidebar">
-
-                <div class="panel-header">
-
-                    <h3>
-
-                        Active Flights
-
-                    </h3>
-
-                </div>
-
-                <div
-                    id="liveFlights"
-                    class="live-flight-list"
-                >
-
-                    <div class="loading-flights">
-
-                        Waiting for BM ACARS...
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- ===================================================
-             SELECTED FLIGHT
-        ==================================================== -->
-
-        <div class="selected-flight-panel">
-
-            <div class="panel-header">
-
-                <h3>
-
-                    Flight Information
-
-                </h3>
-
-            </div>
-
-            <div
-                id="selectedFlight"
-                class="selected-flight-empty"
-            >
-
-                Select an aircraft from the map or list
-                to view live information.
-
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-<!-- ===========================================================
-     RECENT OPERATIONS
-=========================================================== -->
-
-<section
-    id="recent-operations"
-    class="flight-board"
->
-
-    <div class="container">
-
-
-        <div class="board-header">
-
-            <span class="eyebrow">
-                OPERATIONS CONTROL
-            </span>
-
-            <h2>
-                Recent Operations
-            </h2>
-
-            <div class="title-line"></div>
-
-            <p>
-                The latest completed British Midland flights submitted
-                through the ACARS network.
-            </p>
-
-        </div>
-
-
-        <div class="fids-board">
-
-
-            <div class="fids-title">
-                BRITISH MIDLAND • RECENT ACARS OPERATIONS
-            </div>
-
-
-            <div class="fids-scroll">
-
-                <table class="fids-table">
-
-                    <thead>
-
-                        <tr>
-
-                            <th>FLIGHT</th>
-
-                            <th>PILOT</th>
-
-                            <th>ROUTE</th>
-
-                            <th>AIRCRAFT</th>
-
-                            <th>REG</th>
-
-                            <th>TIME</th>
-
-                            <th>LANDING</th>
-
-                            <th>SCORE</th>
-
-                        </tr>
-
-                    </thead>
-
-
-                    <tbody id="recentOperations">
-
-                        <tr>
-
-                            <td
-                                colspan="8"
-                                class="operations-loading"
-                            >
-                                CONNECTING TO BRITISH MIDLAND ACARS...
-                            </td>
-
-                        </tr>
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-
-        </div>
-
-
-        <div class="board-note">
-    <i class="fa-solid fa-circle-info"></i>
-    <span>
-        <strong>Live operational data.</strong>
-        Flights displayed above are completed British Midland ACARS submissions and do not represent aircraft currently airborne.
-    </span>
+<main class="ops container" id="live-operations">
+<div class="ops-row ops-head"><div><div class="ops-brand">British Midland Group</div><h1>Live Operations</h1></div>
+<div class="ops-connection"><span id="feed" role="status">Connecting to ACARS…</span><a href="#recent-operations">Recent arrivals ↓</a></div></div>
+<div class="metrics">
+<div><span>Live flights</span><strong id="liveAircraftCount">—</strong></div>
+<div><span>Active pilots</span><strong id="activePilots">—</strong></div>
+<div><span>Flights logged</span><strong id="totalFlights">—</strong></div>
+<div><span>Flight time</span><strong id="totalFlightTime">—</strong></div>
+<div><span>Landings</span><strong id="totalLandings">—</strong></div>
 </div>
-
-</section>
-
-
-
-<!-- ===========================================================
-     JOIN BRITISH MIDLAND
-=========================================================== -->
-
-<section class="operations-cta">
-
-    <div class="container">
-
-        <div class="cta-panel">
-
-            <p class="eyebrow">
-                JOIN BRITISH MIDLAND
-            </p>
-
-
-            <h2>
-                Ready for Departure?
-            </h2>
-
-
-            <div class="title-line"></div>
-
-
-            <p>
-
-                Whether you're flying your first virtual airline flight
-                or you're an experienced virtual pilot, British Midland
-                Virtual offers a professional and welcoming environment
-                backed by our own operational platform.
-
-            </p>
-
-
-            <div class="cta-buttons">
-
-                <a
-                    href="/join/"
-                    class="primary-button"
-                >
-                    Join British Midland
-                </a>
-
-
-                <a
-                    href="/fleet/"
-                    class="secondary-button"
-                >
-                    Explore Our Fleet
-                </a>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
-
+<div id="statsNote" hidden>Group totals unavailable. Retrying automatically.</div>
+<div class="ops-grid">
+<div id="radar" aria-label="Live flight map">
+<div id="liveMap"></div>
+<div class="radar-tools"><button id="detail" aria-pressed="false">Street map</button><button id="fit">Fit flights</button><button id="expand" aria-label="Toggle fullscreen map" title="Full screen">⛶</button></div>
+<div id="mapNote" hidden></div>
+<div class="radar-key"><span>British Midland</span><span>European Cargo</span><span>UK bases</span></div>
+</div>
+<aside class="dispatch"><div class="dispatch-top"><h2>Active flights</h2><button id="refresh" aria-label="Refresh live flights" title="Refresh live flights">↻</button></div>
+<div id="liveFlights">Checking for aircraft…</div></aside>
+</div>
+<section id="recent-operations"><div class="ops-row"><div><div class="ops-brand">Flight reports</div><h2>Recent arrivals</h2></div><span id="arrivalsNote">Latest 10 reports · UTC</span></div>
+<div class="board"><table aria-label="Recent arrivals"><thead><tr><th>Filed UTC</th><th>Flight</th><th>Route</th><th>Pilot</th><th>Aircraft</th><th>Reg</th><th>Block</th><th>Landing</th><th>Score</th></tr></thead><tbody id="recentOperations"></tbody></table></div></section>
+<div class="ops-row ops-links"><a href="/network/">Explore routes →</a><a href="/fleet/">Our fleet →</a><a href="/bmacars/">Download BMAcars →</a><a href="/join/">Join British Midland →</a></div>
 </main>
+
 
 
 <!-- ===========================================================
@@ -596,8 +135,8 @@
     <div class="footer-bottom"><div class="container footer-bottom-content"><p>© 2026 British Midland Virtual. All rights reserved.</p><p>Inspired by the heritage of British Midland.</p></div></div>
 </footer>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="/assets/js/operations.js?v=20-a350-cache-fix"></script>
+<script src="/connect/leaflet.js"></script>
+<script src="/assets/js/operations.js?v=21"></script>
 
 </body>
 
