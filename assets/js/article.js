@@ -1,126 +1,53 @@
-document.addEventListener("DOMContentLoaded", async () => {
-
-    const container = document.getElementById("article-page");
-
-    try {
-
-        const params = new URLSearchParams(window.location.search);
-        const id = Number(params.get("id"));
-
-        const response = await fetch("/assets/data/news.json?v=20261216b");
-        const articles = await response.json();
-
-        const article = articles.find(a => a.id === id);
-
-        if (!article) {
-
-            container.innerHTML = `
-                <section class="article-not-found">
-                    <div class="container">
-                        <h1>Article not found</h1>
-                        <p>The article you're looking for doesn't exist.</p>
-
-                        <a href="/news/" class="back-link">
-                            ← Back to News
-                        </a>
-                    </div>
-                </section>
-            `;
-
-            return;
-
-        }
-
-        document.title = `${article.title} | British Midland Virtual`;
-
-        const formattedDate = new Date(article.published).toLocaleDateString(
-            "en-GB",
-            {
-                day: "numeric",
-                month: "long",
-                year: "numeric"
-            }
-        );
-
-        container.innerHTML = `
-
-            <section class="article-hero ${article.id===38?"welcome-737":""}">
-
-                <img
-                    class="hero-image"
-                    src="${article.image}"
-                    alt="${article.id===38?"British Midland Boeing 737-800 G-BMFJ, The City of Hereford, in flight":article.title}"
-                >
-
-                <div class="hero-overlay"></div>
-
-                <div class="hero-content container">
-
-                    <span class="article-category">
-                        ${article.category}
-                    </span>
-
-                    <h1>
-                        ${article.title}
-                    </h1>
-
-                    <p class="article-meta">
-                        ${formattedDate}
-                        &nbsp;&bull;&nbsp;
-                        ${article.author}
-                    </p>
-
-                </div>
-
-            </section>
-
-            <section class="article-body">
-
-                <div class="container narrow">
-
-                    <a href="/news/" class="back-link">
-                        ← Back to News
-                    </a>
-
-                    <p class="article-summary">
-                        ${article.summary}
-                    </p>
-
-                    ${article.content.map(paragraph => `
-                        <p>${paragraph}</p>
-                    `).join("")}
-
-                </div>
-
-            </section>
-
-        `;
-
-    }
-    catch (err) {
-
-        console.error(err);
-
-        container.innerHTML = `
-            <section class="article-not-found">
-
-                <div class="container">
-
-                    <h1>Something went wrong</h1>
-
-                    <p>
-                        We couldn't load this article.
-                    </p>
-
-                    <a href="/news/" class="back-link">
-                        ← Back to News
-                    </a>
-
-                </div>
-
-            </section>
-        `;
-
-    }
-
-});
+(async()=>{
+'use strict';
+const root=document.getElementById('article-page');
+const el=(p,t,c,text)=>{const e=document.createElement(t);if(c)e.className=c;if(text)e.textContent=text;p.append(e);return e};
+const link=(p,url,c,text)=>{const a=el(p,'a',c,text);a.href=url;return a};
+const photo=(p,a)=>{const img=el(p,'img');img.alt=a.id===38?'British Midland Boeing 737-800 G-BMFJ, The City of Hereford, in flight':'';img.src=a.image;return img};
+const date=a=>new Date(a.published+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+const topic=a=>a.tags?.includes('Destinations')?'Destinations':a.category;
+const pretty=a=>({Development:'ACARS & website',Partnership:'Partnerships'}[topic(a)]||topic(a));
+const url=a=>'/article/?id='+a.id;
+const id=Number(new URLSearchParams(location.search).get('id'));
+const error=message=>{root.replaceChildren();const box=el(root,'div','container empty-story');el(box,'h1','',message);link(box,'/news/','back-news','← Back to the newsroom')};
+try{
+ const res=await fetch('/assets/data/news.json',{cache:'no-cache'});
+ if(!res.ok)throw Error();
+ const all=await res.json(),a=all.find(x=>x.id===id);
+ if(!a)return error('Story not found');
+ document.title=a.title+' | British Midland Group Newsroom';
+ root.replaceChildren();
+ const top=el(root,'div','container story-top');
+ link(top,'/news/','back-news','← Newsroom');
+ const tools=el(top,'div','share-tools');
+ const copy=el(tools,'button','','Copy link');copy.type='button';
+ copy.onclick=async()=>{const address=new URL(url(a),location.origin).href;
+ try{await navigator.clipboard.writeText(address);copy.textContent='Copied ✓';setTimeout(()=>copy.textContent='Copy link',2200)}
+ catch{const input=tools.querySelector('input')||el(tools,'input');input.setAttribute('aria-label','Article link');input.value=address;input.select()}};
+ const article=el(root,'article','container');
+ const hero=el(article,'header','story-head');
+ const info=el(hero,'div','story-title');
+ link(info,'/news/?category='+encodeURIComponent(topic(a).toLowerCase()),'section-label',pretty(a));
+ el(info,'h1','',a.title);
+ const meta=el(info,'div','story-meta');el(meta,'time','',date(a)).dateTime=a.published;
+ const prose=el(article,'div','story-text');
+ el(prose,'p','intro',a.summary);
+ for(const paragraph of a.content){
+ const p=el(prose,'p');p.innerHTML=paragraph;
+ }
+ const minutes=Math.max(1,Math.ceil(prose.textContent.trim().split(/\s+/).length/210));
+ el(meta,'span','',minutes+' min read');
+ const media=el(hero,'div','story-photo');photo(media,a).fetchPriority='high';
+ const by=el(prose,'div','story-by');el(by,'strong','',a.author);
+ link(by,'/news/','back-news','All news →');
+ const related=all.filter(x=>x.id!==id&&!x.hidden);
+ const rank=x=>Number(topic(a)===topic(x))*4+Number(a.tags?.some(t=>t!=='Network'&&x.tags?.includes(t)))*2;
+ related.sort((x,y)=>rank(y)-rank(x)||y.published.localeCompare(x.published));
+ const more=el(root,'aside','container other-news');el(more,'h2','','More from the newsroom');
+ const cards=el(more,'div','other-grid');
+ for(const r of related.slice(0,3)){
+ const card=link(cards,url(r),'more-card');photo(card,r).loading='lazy';
+ const b=el(card,'div');el(b,'span','',pretty(r)+' · '+date(r));el(b,'h3','',r.title);
+ }
+}catch{error('We couldn’t load this story. Please refresh the page.')}
+})();

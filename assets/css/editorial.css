@@ -1,0 +1,76 @@
+.site-refresh .site-header.bmv-header{position:relative}
+.editorial{--ink:#001c3c;--muted:#526880;--red:#be2337;--line:#cedae6;background:#f2f5f9;color:var(--ink);padding:0 0 68px}
+.editorial section{padding:0}
+.editorial :is(h1,h2,h3,p){margin:0;color:inherit}
+.editorial :is(h1,h2,h3){font-weight:750;letter-spacing:-.04em;line-height:1.1;text-wrap:balance;overflow-wrap:anywhere}
+.editorial h2{font-size:clamp(28px,3vw,43px)}
+.editorial a:focus-visible,.editorial button:focus-visible{outline:3px solid #4891da;outline-offset:4px}
+.story-top,.story-by,.share-tools,.story-meta,.vision-links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.story-top,.story-by{justify-content:space-between}
+.story-top{padding:20px 0}
+.editorial .back-news,.share-tools button,.vision-links a{font-size:14px;font-weight:700;color:var(--ink);text-decoration:none}
+.share-tools button,.vision-links a{padding:11px 19px;background:white;border:1px solid var(--line);border-radius:9px;cursor:pointer;min-height:44px}
+.editorial a:hover,.editorial button:hover{text-decoration:underline;text-underline-offset:4px}
+.share-tools input{width:180px;padding:9px}
+.story-head,.vision-banner,.vision-invite{background:var(--ink);color:white;overflow:hidden;border-radius:18px}
+.story-head{display:grid;grid-template-columns:1fr 1.1fr;align-items:stretch;min-height:380px}
+.story-title{padding:clamp(28px,3.5vw,56px);align-self:center}
+.story-title h1{font-size:clamp(34px,3.45vw,56px);margin:20px 0 28px}
+.story-photo{position:relative;min-width:0}
+.story-photo img,.vision-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% center}
+.story-photo img[src$=".svg"]{object-position:center}
+.editorial .section-label{display:inline-flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.13em;line-height:1.5;font-weight:750;text-transform:uppercase;color:inherit;text-decoration:none}
+.section-label:before{content:"";width:32px;height:4px;background:#ed3348;transform:skewX(-35deg)}
+.story-meta{font-size:14px;color:#dbe8f6;gap:8px 14px}
+.story-meta span{border-left:1px solid #7992ab;padding-left:14px}
+.story-text{max-width:790px;margin:clamp(34px,4vw,64px) auto 0;color:#263e57;font-size:clamp(17px,1.35vw,19px);line-height:1.8;overflow-wrap:anywhere}
+.story-text p+p,.vision-copy p+p{margin-top:1.3em}
+.editorial .intro{color:var(--ink);font-size:clamp(22px,2vw,28px);line-height:1.45;font-weight:600;letter-spacing:-.025em;padding-left:24px;border-left:4px solid var(--red);margin-bottom:34px}
+.story-text a,.vision-copy a{color:#085483;font-weight:650;text-decoration:underline;text-underline-offset:4px}
+.story-text strong{color:var(--ink)}
+.news-inline-image{width:100%;height:auto;border-radius:12px}
+.story-by{border-top:1px solid var(--line);padding-top:24px;margin-top:40px;font-size:15px}
+.other-news{margin-top:65px}
+.other-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:25px}
+.more-card{border-radius:15px;overflow:hidden;color:inherit;text-decoration:none;background:white;border:1px solid #dce5f0}
+.more-card img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.more-card div{padding:22px}
+.more-card span{font-size:12px;font-weight:650;color:var(--muted)}
+.more-card h3{font-size:clamp(20px,1.7vw,25px);margin-top:10px}
+.empty-story{padding:90px 0}.empty-story h1{margin-bottom:25px}
+.editorial.vision{padding-top:32px}
+.vision-banner{isolation:isolate;position:relative;min-height:clamp(380px,36vw,510px);display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(28px,4vw,64px)}
+.vision-banner img{z-index:-2;object-position:50% 47%}
+.vision-banner:before{position:absolute;inset:0;content:"";background:linear-gradient(30deg,#001633 1%,#001837ab 40%,#0018370a 87%);z-index:-1}
+.vision-banner h1{font-size:clamp(46px,6vw,85px);margin:14px 0}
+.vision-banner p{font-size:clamp(18px,2vw,26px);font-weight:500}
+.vision-intro,.vision-chapter{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(30px,5vw,80px)}
+.vision-intro{margin:clamp(36px,5vw,70px) auto}
+.vision-intro p:first-child{font-size:clamp(22px,2vw,30px);font-weight:650;letter-spacing:-.025em;line-height:1.42}
+.vision-intro p+p,.vision-copy p{font-size:clamp(16px,1.27vw,18px);line-height:1.75;color:#334c65}
+.editorial .vision-chapter{border-top:1px solid var(--line);padding:clamp(35px,4.5vw,65px) 0;scroll-margin-top:30px}
+.vision-chapter img{width:100%;height:100%;max-height:510px;min-height:310px;object-fit:cover;border-radius:16px}
+.vision-copy h2{margin:12px 0 24px}
+.vision-copy .section-label{color:var(--red)}
+.vision-next img{grid-column:2;grid-row:1}
+.vision-next .vision-copy{grid-column:1;grid-row:1}
+.vision-invite{padding:clamp(26px,4vw,55px);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;background:linear-gradient(115deg,#001932 55%,#113961)}
+.vision-invite h2{font-size:clamp(26px,2.6vw,38px);line-height:1.22}
+.vision-links a:first-child{background:#bf2434;color:white;border-color:#bf2434}
+@media(max-width:900px){
+.story-head,.vision-intro,.vision-chapter{grid-template-columns:1fr}
+.story-photo{grid-row:1;aspect-ratio:16/9}
+.story-title h1{margin:14px 0 22px}
+.vision-intro,.vision-chapter{gap:22px}
+.vision-next img,.vision-next .vision-copy{grid-area:auto}
+.vision-chapter img{aspect-ratio:16/9;min-height:0;height:auto}
+.other-grid{gap:14px}.more-card div{padding:15px}
+}
+@media(max-width:700px){
+.editorial{padding-bottom:38px}.story-top{padding:12px 0}.story-title{padding:24px}.story-title h1{font-size:clamp(29px,7.3vw,38px)}.story-meta{font-size:13px}
+.editorial .intro{padding-left:16px;font-size:21px;margin-bottom:25px}.story-text{line-height:1.7}
+.other-grid{grid-template-columns:1fr}.other-news{margin-top:45px}
+.editorial.vision{padding-top:16px}.vision-banner{padding:22px;min-height:330px}.vision-links{gap:10px}.vision-links a{padding:11px 13px}
+}
+.skip-link{position:absolute;top:-120px;left:15px;z-index:5000;padding:12px;background:white;color:#001c3c}.skip-link:focus{top:10px}
+@media(min-width:1001px) and (max-width:1190px){.bmv-nav{gap:14px}.bmv-primary{gap:14px}.bmv-brand img{height:48px}.bmv-primary>li>a,.bmv-dropdown>summary{font-size:11px;letter-spacing:.045em}.bmv-primary>li>.bmv-join,.bmv-primary>li>.bmv-portal{padding:10px 14px}}
