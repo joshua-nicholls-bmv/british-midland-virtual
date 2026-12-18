@@ -73,7 +73,7 @@ const reviewError =
 // LOCAL STATE
 // ------------------------------------------------------------
 
-let reviewFlights = [];
+let reviewFlights = [],openQuestions={};
 
 
 // ------------------------------------------------------------
@@ -671,8 +671,7 @@ function renderReviewQueue(flights) {
                             <div>
 
                                 <span class="review-status">
-                                    REQUIRES REVIEW
-                                </span>
+                                    ${openQuestions[flight.id]==="clarification"?"AWAITING PILOT":openQuestions[flight.id]==="reply"?"PILOT REPLIED":"REQUIRES REVIEW"}</span>
 
                             </div>
 
@@ -861,8 +860,8 @@ async function loadReviewCentre() {
         );
 
 
-        reviewFlights =
-            createReviewRecords(
+        openQuestions=(await supabaseClient.rpc('bmv_review_pending')).data||{};
+        reviewFlights = createReviewRecords(
                 allPireps,
                 pilotLookup
             );

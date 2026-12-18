@@ -394,7 +394,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')el('matches').hidden
 
 function resetDashboard(){
     account='';
-    maker.value='';updateWelcome();restoreSteps();
+    reviewInbox.replaceChildren();reviewInbox.hidden=true;maker.value='';updateWelcome();restoreSteps();
     pinned=[];recent=[];
     renderSaved();
     el('find').value=el('noticeText').value=search.value=aircraft.value='';
@@ -430,7 +430,7 @@ el('publish').onclick=async()=>{
     finally{el('publish').disabled=false;}
 };
 function startDashboard(uid,token){
-    account='crew.'+uid+'.';updateWelcome();restoreSteps();
+    account='crew.'+uid+'.';loadFeedback(token);updateWelcome();restoreSteps();
     el('identity').textContent=heading.textContent.replace(/^Welcome, /,'')+' · '+el('crew-pilot-id').textContent+' · Active';
     const ids=key=>{const list=readPref(account+key,[]);return Array.isArray(list)?list.filter(id=>resources.has(id)):[];};
     pinned=ids('pins');recent=ids('recent');renderSaved();
@@ -619,5 +619,44 @@ for(const id of ['first-connect','first-simbrief','first-report']){
     const title=el(id),d=disclosure(title.textContent);
     for(const node of title.parentElement.children)if(node!==title)d.append(node.cloneNode(true));
     d.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));setup.append(d);
+}
+
+
+const reviewInbox=make('details','');
+reviewInbox.className='crew-fold';
+reviewInbox.hidden=true;
+intro.after(reviewInbox);
+async function loadFeedback(token){
+ reviewInbox.hidden=true;reviewInbox.replaceChildren();
+ try{
+ const result=await request('/rest/v1/rpc/bmv_review_inbox',{method:'POST',body:'{}'},token);
+ if(!result.ok)return;
+ const rows=await result.json();
+ if(accessToken!==token||!rows.length)return;
+ const pending=rows.filter(r=>r.can_reply).length;
+ reviewInbox.hidden=false;reviewInbox.open=pending>0;
+ let outstanding=pending;reviewInbox.append(make('summary','Flight reviews · '+(pending?pending+' awaiting your reply':rows.length+' messages')));
+ for(const row of rows){
+ const article=make('article','');
+ const text={reply:'Your reply',clarification:'Clarification requested',training:'Training referral',rejected:'Report rejected',advisory:'Advisory',cleared:'Report cleared'};
+ article.append(make('h3',row.flight+' · '+row.route),make('strong',text[row.action]+' · '+new Date(row.date).toLocaleString('en-GB')),make('p',row.message||'No additional comments.'));
+ if(row.can_reply){
+ const box=make('textarea',''),send=make('button','Send reply to management'),status=make('p','');
+ status.role='status';box.maxLength=2000;box.rows=4;box.style.width='100%';box.setAttribute('aria-label','Reply about '+row.flight);send.className='crew-install';send.type='button';
+ send.onclick=async()=>{
+ const message=box.value.trim();
+ if(!message||token!==accessToken||send.disabled)return;
+ send.disabled=true;
+ try{
+ const r=await request('/rest/v1/rpc/bmv_review_update',{method:'POST',body:JSON.stringify({report:row.report,previous:row.id,choice:'reply',message,note:null})},token);
+ if(!r.ok)throw Error();
+ if(token===accessToken){outstanding--;reviewInbox.querySelector('summary').textContent='Flight reviews · '+(outstanding?outstanding+' awaiting your reply':'All replies sent');box.remove();send.remove();status.textContent='Reply sent · '+message}
+ }catch{status.textContent='Reply not confirmed. Sign back in to check the latest message.';send.disabled=false}
+ };
+ article.append(box,send,status);
+ }
+ reviewInbox.append(article,document.createElement('hr'));
+ }
+ }catch{}
 }
 
