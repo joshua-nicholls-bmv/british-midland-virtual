@@ -8,7 +8,15 @@ const datalink=(()=>{
         $('newMessage').setAttribute('aria-expanded',String(on));
     };
     $('newMessage').onclick=()=>compose(!panel.classList.contains('writing'));
+    let selected='';
+    const drafts=new Map();
+    function resetDrafts(){
+        drafts.clear();selected='';$('msgType').value='';$('msgType').disabled=false;
+    }
     $('msgType').onchange=()=>{
+        const next=$('msgType').value;
+        drafts.set(selected,$('mgmtText').value);
+        selected=next;
         const input=$('mgmtText');
         const b=current?.release?.briefing;
         const flight=current?.live?.flight_number||b?.Flight||current?.plan?.flight_number;
@@ -18,11 +26,7 @@ const datalink=(()=>{
             divert:'DIVERSION REPORT\nDIVERTING TO  \nREASON  \nETA (UTC)  ',
             support:'ASSISTANCE REQUEST\nDETAILS  '
         };
-        const value=templates[$('msgType').value];
-        $('msgType').value='';
-        if(!value)return;
-        if(input.value.trim()&&!confirm('Replace your current draft with a report template?'))return;
-        input.value=(prefix?prefix+'\n':'')+value;
+        input.value=drafts.get(next)??(next?(prefix?prefix+'\n':'')+templates[next]:'');
         input.dispatchEvent(new Event('input'));
         input.focus();
     };
@@ -36,10 +40,10 @@ const datalink=(()=>{
     }
     $('releaseMsg').onclick=()=>view('briefing');
     function clear(){
-        compose(false);
+        resetDrafts();compose(false);
         update({});
         $('msgType').value='';
     }
-    return {compose,update,clear};
+    return {compose,update,clear,sent(){drafts.delete(selected);selected='';$('msgType').value='';$('mgmtText').value=drafts.get('')||'';write('dlCount',$('mgmtText').value.length+' / 800');}};
 })();
 

@@ -30,6 +30,7 @@ function view(page){
     const tool=['wx','library','devices'].includes(page);
     $('dBack').hidden=!tool;
     if(tool||page==='roster')document.querySelector('nav [data-page='+(tool?'tools':'home')+']').setAttribute('aria-current','page');
+    if(page==='crew')crewRoom.enter();
     if(page!=='flight')radar.close();hub.enter(page);radioPanel.enter();progressPanelUI.enter();arrivalDesk.enter();if(page==="home")flightDeck.render();
     if(page==='briefing')getRelease();
     if(page==='flight'){movingMap.update();if(!current.release)getRelease();}
@@ -76,7 +77,7 @@ function lock(message){
     const old=current;
     if(old)link(old,'disconnect').catch(()=>{});
     current=null;
-    datalink.clear();flightMail.clear();hub.clear();
+    crewRoom.clear();datalink.clear();flightMail.clear();hub.clear();
     radioPanel.reset();progressPanelUI.reset();arrivalDesk.reset();flightDeck.reset();
     resetOps();
     $('menu').hidden=true;
@@ -200,7 +201,7 @@ async function refresh(full=false){
     movingMap.update();arrivalDesk.sync();progressPanelUI.render();if(!$("home").hidden&&s.live)progressPanelUI.enter();
     getRelease(true);
 }
-$('refresh').onclick=()=>refresh(true);
+$('refresh').onclick=()=>{crewRoom.update(true);refresh(true);};
 document.addEventListener('visibilitychange',()=>{if(current&&!document.hidden){render(current);refresh(true);}});
 setInterval(()=>refresh(),30000);
 for(const [file,name] of documentsList.filter(([file])=>file.includes('checklist'))){
