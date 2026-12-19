@@ -34,7 +34,7 @@ function view(page){
     if(page==='ground')groundPanel.run();else groundPanel.reset();
     if(page==='briefing')getRelease();
     if(page==='flight'){movingMap.update();if(!current.release)getRelease();}
-    if(page==='telex'){mailbox(current);flightMail.sync();}
+    if(page==='telex'){datalink.compose(false);mailbox(current);flightMail.sync();}
     if(page==='wx'||page==='telex'){stations(current);if(!current.release)getRelease();}
     document.querySelector('nav [aria-current]').scrollIntoView({block:'nearest',inline:'nearest'});
     window.scrollTo(0,0);
@@ -77,7 +77,7 @@ function lock(message){
     const old=current;
     if(old)link(old,'disconnect').catch(()=>{});
     current=null;
-    flightMail.clear();hub.clear();groundPanel.reset();
+    datalink.clear();flightMail.clear();hub.clear();groundPanel.reset();
     radioPanel.reset();progressPanelUI.reset();arrivalDesk.reset();flightDeck.reset();
     resetOps();
     $('menu').hidden=true;
@@ -266,7 +266,7 @@ async function getRelease(background=false){
             resetRelease();
             s.release=null;
             planSummary(s);
-            write('releaseStatus',mismatch?'This release does not match your current flight. Import the matching plan in ACARS.':'Waiting for a SimBrief import from ACARS. This page updates automatically.');
+            write('releaseStatus',mismatch?'This release does not match your current flight. Import the matching plan in ACARS.':s.plan?'Plan received. Waiting for the full release. Check the sync status in the ACARS briefing window.':'Import a SimBrief flight in ACARS. The briefing will appear here automatically.');
             return;
         }
         if(row.revision!==s.release?.revision){
@@ -290,15 +290,15 @@ async function getRelease(background=false){
             if(b.CharterDetails)section('Charter',b.CharterDetails);
             for(const w of b.Weather||[])section([w.Role,w.Icao,w.Name].filter(Boolean).join(' · ')+' / imported weather',[w.Metar,w.Taf].filter(Boolean).join('\n\n'));
             if(!b.Weather?.length)section('Imported weather','No reports supplied');
-            section('Imported NOTAMs',b.Notams?.length?[b.NotamGenerated,...b.Notams.map(n=>[n.Airport,n.Identifier,n.Text].filter(Boolean).join(' '))].join('\n\n'):'No entries supplied. Check desktop ACARS.');
+            section('Imported NOTAMs',b.NotamsOmitted?'Large NOTAM list. Review the full set in desktop ACARS.':b.Notams?.length?[b.NotamGenerated,...b.Notams.map(n=>[n.Airport,n.Identifier,n.Text].filter(Boolean).join(' '))].join('\n\n'):'No entries supplied. Check desktop ACARS.');
         }
         s.release=row;
         if(previous?.revision!==row.revision||s.lastBriefNotice!==s.noticeText){
             companyBrief(row);s.lastBriefNotice=s.noticeText;hub.sync();
         }
         $('dispatchReady').hidden=!!row.accepted_at;
-        write('releaseStatus',row.accepted_at?'Accepted in Connect. Check the desktop briefing window.':'Pair in Devices and keep the matching desktop briefing open while you review.');
-        $('consent').hidden=$('accept').hidden=!!row.accepted_at;
+        write('releaseStatus',row.briefing.NotamsOmitted?'Large release. Review NOTAMs and accept on desktop ACARS.':row.accepted_at?'Accepted in Connect. Check the desktop briefing window.':'Pair in Devices and keep the matching desktop briefing open while you review.');
+        $('consent').hidden=$('accept').hidden=!!row.accepted_at||!!row.briefing.NotamsOmitted;
         $('accept').disabled=!$('reviewed').checked;
     }catch(e){
         if(current!==s)return;
@@ -307,6 +307,7 @@ async function getRelease(background=false){
         write('releaseStatus',e.message==='404'?'Briefing sync is awaiting activation. Continue on desktop ACARS.':'Briefing unavailable. Refresh or use desktop ACARS.');
     }finally{
         s.reading=false;
+        if(current===s)datalink.update(s);
         if(current===s&&(previous?.revision!==s.release?.revision||previous?.accepted_at!==s.release?.accepted_at)){
             render(s);movingMap.draw();progressPanelUI.render();
         }
@@ -316,7 +317,7 @@ $('reviewed').onchange=()=>$('accept').disabled=!$('reviewed').checked;
 $('releaseLabel').onclick=getRelease;
 $('accept').onclick=async()=>{
     const s=current;
-    if(!s?.release||s.reading||s.accepting||!$('reviewed').checked)return;
+    if(!s?.release||s.release.briefing.NotamsOmitted||s.reading||s.accepting||!$('reviewed').checked)return;
     const revision=s.release.revision;
     s.accepting=true;
     $('accept').disabled=true;

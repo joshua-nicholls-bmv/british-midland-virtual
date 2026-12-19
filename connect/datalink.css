@@ -1,0 +1,30 @@
+#telex .dlHead h2{letter-spacing:-.04em;margin:0;font-size:clamp(1.65rem,3vw,2.2rem)}
+#telex .dlHead small{font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+#dlFlight{color:var(--ink);font-size:.9rem;overflow-wrap:anywhere}
+#telex .dlLayout{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+#telex .dlBox{border-radius:12px;box-shadow:none}
+#telex .dlBox:first-child{grid-column:2;grid-row:1}
+#telex .dlBox:last-child{grid-column:1;grid-row:1}
+#telex .dlTitle{color:#eef6ff;font-weight:700;letter-spacing:.13em}
+#telex .dlBox:first-child .dlKeys{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#telex .dlKeys button{padding:6px 3px;min-width:0}
+#telex .dlKeys button[aria-pressed=true]{color:#a4ebff;border-color:#5186ac;background:#061c30}
+#telex #releaseMsg,#opsMsg{display:block;width:100%;text-align:left;color:#c7eeff;white-space:pre-wrap;font:600 .88rem/1.65 Consolas,monospace;padding:14px;margin:12px 0 0;background:#0c2035;border:1px solid #355c78;border-left:3px solid #67d6fa;border-radius:8px;overflow-wrap:anywhere}
+#opsMsg{color:#fff0bf;border-left-color:#ffc872}
+#opsMsg:before{content:"COMPANY NOTICE";display:block;font-weight:700;letter-spacing:.08em}
+#telex #mail article{margin-top:12px;border-radius:8px}
+#telex #mail article:has(button:not(:disabled)){border-left:3px solid var(--green)}
+#telex #mail article button{display:inline-block}
+#telex .dlBox form{min-width:0;background:transparent;padding:0;border:0}
+#telex #mgmtForm select{margin-block:6px}
+#telex button.primary{width:100%}
+#telex #newMessage{display:none}
+#app:has(#telex:not([hidden])) #strip,#app:has(#briefing:not([hidden])) #strip{display:none}
+@media(max-width:990px){
+ #telex .dlLayout{display:block}
+ #telex #newMessage{display:block;margin:0 0 12px;width:100%;background:#16496f}
+ #telex:not(.writing) .dlBox:first-child,#telex.writing .dlBox:last-child{display:none}
+ #telex .dlMeta{font-size:.72rem}
+ #telex .dlBox{padding:12px}
+}
+#telex .dlKeys #flightKey{grid-column:auto;grid-row:auto}#telex #msgType{display:block;width:100%;padding:12px;border-radius:8px;border:1px solid var(--edge)}#telex .dlKeys button{width:100%}

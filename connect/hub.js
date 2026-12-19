@@ -155,14 +155,14 @@ const hub=(()=>{
         try{
             const r=await (await api('/functions/v1/connect-telex',s.token,{message:body})).json();
             if(current!==s)return;if(!r.delivered)throw Error();
-            s.messages=[{kind:'management',seq:s.seq=(s.seq||0)+1,text:body,time:Date.now()},...(s.messages||[])].slice(0,20);s.sent=true;mailbox(s);
+            s.messages=[{kind:'management',seq:s.seq=(s.seq||0)+1,text:body,time:Date.now()},...(s.messages||[])].slice(0,20);s.sent=true;mailbox(s);datalink.compose(false);
             write('dlCount','0 / 800');write('delivery','Delivered to management.');$('mgmtText').value='';
         }catch(e){if(s===current)write('delivery',e.message==='429'?'Wait a minute before sending another message.':'Delivery unconfirmed. Your draft is still here.');}
         finally{button.disabled=false;$('mgmtText').readOnly=false;}
     };
     function clear(){
         generation++;storageKey='';data={};manual=false;
-        $('scratch').close();mode(false);write('dlCount','0 / 800');write('dlFlight','');write('dlUnread','');
+        $('scratch').close();mode(true);write('dlCount','0 / 800');write('dlFlight','');write('dlUnread','');
         for(const a of document.querySelectorAll('#padFields textarea,#mgmtText,#squawk,#deviceName'))a.value='';
         for(const id of ['deviceList','checks','checkStatus','delivery','notesState'])write(id,'');
         $('checkType').value='';

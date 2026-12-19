@@ -33,7 +33,7 @@ const flightMail=(()=>{
                 write('airStatus',({slow:'Wait five seconds between messages.',unavailable:'That flight is no longer active.',offline:'Waiting for live BMA tracking.'})[r.state]||'Message unavailable. Refresh the flight list.');
                 return;
             }
-            if(payload.p_to){s.sent=true;$('airText').value='';write('airStatus','Sent · awaiting acknowledgement.');}
+            if(payload.p_to){datalink.compose(false);s.sent=true;$('airText').value='';write('airStatus','Sent · awaiting acknowledgement.');}
             const hash=JSON.stringify(r.messages);
             if(hash===signature&&!writeOp)return;
             signature=hash;
@@ -63,7 +63,7 @@ const flightMail=(()=>{
         if(busy)return;
         if(target!==id&&$('airText').value.trim()&&!confirm('Discard the current draft and change recipient?'))return;
         if(target!==id)$('airText').value='';
-        view('telex');target=id;
+        view('telex');datalink.compose(true);target=id;
         for(const key of ['wxKey','managementButton','flightKey'])$(key).setAttribute('aria-pressed',String(key==='flightKey'));
         $('wxPanel').hidden=$('mgmtForm').hidden=true;$('airForm').hidden=false;
         write('airStatus','');radar.refreshFlights(true);directory();

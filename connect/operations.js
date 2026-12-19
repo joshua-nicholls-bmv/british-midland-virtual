@@ -131,7 +131,7 @@ function reportText(item){
         old?'⚠ Check report age':null,item.raw,item.type==='metar'?decodeMetar(item.raw):null].filter(Boolean).join('\n');
 }
 function stations(s){
-    write('dlFlight',[s.pilot,s.live?.flight_number,...(s.airports||[]).filter(Boolean)].filter(Boolean).join('  /  '));
+    write('dlFlight',[s.pilot,s.live?.flight_number||s.release?.briefing?.Flight||s.plan?.flight_number,...(s.airports||[]).filter(Boolean)].filter(Boolean).join('  /  '));
     const b=s.release?.briefing;
     const [dep,arr]=s.airports?.[0]?s.airports:[b?.Departure,b?.Arrival];
     const alt=b&&b.Departure===dep&&b.Arrival===arr?b.NotamAlternate:null;
@@ -149,6 +149,7 @@ function stations(s){
     }
 }
 function mailbox(s){
+    datalink.update(s);
     const air=s.airMail||[];
     const messages=[...(s.messages||[]).filter(m=>s.sent||m.kind!=='management'),...air.filter(m=>m.out===!!s.sent)].sort((a,b)=>b.time-a.time);
     const unread=(s.messages||[]).filter(m=>m.reports&&!m.read).length+air.filter(m=>!m.out&&!m.acknowledged).length;
@@ -174,7 +175,7 @@ function mailbox(s){
             ack.onclick=()=>{m.read=true;mailbox(s);};card.append(ack);
         }
     }
-    if(!messages.length)add('mail','p',s.sent?'No downlinks sent this session.':'No messages received yet.');
+    if(!messages.length&&(s.sent||(!s.release&&!s.noticeText)))add('mail','p',s.sent?'No downlinks sent this session.':'No messages received yet.');
 }
 async function requestWeather(telex,report='metar'){
     const s=current;
@@ -205,7 +206,7 @@ async function requestWeather(telex,report='metar'){
     }));
     if(current!==s)return;
     if(telex||serial===s.wxRequest)btn.disabled=false;
-    if(telex){msg.reports=reports;msg.received=Date.now();mailbox(s);if(!$('telex').hidden&&innerWidth<=740)$('mail').scrollIntoView({block:'start'});}
+    if(telex){msg.reports=reports;msg.received=Date.now();mailbox(s);if(!s.sent&&!$("telex").hidden&&!$("wxPanel").hidden)datalink.compose(false);if(!$('telex').hidden&&innerWidth<=990&&!s.sent)$('mail').scrollIntoView({block:'start'});}
 }
 $('forecast').onclick=()=>{if($('weatherForm').reportValidity())requestWeather(false,'taf');};
 $('weatherForm').onsubmit=e=>{e.preventDefault();requestWeather(false);};

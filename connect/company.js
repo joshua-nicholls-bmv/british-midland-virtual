@@ -69,7 +69,7 @@ function companyBrief(row){
         node(weather,'p',raw||'No METAR supplied.');
     }
     const notices=b.Notams?.length;
-    const ops=section('Company notes',notices?'Review the '+notices+' imported NOTAM'+(notices===1?'':'s')+' below and check for updates before departure.':'No NOTAMs included. Check current notices before departure.');
+    const ops=section('Company notes',b.NotamsOmitted?'The NOTAM list is too large for Connect. Review it in desktop ACARS.':notices?'Review the '+notices+' imported NOTAM'+(notices===1?'':'s')+' below and check for updates before departure.':'No NOTAMs included. Check current notices before departure.');
     if(clean(b.CharterDetails))node(ops,'p',b.CharterDetails);
     if(current?.noticeText)node(ops,'p',current.noticeText);
     node(ops,'p',executive?'I’ll leave the VIP welcome to you, Captain.':parseInt(b.Block,10)>=4?'A longer sector today, Captain. I’d make that coffee a large one.':'Have a good sector, Captain. I’ll be here if you need me.');
