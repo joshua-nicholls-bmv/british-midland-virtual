@@ -1,7 +1,7 @@
 'use strict';
 // Karlos answers from this signed-in session only. No remote chat or simulator commands.
 const flightDeck=(()=>{
-    const labels={briefing:'Briefing',arrival:'Arrival briefing',map:'Moving map',progress:'Progress & fuel',ground:'Ground',radios:'Radios',wx:'Weather',devices:'Devices',roster:'Roster',refresh:'Refresh flight',telex:'Telex'};
+    const labels={briefing:'Briefing',arrival:'Arrival briefing',map:'Moving map',progress:'Progress & fuel',coverage:'VATSIM coverage',wx:'Weather',devices:'Devices',roster:'Roster',refresh:'Refresh flight',telex:'Telex'};
     const kg=n=>Number.isFinite(n)?Math.round(n).toLocaleString('en-GB')+' kg':'—';
     const valid=id=>/^[A-Z]{4}$/.test(id||'');
     let lastPhase='',key='',topic='brief',selection='',actionKey='',report=null,serial=0;
@@ -12,6 +12,7 @@ const flightDeck=(()=>{
     }
     function go(page){
         if(!current)return;
+        if(page==='coverage'){view('flight');$('mapTab').click();if(!radioPanel.enabled())$('vatsimMap').click();return;}
         if(page==='refresh')return refresh(true);
         if(page==='arrival')return $('openArrival').click();
         if(page==='progress'||page==='map'){
@@ -66,8 +67,8 @@ const flightDeck=(()=>{
         if($('karlos').getAttribute('src')!==image)$('karlos').src=image;
         selection=ground||!live?dep:arr;
         const actions=!live?(l||s.liveError?['refresh','devices']:['briefing','roster','devices']):
-            landed?['ground','radios','progress']:phase==='PREFLIGHT'?['briefing','ground','radios']:
-            ground?['radios','map','wx']:inbound?['arrival','radios','map']:['progress','map','arrival'];
+            landed?['progress','telex']:phase==='PREFLIGHT'?['briefing','map']:
+            ground?['map','wx']:inbound?['arrival','map']:['progress','map','arrival'];
         updateActions(actions);
         const remaining=Number.isFinite(d.remaining)?Math.round(d.remaining)+' NM':'—';
         const fuel=d.f&&Date.now()-Date.parse(d.f.time)<45000?d.f:null;
@@ -102,14 +103,14 @@ const flightDeck=(()=>{
                 target='progress';
             }
         }else if(topic==='atc'){
-            text=!rows?'I can’t confirm current VATSIM coverage at '+arr+'.':!rows.length?'No local stations showing at '+arr+'. Check Radios for nearby coverage.':arr+' on VATSIM · '+rows.slice(0,4).map(c=>c.call+' '+c.freq).join(' · ')+(rows.length>4?' · More in Radios':'');
-            target='radios';
+            text=!rows?'I can’t confirm current VATSIM coverage at '+arr+'.':!rows.length?'No local stations showing at '+arr+'. Check Operations for nearby coverage.':arr+' on VATSIM · '+rows.slice(0,4).map(c=>c.call+' '+c.freq).join(' · ')+(rows.length>4?' · More in Operations':'');
+            target='coverage';
         }else if(topic==='route'){
             text=landed?'Back on the ground at the end of the flight. Check your recorded times in Progress.':ground?'You’re in '+phase.toLowerCase()+'. I’ll show the estimate once you’re airborne.':
                 [d.next?'Next fix '+d.next+'.':'',Number.isFinite(d.remaining)?remaining+' to '+arr+'.':'',d.eta?'Estimated arrival '+eta+'.':'',d.tod>0?'Planned descent in '+Math.round(d.tod)+' NM.':''].filter(Boolean).join(' ')||'I need a fresh position and route before I can estimate progress.';
             target='progress';
-        }else if(landed)text=phase==='PARKED'?'Welcome back, Captain. Ground services and the flight times are here when you need them.':'Welcome back to the ground, Captain. Radios and ground services are ready to open.';
-        else if(ground)text=phase==='PREFLIGHT'?'Good to see you, Captain. I’ve got '+l.flight_number+' on the board. '+(exec?'Your Executive briefing is here.':'Let’s review the release before departure.'):'Leaving '+dep+' today. I’ve put Radios and the map within reach.';
+        }else if(landed)text='Welcome back, Captain. Your flight times are in Operations.';
+        else if(ground)text=phase==='PREFLIGHT'?'Good to see you, Captain. I’ve got '+l.flight_number+' on the board. '+(exec?'Your Executive briefing is here.':'Let’s review the release before departure.'):'Leaving '+dep+' today. I’ve put the map within reach.';
         else if(inbound)text=(phase==='GO-AROUND'?'Go-around recorded. ':'')+(wx||'The arrival briefing for '+arr+' is available.')+(app?' · '+app.call+' '+app.freq:'');
         else text=(phase==='CLIMB'?'Climbing out of '+dep+'. ':'')+(d.eta?'I make it '+eta+' into '+arr+' at this speed. ':'Tracking '+l.flight_number+' to '+arr+'. ')+(d.next?'Next fix is '+d.next+'.':'I’ll keep an eye on the arrival reports.');
         if($('dispatchReply').textContent!==text)write('dispatchReply',text);

@@ -5,7 +5,7 @@ const duty = (() => {
     const dateLabel = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',weekday:'long',day:'numeric',month:'long'});
     $('dBack').firstElementChild.onclick=()=>view('tools');
     $('dHome').onclick=()=>view('home');
-    $('dPad').onclick=()=>$('notesButton').click();
+
     function reset(){
         for(const id of ['dToday','dNext','dCount','dFlown','dAction','dState'])write(id,'');
         $('dGo').onclick=null;

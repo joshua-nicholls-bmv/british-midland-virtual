@@ -7,10 +7,10 @@ const link=async(s,action,value='',id=null)=>{
 // The paired desktop has one request slot. Only wait on reads, never queue a control command.
 async function desktop(s,action,value=''){
     const background=action==='progress_read'||action==='taf';
-    if(s.pendingRead&&(background||['gsx_read','radio_read','status'].includes(action))){
+    if(s.pendingRead&&(background||action==='status')){
         if(action==='progress_read')throw Error('Desktop busy');
         await s.pendingRead;
-        if(current!==s||action==='radio_read'&&$('radios').hidden&&$('stationDesk').hidden||action==='gsx_read'&&$('ground').hidden)throw Error('View closed');
+        if(current!==s)throw Error('View closed');
     }
     const task=desktopRequest(s,action,value);
     if(background){
@@ -26,7 +26,7 @@ async function desktopRequest(s,action,value){
     if(!job.id)throw Error('Pair in Devices and keep ACARS running.');
     const until=Date.now()+30000;
     while(Date.now()<until){
-        await new Promise(r=>setTimeout(r,(action.startsWith('gsx_')||action.startsWith('radio_'))?1600:2500));
+        await new Promise(r=>setTimeout(r,2500));
         const result=await link(s,'result','',job.id);
         if(result.state==='delivered')return result.reply;
         if(result.state!=='pending')break;

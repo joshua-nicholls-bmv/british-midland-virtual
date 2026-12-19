@@ -12,16 +12,62 @@ const radar=(()=>{
         if(!s||document.hidden||(!directory&&(!layers.traffic||$('flight').hidden||$('mapPanel').hidden))||loadingFlights||Date.now()-checked<30000)return;
         checked=Date.now();loadingFlights=s;
         try{
-            const response=await api('/rest/v1/public_live_operations?select=flight_id,flight_number,departure,arrival,registration,aircraft,atc_callsign,latitude,longitude,heading,updated_at&flight_number=ilike.BMA*&order=flight_number',s.token);
+            const response=await api('/rest/v1/public_live_operations?select=flight_id,flight_number,departure,arrival,registration,aircraft,atc_callsign,latitude,longitude,heading,pilot_id,pilot_name,flight_phase,altitude,ground_speed,updated_at&flight_number=ilike.BMA*&order=flight_number',s.token);
             const data=await response.json();if(s!==current)return;
-            fleet=data.filter(f=>callsign(f.flight_number).startsWith('BMA')).map(f=>({id:f.flight_id,label:[f.flight_number,f.departure+' – '+f.arrival,f.registration].filter(Boolean).join(' · '),call:callsign(f.atc_callsign)||callsign(f.flight_number),lat:f.latitude,lon:f.longitude,heading:f.heading,time:Date.parse(f.updated_at)}));
+            fleet=data.filter(f=>callsign(f.flight_number).startsWith('BMA')).map(f=>({id:f.flight_id,flight:f.flight_number,pilot:[f.pilot_name,f.pilot_id].filter(Boolean).join(' · '),route:f.departure+' → '+f.arrival,type:[f.aircraft,f.registration].filter(Boolean).join(' · '),alt:f.altitude,speed:f.ground_speed,phase:f.flight_phase,label:[f.flight_number,f.departure+' – '+f.arrival,f.registration].filter(Boolean).join(' · '),call:callsign(f.atc_callsign)||callsign(f.flight_number),lat:f.latitude,lon:f.longitude,heading:f.heading,time:Date.parse(f.updated_at)}));
             failedFlights=false;
         }catch{if(current===s){fleet=[];failedFlights=true;}}
-        finally{if(loadingFlights===s){loadingFlights=null;flightMail.directory();movingMap.draw();}}
+        finally{if(loadingFlights===s){loadingFlights=null;flightMail.directory();updateDesk();movingMap.draw();}}
     }
     function traffic(){
         return fleet.filter(p=>p.id!==current?.live?.id&&Math.abs(Date.now()-p.time)<120000);
     }
+    let aircraftView=null;
+    function trafficDesk(id=''){
+        close();
+        $('radarTools').hidden=true;
+        $('layerKey').setAttribute('aria-expanded','false');
+        aircraftView=id;
+        $('stationDesk').hidden=false;
+        $('stationDesk').scrollTop=0;
+        refreshFlights(true);
+        updateDesk();
+    }
+    function updateDesk(){
+        const rows=traffic();
+        write('fleetKey',failedFlights?'Traffic offline':'BMA traffic · '+rows.length);
+        if(aircraftView===null)return;
+        const p=rows.find(f=>f.id===aircraftView);
+        write('stationBody','');
+        write('stationTitle',p?p.flight:'Other BMA flights');
+        write('mapRadio',p?p.route:failedFlights?'Company traffic unavailable.':loadingFlights?'Updating…':rows.length?'Select a flight for details.':'No other live BMA flights.');
+        if(!p){
+            for(const row of rows){
+                const btn=add('stationBody','button',row.label);
+                btn.className='fleetRow';
+                btn.onclick=()=>trafficDesk(row.id);
+            }
+            return;
+        }
+        const canSend=/^BMA/i.test(current.live?.flight_number||'')&&Math.abs(Date.now()-Date.parse(current.live.last_heartbeat))<120000;
+        if(canSend)add('stationBody','button','Message flight').onclick=()=>{
+            if(!traffic().some(row=>row.id===p.id))return updateDesk();
+            expand(false);close();flightMail.compose(p.id);
+        };
+        else add('stationBody','p','Track a BMA flight to send a message.');
+        add('stationBody','button','All flights').onclick=()=>trafficDesk();
+        for(const [caption,value] of [['Pilot',p.pilot],['Callsign',p.call],['Aircraft',p.type],['Phase',p.phase],['Altitude',number(p.alt,'ft')],['Speed',number(p.speed,'kt')],['Updated',timeLabel(p.time)]]){
+            const line=add('stationBody','div','');
+            line.className='opLine';
+            const tag=document.createElement('small');tag.textContent=caption;
+            const detail=document.createElement('strong');detail.textContent=value||'—';
+            line.append(tag,detail);
+        }
+    }
+    $('fleetKey').onclick=()=>trafficDesk();
+
+
+
     function load(){
         if(db||loading)return;
         failed=false;
@@ -122,8 +168,8 @@ const radar=(()=>{
         }
     }
     function paint(ctx,screen,scale,cx,cy,plane,points,planned){
-        hits=[];shapes=[];planes=[];refreshFlights();
-        if(!radioPanel.enabled()){write('mapAtc',layers.traffic?(failedFlights?'BMA traffic unavailable':'Live BMA flights · Tap an aircraft to send TELEX'):'');return;}
+        hits=[];shapes=[];planes=[];refreshFlights(aircraftView!==null);if(aircraftView!==null&&!loadingFlights&&!traffic().some(p=>p.id===aircraftView)&&aircraftView!=='')updateDesk();
+        if(!radioPanel.enabled()){write('mapAtc',layers.traffic?(failedFlights?'BMA traffic unavailable':'Live BMA flights · Select an aircraft for details'):'');return;}
         const feed=radioPanel.live();
         if(!feed){
             $('sectorNext').hidden=true;nextKey='';write('mapAtc','Waiting for current VATSIM data.');if(selected)close();return;
@@ -206,11 +252,7 @@ const radar=(()=>{
         for(const c of [...group.rows].sort((a,b)=>a.facility-b.facility)){
             const item=add('stationBody','div','');item.style.borderLeft='4px solid '+colors[type(c)];
             const title=document.createElement('strong');title.textContent=c.call+' · '+radioPanel.fmt(c.freq);item.append(title);
-            for(const n of [1,2]){
-                const btn=document.createElement('button');btn.textContent='COM'+n+' STBY';btn.dataset.com=n;btn.disabled=!radioPanel.ready(n);
-                btn.onclick=()=>{if(radioPanel.live()?.rows.includes(c))radioPanel.tune(n,c.freq);else write('mapRadio','Station data expired. Reopen the station.');};
-                item.append(btn);
-            }
+
             if(c.atis&&c.text){
                 const text=document.createElement('p');text.textContent=c.text;item.append(text);
                 if('speechSynthesis' in window){
@@ -225,6 +267,7 @@ const radar=(()=>{
         if(!group.rows.length)write('mapRadio','No matched online stations.');
     }
     function close(){
+        aircraftView=null;
         if(spoken)window.speechSynthesis?.cancel();spoken=false;wxId++;selected=null;$('stationDesk').hidden=true;
         write('stationBody','');write('stationTitle','');write('mapRadio','');
     }
@@ -240,7 +283,7 @@ const radar=(()=>{
         if(drag===false)return;
         const aircraft=planes.filter(b=>Math.hypot(e.offsetX-b.x,e.offsetY-b.y)<18||(e.offsetX>b.x&&e.offsetX<b.x+60&&Math.abs(e.offsetY-b.y)<12));
         if(aircraft.length){
-            expand(false);close();flightMail.compose(aircraft.length===1?aircraft[0].p.id:'');return;
+            trafficDesk(aircraft.length===1?aircraft[0].p.id:'');return;
         }
         if(!radioPanel.enabled()||!radioPanel.live())return;
         const x=e.offsetX,y=e.offsetY,hit=hits.find(b=>x>=b.left-4&&x<=b.left+b.width+4&&y>=b.top-5&&y<=b.top+39);
@@ -272,6 +315,6 @@ const radar=(()=>{
     }
     $('expandMap').onclick=()=>expand(!$('mapPanel').classList.contains('expandedMap'));
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&current){close();expand(false);}});
-    function reset(){fleet=[];checked=0;loadingFlights=null;failedFlights=false;close();expand(false);source=null;areas=[];groups=[];hits=[];shapes=[];nextKey='';$('radarTools').hidden=$('sectorNext').hidden=$('radarInfo').hidden=true;$('layerKey').setAttribute('aria-expanded','false');write('sectorNext','');}
+    function reset(){write('fleetKey','BMA traffic');fleet=[];checked=0;loadingFlights=null;failedFlights=false;close();expand(false);source=null;areas=[];groups=[];hits=[];shapes=[];nextKey='';$('radarTools').hidden=$('sectorNext').hidden=$('radarInfo').hidden=true;$('layerKey').setAttribute('aria-expanded','false');write('sectorNext','');}
     return {traffic,refreshFlights,paint,markers,layers,reset,close,dragged(e){if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])>6)drag=false;}};
 })();

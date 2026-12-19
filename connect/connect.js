@@ -27,11 +27,10 @@ function view(page){
         if(active) button.setAttribute('aria-current','page');
         else button.removeAttribute('aria-current');
     }
-    const tool=['wx','radios','ground','library','devices'].includes(page);
+    const tool=['wx','library','devices'].includes(page);
     $('dBack').hidden=!tool;
     if(tool||page==='roster')document.querySelector('nav [data-page='+(tool?'tools':'home')+']').setAttribute('aria-current','page');
     if(page!=='flight')radar.close();hub.enter(page);radioPanel.enter();progressPanelUI.enter();arrivalDesk.enter();if(page==="home")flightDeck.render();
-    if(page==='ground')groundPanel.run();else groundPanel.reset();
     if(page==='briefing')getRelease();
     if(page==='flight'){movingMap.update();if(!current.release)getRelease();}
     if(page==='telex'){datalink.compose(false);mailbox(current);flightMail.sync();}
@@ -77,7 +76,7 @@ function lock(message){
     const old=current;
     if(old)link(old,'disconnect').catch(()=>{});
     current=null;
-    datalink.clear();flightMail.clear();hub.clear();groundPanel.reset();
+    datalink.clear();flightMail.clear();hub.clear();
     radioPanel.reset();progressPanelUI.reset();arrivalDesk.reset();flightDeck.reset();
     resetOps();
     $('menu').hidden=true;
@@ -137,6 +136,7 @@ function render(s){
     write('airframe',f?[f.flight_number,f.aircraft,f.registration].filter(Boolean).join('  ·  '):next?next.Flight:'Prepare a flight in BMAcars or check your roster.');
     const state=s.liveError?'Live data unavailable':fresh?'Last signal '+new Date(live.last_heartbeat).toISOString().slice(11,19)+' UTC':live?'Signal out of date':'No active flight reported';
     write('heartbeat',state);
+    $('strip').hidden=!fresh;
     write('strip',fresh?[live.flight_number,live.flight_phase,number(live.altitude,'ft'),number(live.ground_speed,'kt')].join('   ·   '):state);
     write('metrics','');
     if(fresh)for(const [label,key,unit] of [['Altitude','altitude','ft'],['Ground speed','ground_speed','kt'],['Vertical speed','vertical_speed','ft/min'],['Heading','heading','°']]){
@@ -197,7 +197,7 @@ async function refresh(full=false){
     s.busy=false;
     $('refresh').disabled=false;
     render(s);hub.sync();flightMail.sync();
-    movingMap.update();radioPanel.render();arrivalDesk.sync();progressPanelUI.render();if(!$("home").hidden&&s.live)progressPanelUI.enter();
+    movingMap.update();arrivalDesk.sync();progressPanelUI.render();if(!$("home").hidden&&s.live)progressPanelUI.enter();
     getRelease(true);
 }
 $('refresh').onclick=()=>refresh(true);

@@ -1,9 +1,9 @@
 'use strict';
 const arrivalDesk=(()=>{
-    const phases={'PREFLIGHT':'Pre-flight',BOARDING:'Boarding',PUSHBACK:'Pushback','TAXI OUT':'Taxi out',TAKEOFF:'Take-off',CLIMB:'Climb',CRUISE:'Cruise',DESCENT:'Descent',APPROACH:'Approach','GO-AROUND':'Go-around',LANDED:'Landing','TAXI IN':'Taxi in',PARKED:'On stand'};
+    const phases={'PREFLIGHT':'Pre-flight','TAXI OUT':'Taxi out',TAKEOFF:'Take-off',CLIMB:'Climb',CRUISE:'Cruise',DESCENT:'Descent',APPROACH:'Approach','GO-AROUND':'Go-around',LANDED:'Landing','TAXI IN':'Taxi in',PARKED:'On stand'};
     const now=t=>new Date(t).toISOString().slice(11,16);
     const opened=()=>!$('flight').hidden&&!$('arrivalPanel').hidden;
-    const quiet=()=>['ground','radios','devices','wx','telex'].every(id=>$(id).hidden);
+    const quiet=()=>['devices','wx','telex'].every(id=>$(id).hidden);
     let trip=null;
     function reset(){
         trip=null;
@@ -36,7 +36,7 @@ const arrivalDesk=(()=>{
             if(t.times[key])n.className='seen';
             if(phase===key)n.setAttribute('aria-current','step');
         }
-        write('journeyNote',(phase?'First observed · UTC':'Tracking delayed · last observations in UTC')+' · Boarding and pushback require a GSX update.');
+        write('journeyNote',(phase?'First observed · UTC':'Tracking delayed · last observations in UTC'));
     }
     function sync(){
         const l=current?.live;
@@ -54,15 +54,6 @@ const arrivalDesk=(()=>{
             write('arrTaf','Forecast requested near arrival or when you open this page.');
             movingMap.load().then(progressPanelUI.render);
             getRelease();
-        }
-        timeline(trip);
-    }
-    function ground(result){
-        if(!trip||!['PREFLIGHT','TAXI OUT'].includes(current?.live?.flight_phase))return;
-        for(const item of result.options||[]){
-            if(!['gsx-state-performed','gsx-state-completed'].includes(item.state))continue;
-            const key=/\bboarding\b/i.test(item.label)?'BOARDING':/\bpush\s?back\b/i.test(item.label)?'PUSHBACK':null;
-            if(key)trip.times[key]??=new Date().toISOString();
         }
         timeline(trip);
     }
@@ -132,7 +123,7 @@ const arrivalDesk=(()=>{
         for(const [label,value] of [['Planned runway',runway],['ETA · UTC',eta],['Est. landing fuel',display(projected)],['Alternate + final',display(minimum)]]){
             const n=add('arrivalNumbers','div',label),v=document.createElement('b');v.textContent=value||'—';n.append(v);
         }
-        write('arrivalHint',!plane?'Waiting for a fresh position.':!match?'Send a matching SimBrief release from ACARS for plan details.':'Estimates use current speed and recent burn. Check the latest ATIS for runway changes.');
+        write('arrivalHint',!plane?'Waiting for a fresh position.':!match?'Import a matching SimBrief plan from ACARS for plan details.':'Estimates use current speed and recent burn. Check the latest ATIS for runway changes.');
         const phase=l.flight_phase;
         t.near=!!plane&&(['DESCENT','APPROACH','GO-AROUND'].includes(phase)||(['CLIMB','CRUISE'].includes(phase)&&((hours!=null&&hours<=.75)||(tod!=null&&tod>=0&&tod<=60))));
         if(t.near)notice(t,'arrival',t.id+' · Review your arrival briefing.');
@@ -151,5 +142,5 @@ const arrivalDesk=(()=>{
         if(!trip)return;
         trip.manual=Date.now();getRelease();monitor(trip,true);
     };
-    return {snapshot:()=>trip,sync,reset,ground,update,enter(){if(opened())monitor(trip);},canRead:()=>$('stationDesk').hidden&&!!trip&&!current.pendingRead&&quiet()&&!trip.waiting&&trip.fresh};
+    return {snapshot:()=>trip,sync,reset,update,enter(){if(opened())monitor(trip);},canRead:()=>$('stationDesk').hidden&&!!trip&&!current.pendingRead&&quiet()&&!trip.waiting&&trip.fresh};
 })();

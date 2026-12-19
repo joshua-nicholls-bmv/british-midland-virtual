@@ -32,6 +32,7 @@ const progressPanelUI=(()=>{
         }
     }
     function render(){
+        if(!current?.live)$('opsSummary').hidden=true;
         if(!visible())return;
         const l=current.live,{plane,points,planned,from,to,match}=movingMap.chartData();
         const age=Date.now()-Date.parse(sample?.time);
@@ -40,6 +41,14 @@ const progressPanelUI=(()=>{
         const remaining=off?nm(plane,points.at(-1)):track?.remaining;
         const speed=l?.ground_speed;
         const hours=track&&!off&&speed>=60&&f?.air!==false&&!/taxi|park|landed|boarding|ground/i.test(l.flight_phase)?remaining/speed:null;
+        $('opsSummary').hidden=!plane;
+        if(plane){
+            write('opRoute',[l.flight_number,from+' → '+to,l.flight_phase].filter(Boolean).join(' · '));
+            write('opDist',remaining!=null?Math.round(remaining)+' NM remaining':'');
+            write('opEta',hours!=null?'ETA '+utc(plane.time+hours*3600000)+' UTC':'');
+            $('opBar').hidden=!track||off;$('opBar').value=track?.pct||0;
+            $('opArrival').hidden=!['DESCENT','APPROACH','GO-AROUND'].includes(l.flight_phase);
+        }
         write('progressPhase',plane?l.flight_phase||'Tracking':l?'Position unavailable or stale':'Awaiting tracking');
         write('progressRoute',[from||'—',to||'—'].join('   –   '));
         $('routeBar').hidden=!track||off;
@@ -69,7 +78,7 @@ const progressPanelUI=(()=>{
                 sample=data;message='No current reading for this flight. Check the simulator connection.';
             }
         }catch{
-            if(current===s&&id===s.live?.id){sample=null;message='Fuel unavailable. Check pairing and Stage 9 setup.';}
+            if(current===s&&id===s.live?.id){sample=null;message='Fuel unavailable. Check your desktop connection.';}
         }finally{busy=false;render();}
     }
     function show(on,arrival=false){if(on||arrival)radar.close();
@@ -79,7 +88,7 @@ const progressPanelUI=(()=>{
         if(arrival)arrivalDesk.enter();if(on||arrival)enter();else if(current)movingMap.update();
     }
     function enter(){if(visible()){movingMap.load().then(render);tick();}}
-    $('arrivalTab').onclick=()=>show(false,true);$('mapTab').onclick=()=>show(false);$('progressTab').onclick=()=>show(true);
+    $('opArrival').onclick=$('arrivalTab').onclick=()=>show(false,true);$('mapTab').onclick=()=>show(false);$('progressTab').onclick=()=>show(true);
     setInterval(tick,5000);document.addEventListener('visibilitychange',enter);
-    return {enter,render,arrival:()=>show(false,true),reset(){sample=null;last=0;message='';show(false);for(const id of ['progressRoute','progressPhase','tripValues','fuelValues','flightTimes','fuelState','planValues','progressNote','fuelHint'])write(id,'');}};
+    return {enter,render,arrival:()=>show(false,true),reset(){$('opsSummary').hidden=true;sample=null;last=0;message='';show(false);for(const id of ['progressRoute','progressPhase','tripValues','fuelValues','flightTimes','fuelState','planValues','progressNote','fuelHint'])write(id,'');}};
 })();
