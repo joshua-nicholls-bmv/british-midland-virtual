@@ -127,11 +127,12 @@ function render(s){
     const uk=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/London',dateStyle:'short',timeStyle:'short'}).format(new Date()).replace(',','');
     const next=s.legs?.find(l=>l.Status!=='Flown'&&when(l)>=uk);
     const plan=s.plan&&now-Date.parse(s.plan.filed_at)<86400000?s.plan:null;
-    const f=fresh?live:plan;
+    const b=s.release?.briefing;
+    const f=fresh?live:b?{departure:b.Departure,arrival:b.Arrival,flight_number:b.Flight,registration:b.Registration,aircraft:b.Aircraft}:plan;
     duty.render(s,fresh,plan,uk);
     const dep=f?.departure||next?.Departure,arr=f?.arrival||next?.Arrival;
     write('status',s.problem?'Some data unavailable':s.checked?'Checked '+s.checked+' UTC':'Checking ACARS…');
-    write('source',fresh?'Live · '+live.flight_phase:plan?'Last filed plan · '+new Date(plan.filed_at).toISOString().slice(11,16)+' UTC':next?'Next rostered flight · '+when(next)+' UK':'Midland Connect');
+    write('source',fresh?'Live · '+live.flight_phase:b?'Company release · '+new Date(s.release.issued_at).toISOString().slice(11,16)+' UTC':plan?'Last filed plan · '+new Date(plan.filed_at).toISOString().slice(11,16)+' UTC':next?'Next rostered flight · '+when(next)+' UK':'Midland Connect');
     write('route',dep&&arr?dep+' – '+arr:'No flight selected');
     write('airframe',f?[f.flight_number,f.aircraft,f.registration].filter(Boolean).join('  ·  '):next?next.Flight:'Prepare a flight in BMAcars or check your roster.');
     const state=s.liveError?'Live data unavailable':fresh?'Last signal '+new Date(live.last_heartbeat).toISOString().slice(11,19)+' UTC':live?'Signal out of date':'No active flight reported';
@@ -147,6 +148,7 @@ function render(s){
     write('details','');
     const minutes=plan?.expected_block_minutes;
     if(fresh)add('details','p',[live.atc_callsign,live.flight_purpose].filter(Boolean).join(' · ')||live.flight_phase);
+    else if(b)add('details','p',[b.AtcCallsign,b.Block,b.Cruise].filter(Boolean).join(' · '));
     else if(plan)add('details','p',minutes?'Planned block '+Math.floor(minutes/60)+'h '+minutes%60+'m':'Block time unavailable');
     else add('details','p',next?next.Status:'No recent plan available.');
     add('details','p','Open Dispatch for your filed plan or shared dispatch.');
@@ -187,6 +189,7 @@ async function refresh(full=false){
         write('legs',!rosters?'Roster unavailable':rosters[0]?.sharing_enabled===false?'Sharing is disabled in ACARS.':s.legs.length?'':'No synced flights.');
         for(const l of s.legs)add('legs','div',[when(l),l.Flight,l.Departure+' – '+l.Arrival,l.Status].join('   ·   ')).className='row';
         const n=notices?.[0];
+        s.noticeText=n?.body&&Date.now()-Date.parse(n.published_at)<14*86400000?n.body:'';
         write('notice',!notices?'Notice unavailable':n?.body&&Date.now()-Date.parse(n.published_at)<14*86400000?n.body:'No current notice.');
     }
     s.problem=s.partial||s.liveError;
@@ -195,7 +198,7 @@ async function refresh(full=false){
     $('refresh').disabled=false;
     render(s);hub.sync();flightMail.sync();
     movingMap.update();radioPanel.render();arrivalDesk.sync();progressPanelUI.render();if(!$("home").hidden&&s.live)progressPanelUI.enter();
-    if(full&&(!$('briefing').hidden||!$('flight').hidden))getRelease();
+    getRelease(true);
 }
 $('refresh').onclick=()=>refresh(true);
 document.addEventListener('visibilitychange',()=>{if(current&&!document.hidden){render(current);refresh(true);}});
@@ -221,7 +224,7 @@ for(const [file,name] of documentsList.filter(([file])=>file.includes('checklist
 
 // Dispatch is independent of the last filed plan. Never accept by route alone.
 function resetRelease(){
-    hub.brief(null);
+    companyBrief(null);
     $('release').replaceChildren();
     write('releaseStatus','');
     write('releaseLabel','Refresh briefing');
@@ -237,20 +240,33 @@ function planSummary(s){
     add('release','h2',b.flight_number+' · '+b.departure+' – '+b.arrival);
     add('release','p',[b.aircraft,b.registration,b.expected_block_minutes?b.expected_block_minutes+' min planned block':''].filter(Boolean).join(' · '));
 }
-async function getRelease(){
+async function getRelease(background=false){
     const s=current;
     if(!s||s.reading||s.accepting)return;
     s.reading=true;
-    write('releaseStatus','Checking desktop dispatch…');
+    if(background!==true)write('releaseStatus','Checking desktop dispatch…');
+    const previous=s.release;
+    const load=async fields=>{
+        const response=await api('/rest/v1/midland_connect_dispatch?select='+fields+'&owner_id=eq.'+encodeURIComponent(s.uid)+'&limit=1',s.token);
+        return (await response.json())[0];
+    };
     try{
-        const response=await api('/rest/v1/midland_connect_dispatch?select=revision,briefing,issued_at,accepted_at&owner_id=eq.'+encodeURIComponent(s.uid)+'&limit=1',s.token);
-        const [row]=await response.json();
+        let row=await load('revision,issued_at,accepted_at');
         if(current!==s)return;
-        if(!row){
+        if(row){
+            if(row.revision===previous?.revision)row.briefing=previous.briefing;
+            else row=await load('revision,issued_at,accepted_at,briefing');
+        }
+        if(current!==s)return;
+        const active=s.live&&Date.now()-Date.parse(s.live.last_heartbeat)<120000?s.live:null;
+        const ref=active||(Date.parse(s.plan?.filed_at)>Date.parse(row?.issued_at)?s.plan:null);
+        const b=row?.briefing;
+        const mismatch=ref&&b&&[['departure','Departure'],['arrival','Arrival'],['registration','Registration'],['flight_number','Flight']].some(([k,h])=>ref[k]&&b[h]&&ref[k]!==b[h]);
+        if(!row||mismatch||!(Date.now()-Date.parse(row.issued_at)<43200000)){
             resetRelease();
             s.release=null;
             planSummary(s);
-            write('releaseStatus','No recent briefing. Send one from the desktop dispatch window.');
+            write('releaseStatus',mismatch?'This release does not match your current flight. Import the matching plan in ACARS.':'Waiting for a SimBrief import from ACARS. This page updates automatically.');
             return;
         }
         if(row.revision!==s.release?.revision){
@@ -260,8 +276,8 @@ async function getRelease(){
             add('release','h2',b.Flight+' · '+b.Departure+' – '+b.Arrival);
             add('release','p',[b.Aircraft,b.Registration,b.Purpose,b.AtcCallsign,b.AtcProvider].filter(Boolean).join('  ·  '));
             const section=(label,text)=>{
-                const card=add('release','article','');
-                const heading=document.createElement('small');
+                const card=add('release','details','');
+                const heading=document.createElement('summary');
                 heading.textContent=label;
                 const data=document.createElement('p');
                 data.textContent=text||'Not provided';
@@ -276,7 +292,11 @@ async function getRelease(){
             if(!b.Weather?.length)section('Imported weather','No reports supplied');
             section('Imported NOTAMs',b.Notams?.length?[b.NotamGenerated,...b.Notams.map(n=>[n.Airport,n.Identifier,n.Text].filter(Boolean).join(' '))].join('\n\n'):'No entries supplied. Check desktop ACARS.');
         }
-        s.release=row;hub.brief(row);hub.sync();
+        s.release=row;
+        if(previous?.revision!==row.revision||s.lastBriefNotice!==s.noticeText){
+            companyBrief(row);s.lastBriefNotice=s.noticeText;hub.sync();
+        }
+        $('dispatchReady').hidden=!!row.accepted_at;
         write('releaseStatus',row.accepted_at?'Accepted in Connect. Check the desktop briefing window.':'Pair in Devices and keep the matching desktop briefing open while you review.');
         $('consent').hidden=$('accept').hidden=!!row.accepted_at;
         $('accept').disabled=!$('reviewed').checked;
@@ -285,7 +305,12 @@ async function getRelease(){
         resetRelease();s.release=null;
         planSummary(s);
         write('releaseStatus',e.message==='404'?'Briefing sync is awaiting activation. Continue on desktop ACARS.':'Briefing unavailable. Refresh or use desktop ACARS.');
-    }finally{s.reading=false;if(current===s)stations(s);movingMap.draw();progressPanelUI.render();}
+    }finally{
+        s.reading=false;
+        if(current===s&&(previous?.revision!==s.release?.revision||previous?.accepted_at!==s.release?.accepted_at)){
+            render(s);movingMap.draw();progressPanelUI.render();
+        }
+    }
 }
 $('reviewed').onchange=()=>$('accept').disabled=!$('reviewed').checked;
 $('releaseLabel').onclick=getRelease;
@@ -300,6 +325,7 @@ $('accept').onclick=async()=>{
         if(current!==s)return;
         $('accept').hidden=$('consent').hidden=true;
         if(ok===true){
+            s.release.accepted_at=new Date().toISOString();$('dispatchReady').hidden=true;render(s);
             write('releaseStatus','Accepted. Allow up to 10 seconds for the open desktop briefing to update.');
         }else{
             resetRelease();s.release=null;

@@ -1,0 +1,15 @@
+#briefing #kBrief{padding:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;overflow-wrap:anywhere}
+.companyIntro{background:linear-gradient(115deg,#001834,#153c61);color:white;padding:24px 5% 18px;display:flow-root;border-top:3px solid #e93244}
+.companyIntro h2{font-size:clamp(1.25rem,3vw,2rem);letter-spacing:-.035em;margin:10px 0;color:white}
+.companyIntro small,.companyIntro p{color:#daeaff}
+.companyIntro img{margin-bottom:8px}
+.companyMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;background:var(--bg);padding:18px 5%}
+.companyMetrics strong{display:block}
+.companyItem{padding:16px 5%;border-top:1px solid var(--line)}
+.companyItem h3{font-size:1.08rem;margin:0 0 6px}
+.companyItem p{color:var(--muted);margin:5px 0;white-space:pre-wrap}
+.companyItem strong{display:block;margin-top:10px}
+#release details{margin:10px 0;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:0 16px}
+#release summary{padding:14px 0;font-weight:650;cursor:pointer}
+#dispatchReady{display:inline-block;width:8px;height:8px;background:#65e0bf;border-radius:50%;margin-left:4px}
+@media(max-width:660px){.companyMetrics{grid-template-columns:1fr 1fr}.companyIntro{padding-top:16px}.companyIntro p{clear:both;padding-top:10px}#kBrief .companyIntro img{max-width:92px}}

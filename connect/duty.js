@@ -56,6 +56,7 @@ const duty = (() => {
             if(phase==='PREFLIGHT')return prompt('Preflight','Review the dispatch release.','Dispatch','briefing');
             return prompt('Tracking · '+phase,'Follow '+live.flight_number+' to '+live.arrival,'Progress & fuel','flight','progressTab');
         }
+        if(s.release)return prompt(s.release.accepted_at?'Reviewed in Connect':'Company briefing ready',s.release.briefing.Flight+' · '+s.release.briefing.Departure+' → '+s.release.briefing.Arrival,'Dispatch','briefing');
         if(plan)return prompt('Last filed plan','Check the route and aircraft before departure.','Dispatch','briefing');
         if(next)return prompt('Next sector · '+next.Departure+' → '+next.Arrival,next.Day===day?countdown(next):next.Day+' at '+next.Time+' UK','My roster','roster');
         if(today.length&&today.every(l=>l.Status==='Flown'))return prompt('Duty complete','All scheduled sectors flown today.','Logbook','logbook');

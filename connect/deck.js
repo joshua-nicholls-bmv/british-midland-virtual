@@ -91,8 +91,9 @@ const flightDeck=(()=>{
         }else if(!live){
             if(!s.checked)text='Checking the flight board, Captain…';
             else if(topic!=='brief')text='Start tracking in ACARS and I’ll follow your flight here. Pair your desktop for live fuel readings.';
-            else if(dep&&arr)text='Planning '+dep+' to '+arr+'? Send your SimBrief release from ACARS and we can review the briefing together.';
-            else text='Welcome aboard, Captain. Have a look at your roster or send me a briefing from ACARS.';
+            else if(s.release)text='I’ve got the release for '+s.release.briefing.Flight+', Captain. Let’s review it in Dispatch.';
+            else if(dep&&arr)text='Planning '+dep+' to '+arr+'? Import the SimBrief plan in ACARS to bring it into Dispatch.';
+            else text='Welcome aboard, Captain. Have a look at your roster or import a SimBrief plan in ACARS.';
             target=dep&&arr?'briefing':'roster';
         }else if(topic==='fuel'||topic==='brief'&&low){
             if(!Number.isFinite(fuel?.kg)){text='No current fuel reading. Check your desktop pairing and simulator connection.';target='devices';}
