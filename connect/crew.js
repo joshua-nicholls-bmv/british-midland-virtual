@@ -86,25 +86,62 @@ const crewRoom=(()=>{
         }
         if(!upcoming.length)empty('crewEvents','No upcoming events scheduled.');
     }
-    function pilots(rows){
+    let roster=[],filter='all',availability='';
+    const key=f=>String(f.pilot_id||f.flight_id||'').trim().toUpperCase();
+    async function online(force){
+        const s=current,old=state.get('crewPilots');
+        if(old?.busy||(!force&&old&&Date.now()-old.at<29000))return;
+        const entry={at:Date.now(),busy:true};
+        state.set('crewPilots',entry);
+        const rows=async path=>{
+            const res=await api('/rest/v1/'+path,s.token);
+            const data=await res.json();
+            if(!Array.isArray(data))throw Error();
+            return data;
+        };
+        const [presence,flights]=await Promise.allSettled([
+            rows('rpc/connect_online_pilots'),
+            rows('public_live_operations?select=flight_id,pilot_id,pilot_name,flight_number,departure,arrival,registration,flight_phase,updated_at&order=updated_at.desc')
+        ]);
+        if(s!==current||state.get('crewPilots')!==entry)return;
+        entry.busy=false;
+        availability=presence.status==='rejected'?(flights.status==='rejected'?'Pilot list unavailable.':'Live flights only · Sign-in data unavailable.'):(flights.status==='rejected'?'Flight details unavailable.':'');
+        const pilots=new Map();
+        for(const f of flights.value||[]){
+            if(!(Math.abs(Date.now()-Date.parse(f.updated_at))<120000)||!key(f)||pilots.has(key(f)))continue;
+            pilots.set(key(f),{...f,flying:true});
+        }
+        for(const p of presence.value||[])if(key(p)&&!pilots.has(key(p)))pilots.set(key(p),p);
+        roster=[...pilots.values()];
+        if(availability)filter='all';
+        drawBoard();
+    }
+    function drawBoard(){
         const box=$('crewPilots');box.replaceChildren();
-        const seen=new Set();
-        for(const f of rows){
-            if(Math.abs(Date.now()-Date.parse(f.updated_at))>=120000||!Number.isFinite(Date.parse(f.updated_at)))continue;
-            const id=f.pilot_id||f.flight_id;
-            if(seen.has(id))continue;
-            seen.add(id);
+        const flying=roster.filter(p=>p.flying).length;
+        write('pilotTotal',availability&&!roster.length?'—':String(roster.length));
+        write('pilotHint',availability);
+        $('pilotHint').hidden=!availability;
+        for(const b of document.querySelectorAll('[data-crew]')){
+            b.setAttribute('aria-pressed',String(filter===b.dataset.crew));
+            b.hidden=!!availability&&b.dataset.crew!=='all';
+            b.textContent=({all:'All',air:'Flying · '+flying,desk:'On duty · '+(roster.length-flying)})[b.dataset.crew];
+        }
+        for(const f of roster){
+            if(filter==='air'&&!f.flying||filter==='desk'&&f.flying)continue;
             const item=el(box,'div',null,'crewPilot');
             const name=f.pilot_name||f.pilot_id||'Pilot';
             el(item,'b',name.slice(0,2).toUpperCase());
             const body=el(item,'div');
-            el(body,'strong',name+(f.pilot_id===current.pilot?' · You':''));
-            el(body,'span',[f.flight_number,[f.departure,f.arrival].filter(Boolean).join(' → ')].filter(Boolean).join(' · '));
-            el(body,'small',[f.registration,f.flight_phase].filter(Boolean).join(' · '));
+            el(body,'strong',name+(key(f)===String(current.pilot).toUpperCase()?' · You':''));
+            el(body,'span',f.flying?[f.flight_number,[f.departure,f.arrival].filter(Boolean).join(' → ')].filter(Boolean).join(' · '):f.pilot_id);
+            el(body,'small',f.flying?[f.registration,f.flight_phase||'Tracking'].filter(Boolean).join(' · '):availability?'Signed in': 'On duty · Signed into ACARS');
         }
-        write('pilotTotal',String(seen.size));
-        if(!seen.size)empty('crewPilots','No pilots currently tracking a flight.');
+        if(!box.childElementCount)empty('crewPilots',availability?'No pilots to display.':filter==='all'?'No pilots online right now.':'No pilots in this group.');
     }
+    for(const b of document.querySelectorAll('[data-crew]'))b.onclick=()=>{filter=b.dataset.crew;drawBoard();};
+
+
     async function load(id,period,path,render,force){
         const s=current,old=state.get(id);
         if(old?.busy||(!force&&old&&Date.now()-old.at<period))return;
@@ -129,7 +166,7 @@ const crewRoom=(()=>{
     }
     function update(force=false){
         if(!current||document.hidden||$('crew').hidden||!$('crewReader').hidden)return;
-        load('crewPilots',30000,'/rest/v1/public_live_operations?select=flight_id,pilot_id,pilot_name,flight_number,departure,arrival,registration,flight_phase,updated_at&order=updated_at.desc',pilots,force);
+        online(force);
         if(events.some(e=>Date.parse(e.starts_at)<=Date.now())){
             events=events.filter(e=>Date.parse(e.starts_at)>Date.now());calendar();
         }
@@ -140,7 +177,7 @@ const crewRoom=(()=>{
         },force);
     }
     function clear(){
-        state.clear();events=[];articles=[];limit=5;returnTo=null;back();
+        state.clear();roster=[];filter='all';availability='';drawBoard();events=[];articles=[];limit=5;returnTo=null;back();
         for(const id of ['crewPilots','crewNews','crewEvents','crewArticle','pilotTotal'])write(id,'');
         $('crewMore').hidden=true;
     }

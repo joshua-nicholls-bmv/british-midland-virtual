@@ -1,0 +1,51 @@
+body{--rail:200px}
+.railLabel{font-size:10px;letter-spacing:.18em;color:#9ab8d6;padding:12px 12px 5px}
+#app nav .railLabel:nth-of-type(2){margin-top:16px;padding-top:22px;border-top:1px solid #24435d}
+#app nav button[aria-current]{background:#f5f7fb;color:#062344;box-shadow:inset 4px 0 #eb293f}
+#app nav button[aria-current]:hover{background:#dcebf6}
+#app #dHero{border-radius:20px;overflow:hidden;box-shadow:var(--shade);background:#041b34}
+#app #dHero .photo{border-radius:0;min-height:clamp(220px,21vw,330px);padding:clamp(22px,3vw,48px);justify-content:center;background:linear-gradient(90deg,#001a3bf5,#001a3ba6 46%,#00163610),url(/assets/images/home/hero-3.jpg) center 55%/cover}
+#dHero h1{margin:12px 0 0;font-size:clamp(2rem,4.1vw,4.5rem);line-height:1.08}
+#dHero #airframe{font-size:1rem;margin:10px 0}
+#app #dHero #dPrompt{border:0;border-radius:0;background:linear-gradient(110deg,#061f3c,#113550);color:white;padding:16px clamp(22px,3vw,48px);margin:0;box-shadow:none}
+#dHero #dState{color:#9dcced}
+#dHero #dAction{font-size:1rem}
+#dHero #deckActions button{background:#072344bf;border:1px solid #c6ddf28c;color:white;backdrop-filter:blur(8px)}
+#app #cockpit{grid-template-columns:minmax(0,1.22fr) minmax(345px,1fr);gap:16px;align-items:stretch}
+#app #cockpit #dBoard{margin:0;min-width:0;padding:22px}
+#app #dBoard .sector{grid-template-columns:1fr 1fr;gap:6px}
+#app #dBoard .sector span:nth-child(2){text-align:right}
+#app #cockpit #dispatcher{margin:0;min-width:0;padding:18px}
+#app #dToday{padding-block:12px}
+#app #dNext{background:var(--bg);border-radius:12px;padding:0 14px}
+#app #dNext .sector{border:none}
+#app:has(#home:not([hidden])) #strip{display:none}
+.crewBanner{background:linear-gradient(95deg,#011c3bef,#00173275 55%,transparent),url(/assets/images/fleet/fleet-hero.jpg) center 46%/cover;border-radius:18px;padding:clamp(24px,3vw,52px);box-shadow:var(--shade);color:white}
+#app .crewBanner .eyebrow{color:#d3e7ff}
+#app #crew .crewBanner h2{font-size:clamp(2rem,4.4vw,4rem);margin-bottom:0}
+#crewGrid .crewColumns{grid-template-columns:minmax(0,1.4fr) minmax(330px,1fr)}
+#crewGrid #onlineBoard{border-top:3px solid #25bba0}
+.pilotFilter{display:flex;gap:4px;border-radius:12px;background:var(--bg);padding:4px;margin:12px 0}
+.pilotFilter button{flex:auto;background:transparent;border:0;font-size:.81rem;min-height:40px;padding:6px;color:var(--muted)}
+.pilotFilter button[aria-pressed=true]{background:#174567;color:white}
+#pilotHint{font-size:.84rem;color:var(--muted)}
+#crewGrid .crewPilot b{position:relative}
+#crewGrid .crewPilot b:after{content:"";position:absolute;right:0;bottom:0;border-radius:50%;background:#17c695;border:2px solid var(--panel);width:10px;height:10px}
+@media(max-width:1100px){
+ #app #cockpit{grid-template-columns:1fr}
+ #crewGrid .crewColumns{grid-template-columns:1fr}
+ #crewGrid aside{grid-row:1;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #crewGrid aside article{padding:15px}
+}
+@media(max-width:900px){body{--rail:158px}#app nav button{font-size:.85rem;padding-inline:7px}#crewGrid aside{grid-template-columns:1fr}}
+@media(max-width:740px){
+ #app nav button{font-size:clamp(.64rem,2.65vw,.8rem);padding-inline:1px}
+ .railLabel{display:none}
+ #app #dHero .photo{background-position:68% center}
+ #dHero #deckActions{gap:6px;margin-top:5px}
+ #app #dHero #deckActions button{font-size:.81rem;padding:8px;flex:auto}
+ #app #dHero #dPrompt{padding:14px 18px}
+ #app #cockpit #dBoard{padding:16px}
+ #app #dBoard .sector{font-size:.82rem}
+ #crewGrid aside article{max-height:320px}
+}
