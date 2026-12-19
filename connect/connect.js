@@ -27,6 +27,9 @@ function view(page){
         if(active) button.setAttribute('aria-current','page');
         else button.removeAttribute('aria-current');
     }
+    const tool=['wx','radios','ground','library','devices'].includes(page);
+    $('dBack').hidden=!tool;
+    if(tool||page==='roster')document.querySelector('nav [data-page='+(tool?'tools':'home')+']').setAttribute('aria-current','page');
     if(page!=='flight')radar.close();hub.enter(page);radioPanel.enter();progressPanelUI.enter();arrivalDesk.enter();if(page==="home")flightDeck.render();
     if(page==='ground')groundPanel.run();else groundPanel.reset();
     if(page==='briefing')getRelease();
@@ -86,7 +89,7 @@ function lock(message){
     $('gate').hidden=false;
     $('login').reset();
     for(const id of ['who','route','airframe','details','weather','status','notice','strip','source','metrics','heartbeat','legs'])write(id,'');
-    write('message',message);
+    duty.reset();write('message',message);
     write('save','Download PDF');$('save').removeAttribute('download');
     if(old)api('/auth/v1/logout?scope=local',old.token,{}).catch(()=>{});
 }
@@ -125,6 +128,7 @@ function render(s){
     const next=s.legs?.find(l=>l.Status!=='Flown'&&when(l)>=uk);
     const plan=s.plan&&now-Date.parse(s.plan.filed_at)<86400000?s.plan:null;
     const f=fresh?live:plan;
+    duty.render(s,fresh,plan,uk);
     const dep=f?.departure||next?.Departure,arr=f?.arrival||next?.Arrival;
     write('status',s.problem?'Some data unavailable':s.checked?'Checked '+s.checked+' UTC':'Checking ACARS…');
     write('source',fresh?'Live · '+live.flight_phase:plan?'Last filed plan · '+new Date(plan.filed_at).toISOString().slice(11,16)+' UTC':next?'Next rostered flight · '+when(next)+' UK':'Midland Connect');
@@ -145,7 +149,7 @@ function render(s){
     if(fresh)add('details','p',[live.atc_callsign,live.flight_purpose].filter(Boolean).join(' · ')||live.flight_phase);
     else if(plan)add('details','p',minutes?'Planned block '+Math.floor(minutes/60)+'h '+minutes%60+'m':'Block time unavailable');
     else add('details','p',next?next.Status:'No recent plan available.');
-    add('details','p','Open Briefing for your filed plan or shared dispatch.');
+    add('details','p','Open Dispatch for your filed plan or shared dispatch.');
     s.airports=[dep,arr];stations(s);flightDeck.render();
     write('weather','');
     for(const code of new Set([dep,arr]))if(/^[A-Z0-9]{4}$/.test(code)){
@@ -178,7 +182,8 @@ async function refresh(full=false){
         s.loaded=Date.now();
         s.partial=!plans||!rosters||!notices;
         s.plan=plans?.[0];
-        s.legs=[...(rosters?.[0]?.legs||[])].sort((a,b)=>when(a).localeCompare(when(b)));
+        s.rosterIssue=!rosters?'Roster unavailable':rosters[0]?.sharing_enabled===false?'Roster sharing is off in ACARS.':'';
+        s.legs=s.rosterIssue?[]:[...(rosters?.[0]?.legs||[])].sort((a,b)=>when(a).localeCompare(when(b)));
         write('legs',!rosters?'Roster unavailable':rosters[0]?.sharing_enabled===false?'Sharing is disabled in ACARS.':s.legs.length?'':'No synced flights.');
         for(const l of s.legs)add('legs','div',[when(l),l.Flight,l.Departure+' – '+l.Arrival,l.Status].join('   ·   ')).className='row';
         const n=notices?.[0];

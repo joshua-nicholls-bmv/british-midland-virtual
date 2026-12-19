@@ -4,7 +4,7 @@
 <title>Midland Connect | British Midland Virtual</title>
 <meta name="theme-color" content="#061b33"><meta name="apple-mobile-web-app-title" content="Midland Connect">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="leaflet.css"><script defer src="leaflet.js"></script><link rel="stylesheet" href="connect.css?v=15"><script defer src="connect.js?v=15"></script><script defer src="map.js?v=15"></script><script defer src="operations.js?v=15"></script><script defer src="ground.js?v=18"></script><script defer src="radios.js?v=15"></script><script defer src="progress.js?v=15"></script><script defer src="arrival.js?v=15"></script><script defer src="deck.js?v=15"></script><script defer src="hub.js?v=16"></script><script defer src="radar.js?v=15"></script><script defer src="flight-mail.js?v=15"></script></head>
+<link rel="stylesheet" href="leaflet.css"><script defer src="leaflet.js"></script><link rel="stylesheet" href="connect.css?v=15"><script defer src="connect.js?v=19"></script><script defer src="map.js?v=15"></script><script defer src="operations.js?v=15"></script><script defer src="ground.js?v=18"></script><script defer src="radios.js?v=15"></script><script defer src="progress.js?v=15"></script><script defer src="arrival.js?v=15"></script><script defer src="deck.js?v=15"></script><script defer src="hub.js?v=16"></script><script defer src="radar.js?v=15"></script><script defer src="flight-mail.js?v=15"></script><link rel="stylesheet" href="duty.css?v=1"><script defer src="duty.js?v=1"></script></head>
 <body>
 <header><button hidden id="menu" aria-label="Toggle navigation">☰</button><div class="brand"><img src="/apple-touch-icon.png" alt="">Midland <b>Connect</b></div><time id="clock"></time><button id="mode">Day mode</button><button id="exit" hidden>Sign out</button></header>
 <main>
@@ -17,13 +17,16 @@
 <div id="app" hidden>
 <div class="row"><strong id="who"></strong><span id="status" role="status"></span><button id="notesButton">Scratchpad</button><button id="refresh">Refresh</button></div>
 <dialog id="scratch"><div class="row"><h2>VATSIM notes</h2><button id="closePad">Done</button></div><p id="notesState"></p><div id="padFields"></div><button id="clearPad">Clear notes</button></dialog><div id="strip" class="row"></div>
-<button id="mailAlert" hidden></button><aside id="flightAlert" hidden><strong id="alertText" role="status"></strong><button id="alertOpen">Arrival</button><button id="alertDismiss">Dismiss</button></aside><section id="home"><div id="cockpit"><div class="photo"><small id="source"></small><h1 id="route"></h1><p id="airframe"></p><div id="deckActions"></div></div>
+<button id="mailAlert" hidden></button><aside id="flightAlert" hidden><strong id="alertText" role="status"></strong><button id="alertOpen">Arrival</button><button id="alertDismiss">Dismiss</button></aside><div id="dBack" hidden><button>← Tools</button></div>
+<section id="home"><div class="dTitle"><div><small id="dDate"></small><h2>My Duty</h2></div><button data-page="roster">My roster →</button></div>
+<article id="dPrompt"><div><small id="dState">Checking duty</small><strong id="dAction"></strong></div><button id="dGo" class="primary">View roster</button></article><div id="cockpit"><div class="photo"><small id="source"></small><h1 id="route"></h1><p id="airframe"></p><div id="deckActions"></div></div>
 <article id="dispatcher">
 <div class="deskTop"><img id="karlos" alt="" width="98" height="92"><div><small>Midland dispatch</small><h2>Ask Karlos</h2></div></div>
 <div id="bubble"><p id="dispatchReply" role="status"></p><button id="dispatchGo"></button></div>
 <div id="topics" role="group" aria-label="Ask Karlos"><button data-ask="brief">Update</button><button data-ask="wx">Weather</button><button data-ask="fuel">Fuel</button><button data-ask="route">Progress</button><button data-ask="atc">ATC</button></div>
 </article></div>
 <div id="deckData" hidden></div>
+<article id="dBoard"><div class="row"><h2>Today’s sectors</h2><small id="dCount"></small></div><div id="dToday"></div><div id="dNext"></div></article>
 <article id="journey" hidden><div class="row"><h2>Flight timeline</h2><button id="openArrival">Arrival briefing</button></div><ol id="timeline"></ol><p id="journeyNote"></p></article><div class="grid"><article><small>Flight details</small><div id="details"></div></article>
 <article><small>Weather</small><p>Tap a station for its latest METAR.</p><div id="weather"></div></article>
 <article><small>Operations notice</small><p id="notice"></p></article></div></section>
@@ -37,7 +40,7 @@
 <div class="row legend"><span id="course"></span><span id="flown">Recorded track</span><span>North up</span></div>
 <div id="mapAtc" role="status"></div><details id="radarInfo" hidden><summary>Coverage and data sources</summary><p>Online positions only. Approximate 2D sectors omit altitude, handoffs and delegated coverage. Airport badges show services, not airspace limits. Follow ATC instructions. Weather pins request METAR on tap.</p>
  <p>Boundaries adapted from <a href="https://github.com/vatsimnetwork/vatspy-data-project">VATSpy</a> and <a href="https://github.com/vatsimnetwork/simaware-tracon-project">SimAware TRACON</a> · Indexed, rounded <a href="airspace.json">map data</a> under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p></details><p id="mapInfo"></p><h2>Live flight</h2><p id="heartbeat"></p><div class="grid" id="metrics"></div></div></section>
-<section id="roster" hidden><h2>My roster</h2><p>Last synced from ACARS · UK time</p><div id="legs"></div></section>
+<section id="roster" hidden><button id="dHome">← My Duty</button><h2>My roster</h2><p>Last synced from ACARS · UK time</p><div id="legs"></div></section>
 <section id="library" hidden><h2>Aircraft checklists</h2><p>Simulation only · Check aircraft applicability against the original PDF.</p><div class="row"><select aria-label="Aircraft checklist" id="checkType"><option value="">Choose aircraft</option><option value="0">Airbus</option><option value="1">Fokker 100</option></select><button id="resetChecks">Reset checklist</button></div><p id="checkStatus"></p><div id="checks"></div><h3>Original checklists</h3><div id="documents" class="grid"></div><p role="status" id="docStatus"></p><a hidden id="open" target="_blank" rel="noopener">Open PDF ↗</a> <a hidden id="save">Download PDF</a></section>
 <section id="wx" hidden>
 <small>Flight operations / Weather</small><h2>Station weather</h2>
@@ -92,9 +95,12 @@
 <article><div class="row"><h2>Paired devices</h2><button id="listDevices">Refresh devices</button></div><div id="deviceList"></div></article><div class="grid"><article><small>Radios</small><p>Pair once to tune COM and set squawk. Pause control in ACARS Settings.</p></article><article><small>Ground services</small><p>Use your paired ACARS desktop to view and request GSX services.</p><button id="groundShortcut">Open Ground</button><p></p></article></div>
 <label class="wake"><input type="checkbox" id="awake"> Keep screen awake while visible</label><p id="wakeStatus"></p>
 </section>
-<nav aria-label="Connect">
-<button data-page="home" aria-current="page">Home</button><button data-page="briefing">Briefing</button><button data-page="flight">Map</button><button data-page="wx">Weather</button><button data-page="telex">Telex <b id="unread" hidden></b></button><button data-page="radios">Radios</button><button data-page="ground">Ground</button><button data-page="roster">Roster</button><button data-page="library">Checklists</button><button data-page="devices">Devices</button>
-</nav>
+
+<section id="crew" hidden><h2>Crew Room</h2><div class="dLinks">
+<a href="/roster/" target="_blank" rel="noopener">Pilot roster ↗</a><a href="/events/" target="_blank" rel="noopener">Group events ↗</a><a href="/news/" target="_blank" rel="noopener">Newsroom ↗</a><a href="https://discord.gg/SU2WzHXWSz" target="_blank" rel="noopener">Discord ↗</a></div></section>
+<section id="logbook" hidden><h2>Logbook</h2><article><small>Flown sectors · Synced roster only</small><div id="dFlown"></div><p>Open My Logbook in BMAcars for full flight history and performance reports.</p></article></section>
+<section id="tools" hidden><h2>Tools</h2><div class="dLinks"><button data-page="wx">Weather</button><button data-page="radios">Radios</button><button data-page="ground">Ground services</button><button data-page="library">Checklists</button><button data-page="devices">Devices</button><button id="dPad">Scratchpad</button></div></section>
+<nav aria-label="Connect"><button data-page="home" aria-current="page">My Duty</button><button data-page="briefing">Dispatch</button><button data-page="telex">Messages <b id="unread" hidden></b></button><button data-page="flight">Operations</button><button data-page="crew">Crew Room</button><button data-page="logbook">Logbook</button><button data-page="tools">Tools</button></nav>
 
 </div>
 <footer><a href="/pilot-hub/">Pilot Portal</a><details><summary>Install on iPad</summary><p>In Safari choose Share, then Add to Home Screen. Enable Open as Web App if offered and tap Add.</p></details><span>Flight simulation only</span></footer>
