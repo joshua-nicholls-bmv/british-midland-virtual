@@ -49,7 +49,7 @@ const radar=(()=>{
             }
             return;
         }
-        const canSend=/^BMA/i.test(current.live?.flight_number||'')&&Math.abs(Date.now()-Date.parse(current.live.last_heartbeat))<120000;
+        const canSend=flightMail.available();
         if(canSend)add('stationBody','button','Message flight').onclick=()=>{
             if(!traffic().some(row=>row.id===p.id))return updateDesk();
             expand(false);close();flightMail.compose(p.id);
