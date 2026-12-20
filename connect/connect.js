@@ -76,7 +76,7 @@ function closeDoc(){
 function lock(message){
     const old=current;
     if(old)link(old,'disconnect').catch(()=>{});
-    current=null;
+    dispatchDesk.clear();current=null;
     crewMail.clear();crewRoom.clear();datalink.clear();flightMail.clear();hub.clear();
     radioPanel.reset();progressPanelUI.reset();arrivalDesk.reset();flightDeck.reset();
     resetOps();
@@ -129,7 +129,7 @@ function render(s){
     const plan=null;
     const b=s.release?.briefing;
     const f=fresh?live:b?{departure:b.Departure,arrival:b.Arrival,flight_number:b.Flight,registration:b.Registration,aircraft:b.Aircraft}:plan;
-    duty.render(s,fresh,plan,uk);
+    duty.render(s,fresh,plan,uk);if(s.opsDesk)dispatchDesk.arrival(s,s.opsDesk.receipt);
     const dep=f?.departure||next?.Departure,arr=f?.arrival||next?.Arrival;
     write('status',s.problem?'Some data unavailable':s.checked?'Checked '+s.checked+' UTC':'Checking ACARS…');
     write('source',fresh?'Live · '+live.flight_phase:b?'Company release · '+new Date(s.release.issued_at).toISOString().slice(11,16)+' UTC':plan?'Last filed plan · '+new Date(plan.filed_at).toISOString().slice(11,16)+' UTC':next?'Next rostered flight · '+when(next)+' UK':'Midland Connect');
@@ -196,7 +196,7 @@ async function refresh(full=false){
     s.checked=new Date().toISOString().slice(11,16);
     s.busy=false;
     $('refresh').disabled=false;
-    render(s);hub.sync();flightMail.sync();crewMail.sync();
+    render(s);dispatchDesk.sync();hub.sync();flightMail.sync();crewMail.sync();
     movingMap.update();arrivalDesk.sync();progressPanelUI.render();if(!$("home").hidden&&s.live)progressPanelUI.enter();
     getRelease(true);
 }

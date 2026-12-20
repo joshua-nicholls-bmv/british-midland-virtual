@@ -150,13 +150,12 @@ const hub=(()=>{
     $('mgmtText').oninput=()=>{write('dlCount',$('mgmtText').value.length+' / 800');write('delivery','');};
     $('mgmtForm').onsubmit=async e=>{
         e.preventDefault();const s=current,body=$('mgmtText').value.trim(),button=$('mgmtForm').querySelector('button');
-        if(!s||!body||button.disabled||!confirm('Send this company ACARS message to management on Discord?'))return;
+        if(!s||!body||button.disabled||!confirm('Send this company ACARS message to dispatch and copy management on Discord?'))return;
         button.disabled=true;$('msgType').disabled=true;$('mgmtText').readOnly=true;write('delivery','Transmitting…');
         try{
-            const r=await (await api('/functions/v1/connect-telex',s.token,{message:body})).json();
-            if(current!==s)return;if(!r.delivered)throw Error();
+            const status=await dispatchDesk.transmit(s,body);if(current!==s)return;
             s.messages=[{kind:'management',seq:s.seq=(s.seq||0)+1,text:body,time:Date.now()},...(s.messages||[])].slice(0,20);s.sent=true;mailbox(s);datalink.compose(false);
-            datalink.sent();write('delivery','Delivered to management.');
+            datalink.sent();write('delivery',status);
         }catch(e){if(s===current)write('delivery',e.message==='429'?'Wait a minute before sending another message.':'Delivery unconfirmed. Your draft is still here.');}
         finally{if(!current||current===s){button.disabled=false;$('msgType').disabled=false;$('mgmtText').readOnly=false;}}
     };

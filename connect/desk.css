@@ -1,0 +1,31 @@
+#deskKey{margin-block:8px;background:#123757;color:white;border-left:4px solid #e32036}
+#app #deskPanel{padding:clamp(10px,2vw,22px);border:1px solid var(--line);border-radius:14px;margin-bottom:16px;scroll-margin-top:95px}
+.deskColumns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px}
+.deskColumns article,#deskReply,#deskArrival,#syncGuide{margin:10px 0;padding:14px;border-radius:10px;background:rgba(98,155,208,.11);border-left:3px solid #508ec2;overflow-wrap:anywhere}
+.deskColumns small,#deskHistory span,#deskHistory strong{display:block;margin:6px 0}
+#deskHistory span,.deskColumns p{white-space:pre-wrap;overflow-wrap:anywhere}
+#deskPanel button{min-height:44px;margin:4px 6px 4px 0}
+#deskPanel input{width:18px;height:18px;vertical-align:middle}
+#deskBody{width:100%;display:block;margin:12px 0}
+#deskPanel .row{flex-wrap:wrap}
+#deskNotice:empty{display:none}
+#deskNotice{padding:10px}
+#app #deskKey[hidden],#deskPanel[hidden],#deskReply[hidden],#deskRequests[hidden],#deskArrival[hidden],#releaseFold[hidden]{display:none}
+#releaseFold summary,#deskRequests summary{cursor:pointer;font-weight:650;padding:14px 0}
+#app #briefing .companyItem{overflow-wrap:anywhere}
+@media(max-width:740px){#app nav{grid-template-columns:repeat(7,minmax(0,1fr))}}
+#app #deskPanel label{display:inline-flex;align-items:center;gap:9px;margin:0;min-height:44px}
+#app #deskPanel #deskArchive{margin:0;flex:none}
+#app #deskPanel #deskReply label{display:block}
+#app #deskPanel .row{gap:6px;align-items:center}
+#app #deskPanel h2{flex:1 1 260px;margin:0}
+#app #deskPanel h3{margin:14px 0 6px}
+#app #deskPanel #deskStatus:empty{display:none}
+#app #deskPanel article{padding:14px}
+#deskKey{min-height:44px}
+#app>.row:has(#deskKey){flex-wrap:wrap}
+#deskKey:not([hidden]){display:inline-flex;align-items:center}
+#app #deskPanel #deskReply button{min-width:90px}
+#app #deskPanel .deskColumns article small{letter-spacing:.04em}
+#app #deskPanel .deskColumns article p{margin:8px 0}
+#app #deskPanel .deskColumns article button{min-width:72px}

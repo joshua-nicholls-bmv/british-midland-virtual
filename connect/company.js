@@ -4,7 +4,7 @@ function companyBrief(row){
     const box=$('kBrief');
     box.replaceChildren();
     box.hidden=!row;
-    $('dispatchReady').hidden=!row;
+    $('dispatchReady').hidden=!row;$('releaseFold').hidden=!row;$('releaseFold').open=false;write('releaseOrigin',row?'ACARS import · '+new Date(row.issued_at).toISOString().slice(0,16).replace('T',' ')+' UTC · Reimport any SimBrief revision in ACARS and EFBx separately.':'');
     if(!row)return;
     const b=row.briefing;
     const clean=v=>v!=null&&!/^(?:unavailable|unknown|n\/a|—|-|not provided)/i.test(String(v).trim())?String(v).trim():'';
@@ -22,7 +22,7 @@ function companyBrief(row){
         return n;
     };
     const issued=new Date(row.issued_at).toISOString().slice(0,16).replace('T',' ')+' UTC';
-    node(intro,'small','Dispatcher Karlos · '+issued);
+    node(intro,'small','Dispatcher Karlos · Company briefing');
     node(intro,'h2',b.Flight+' · '+b.Departure+' → '+b.Arrival);
     const wx=Array.isArray(b.Weather)?b.Weather:[];
     const station=icao=>wx.find(w=>w.Icao===icao);
@@ -66,7 +66,7 @@ function companyBrief(row){
         const raw=clean(w?.Metar);
         const decoded=raw?decodeMetar(raw).split('\n').filter(line=>/^(Wind|Visibility|QNH|Altimeter)/.test(line)).join(' · '):'';
         if(decoded)node(weather,'p',decoded);
-        node(weather,'p',raw||'No METAR supplied.');
+        if(!decoded)node(weather,'p',raw||'No METAR supplied.');
     }
     const notices=b.Notams?.length;
     const ops=section('Company notes',b.NotamsOmitted?'The NOTAM list is too large for Connect. Review it in desktop ACARS.':notices?'Review the '+notices+' imported NOTAM'+(notices===1?'':'s')+' below and check for updates before departure.':'No NOTAMs included. Check current notices before departure.');
