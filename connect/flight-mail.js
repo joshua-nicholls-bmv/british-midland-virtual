@@ -42,23 +42,33 @@ const flightMail=(()=>{
         select.replaceChildren(...items);select.value=target;
         $('airSend').disabled=!me||busy||!available;
     }
-    async function exchange(payload={},initial=null){
+    async function exchange(payload={},initial=null,quick=null){
         const s=current,flight=active(),writeOp=payload.p_ack||payload.p_to;
         if(!flight||flight.id!==identity||busy)return;
         const ticket=++serial;polled=Date.now();
         if(writeOp)busy=true;
         $('airText').readOnly=busy;$('airTo').disabled=busy;directory();
         try{
-            const r=initial||await (await api('/rest/v1/rpc/mc_flight_mail',s.token,{p_flight:flight.management?null:flight.id,...payload})).json();
+            let r=initial||await (await api('/rest/v1/rpc/mc_flight_mail',s.token,{p_flight:flight.management?null:flight.id,...payload})).json();
             if(ticket!==serial||s!==current||active()?.id!==flight.id)return;
             if(flight.management&&(r.state==='offline'||r.mailbox&&r.mailbox!==flight.id)){
                 s.desk=null;s.deskCheck=Date.now();sync();directory();return;
             }
             if(r.state!=='ok'){
+                if(quick)quick.textContent=r.state==='slow'?'Wait five seconds before replying.':'Reply unavailable.';
                 write('airStatus',({slow:'Wait five seconds between messages.',unavailable:'That flight is no longer active.',offline:'Waiting for live BMA tracking.'})[r.state]||'Message unavailable. Refresh the flight list.');
                 return;
             }
-            if(payload.p_to){datalink.compose(false);s.sent=true;$('airText').value='';write('airStatus','Sent · awaiting acknowledgement.');}
+            if(quick){
+                s.quickReplies??=new Map();s.quickReplies.set(quick.dataset.id,payload.p_body);
+                if(!quick.dataset.read){
+                    try{
+                        const ack=await (await api('/rest/v1/rpc/mc_flight_mail',s.token,{p_flight:flight.management?null:flight.id,p_ack:quick.dataset.id})).json();
+                        if(ack.state==='ok')r=ack;
+                    }catch{}
+                    if(ticket!==serial||s!==current||active()?.id!==flight.id)return;
+                }
+            }else if(payload.p_to){datalink.compose(false);s.sent=true;$('airText').value='';write('airStatus','Sent · awaiting acknowledgement.');}
             const hash=JSON.stringify(r.messages);
             if(hash===signature&&!writeOp)return;
             signature=hash;
@@ -69,6 +79,7 @@ const flightMail=(()=>{
             mailbox(s);
         }catch{
             if(ticket!==serial)return;
+            if(quick)quick.textContent='Delivery unconfirmed. Check Sent.';
             write('airStatus',writeOp?'Delivery unconfirmed. Check the message log before retrying.':'Flight messaging unavailable. Check the database setup.');
             if(payload.p_ack)mailbox(s);
         }finally{
@@ -101,6 +112,16 @@ const flightMail=(()=>{
         addLine('p',m.body);
         addLine('small',m.acknowledged?'Acknowledged · '+timeLabel(Date.parse(m.acknowledged)):m.out?'Awaiting acknowledgement':'Unread');
         if(!m.out&&!m.acknowledged)addLine('button','Acknowledge').onclick=()=>exchange({p_ack:m.id});
+        if(!m.out){
+            const previous=current.quickReplies?.get(String(m.id));const status=addLine('small',previous?'Sent · '+previous:'');
+            status.dataset.id=m.id;
+            if(m.acknowledged)status.dataset.read='1';
+            for(const text of (m.sender_label.startsWith('BMA MANAGEMENT /')?['WILCO','UNABLE','STANDBY']:['ROGER','STANDBY'])){
+                const btn=addLine('button',text);
+                btn.disabled=text===previous;btn.title='Send '+text+' to '+m.sender_label;
+                btn.onclick=()=>{if(!busy){status.textContent='Sending…';exchange({p_to:m.sender,p_body:text},null,status);}};
+            }
+        }
         addLine('button',m.out?'Write again':'Reply').onclick=()=>compose(m.out?m.recipient:m.sender);
     }
     $('flightKey').onclick=()=>compose(target);

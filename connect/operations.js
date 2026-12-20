@@ -151,9 +151,12 @@ function stations(s){
 function mailbox(s){
     datalink.update(s);
     const air=s.airMail||[];
-    const messages=[...(s.messages||[]).filter(m=>s.sent||m.kind!=='management'),...air.filter(m=>m.out===!!s.sent)].sort((a,b)=>b.time-a.time);
+    const messages=[...(s.messages||[]).filter(m=>s.sent?!m.auto:m.kind!=='management'),...air.filter(m=>m.out===!!s.sent)].sort((a,b)=>b.time-a.time);
     const unread=(s.messages||[]).filter(m=>m.reports&&!m.read).length+air.filter(m=>!m.out&&!m.acknowledged).length;
     write('dlUnread',unread+' unread');$('unread').hidden=!unread;write('unread',unread);
+
+    $('mailAlert').hidden=!unread;
+    write('mailAlert',unread?'TELEX · '+unread+' unread':'');
     $('inboxTab').setAttribute('aria-pressed',String(!s.sent));
     $('sentTab').setAttribute('aria-pressed',String(!!s.sent));
     write('mail','');
@@ -163,7 +166,7 @@ function mailbox(s){
         const title=document.createElement('small');
         title.textContent=(s.sent?'TO BMA DISPATCH':'FROM BMA DISPATCH')+(m.kind==='atis'?' / ATIS ':' / WX ')+m.id+' / '+timeLabel(s.sent?m.time:m.received||m.time);
         const body=document.createElement('p');
-        body.textContent=s.sent?'REQ '+m.kind.toUpperCase()+' '+m.id:m.reports?m.reports.map(reportText).join('\n\n'):'Awaiting response…';
+        body.textContent=m.auto?'DESTINATION METAR UPDATE\n'+m.changes.join('\n')+'\n\n'+m.reports.map(reportText).join('\n'):s.sent?'REQ '+m.kind.toUpperCase()+' '+m.id:m.reports?m.reports.map(reportText).join('\n\n'):'Awaiting response…';
         if(m.kind==='management'){title.textContent='TO BMA MANAGEMENT / '+timeLabel(m.time);body.textContent=m.text;}
         const ref=document.createElement('div');ref.className='dlLine';
         ref.textContent=(s.sent?'DOWNLINK':m.reports?'UPLINK':'PENDING')+' / '+String(m.seq||1).padStart(3,'0');
@@ -171,18 +174,23 @@ function mailbox(s){
         if(!s.sent&&m.reports){
             
             const ack=document.createElement('button');
-            ack.textContent=m.read?'Acknowledged':'Acknowledge';ack.disabled=m.read;
+            ack.textContent=m.read?'Acknowledged':m.auto?'ROGER':'Acknowledge';ack.disabled=m.read;
             ack.onclick=()=>{m.read=true;mailbox(s);};card.append(ack);
+            if(m.auto){
+                const taf=document.createElement('button');taf.textContent='REQUEST TAF';
+                taf.onclick=()=>{taf.disabled=true;requestWeather(true,'taf',m.id);};
+                card.append(taf);
+            }
         }
     }
     if(!messages.length&&(s.sent||(!s.release&&!s.noticeText)))add('mail','p',s.sent?'No downlinks sent this session.':'No messages received yet.');
 }
-async function requestWeather(telex,report='metar'){
+async function requestWeather(telex,report='metar',station){
     const s=current;
     if(!s)return;
-    const id=$(telex?'destination':'station').value.trim().toUpperCase();
+    const id=station||$(telex?'destination':'station').value.trim().toUpperCase();
     if(!/^[A-Z]{4}$/.test(id))return;
-    const kind=telex?$('kind').value:report;
+    const kind=telex&&!station?$('kind').value:report;
     if(!telex)s.wxRequest=(s.wxRequest||0)+1;
     const serial=s.wxRequest;
     const msg={time:Date.now(),id,kind};if(telex)msg.seq=s.seq=(s.seq||0)+1;

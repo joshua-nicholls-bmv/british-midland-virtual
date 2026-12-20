@@ -50,13 +50,36 @@ const arrivalDesk=(()=>{
             $('journey').hidden=false;
             write('arrivalTitle',l.arrival+' · '+l.flight_number);
             write('arrUpdates','No updates yet.');
-            write('arrMetar','Checking weather…');write('arrAtc','Checking stations…');
+            write('arrMetar','Open Arrival for current weather. Automatic checks begin in the last hour.');write('arrAtc','Checking stations…');
             write('arrTaf','Forecast requested near arrival or when you open this page.');
             movingMap.load().then(progressPanelUI.render);
             getRelease();
         }
         timeline(trip);
     }
+function weatherUpdate(t,obs){
+    const s=current, stamp=observationTime(obs.raw)
+    const prior=t.obs||s.release?.briefing?.Weather?.find(w=>w.Icao===t.id)?.Metar
+    if(prior&&observationTime(prior)>=stamp){t.obs=prior;return}
+    t.obs=obs.raw
+    if(!prior||!t.watch||!t.fresh||!Number.isFinite(observationTime(prior)))return
+    function parse(raw){
+        const parts=raw.toUpperCase().split(/\s(?:TEMPO|BECMG|NOSIG|RMK)\b/)[0].trim().split(/\s+/)
+        return {
+            Wind:parts.find(v=>/^(?:VRB|\d{3})\d{2,3}(?:G\d{2,3})?(KT|MPS)$/.test(v)),
+            Visibility:parts.find(v=>/^(CAVOK|\d{4}|[MP\d/]+SM)$/.test(v)),
+            QNH:parts.find(v=>/^[QA]\d{4}$/.test(v)),
+            Weather:parts.filter(v=>/^[-+]?(?:VC)?(?:MI|PR|BC|DR|BL|SH|TS|FZ)?(?:DZ|RA|SN|SG|PL|GR|GS|BR|FG|FU|VA|DU|SA|HZ|PO|SQ|FC|SS|DS|TS)+$/.test(v)).join(' ')||'none'
+        }
+    }
+    const a=parse(prior),b=parse(obs.raw)
+    const changes=Object.keys(b).filter(k=>a[k]&&b[k]&&a[k]!==b[k]).map(k=>k+' '+a[k]+' → '+b[k])
+    if(!changes.length)return
+    try{const key='bma-wx:'+s.uid+':'+t.key;if(Number(sessionStorage.getItem(key))>=stamp)return;sessionStorage.setItem(key,String(stamp))}catch{}
+    const time=Date.now()
+    s.messages=[{auto:true,kind:'metar',id:t.id,seq:s.seq=(s.seq||0)+1,time,received:time,reports:[obs],changes},...(s.messages||[])].slice(0,20)
+    mailbox(s)
+}
     async function weather(t){
         const alt=t.alt;
         const [obs,other]=await Promise.all([fetchWx(current,t.id,'metar'),alt&&fetchWx(current,alt,'metar')]);
@@ -66,8 +89,7 @@ const arrivalDesk=(()=>{
         if(obs.raw){
             const age=Date.now()-observationTime(obs.raw);
             if(age>=-600000&&age<5400000){
-                if(t.obs&&t.obs!==obs.raw)notice(t,'wx'+obs.raw,t.id+' · New destination METAR received.');
-                t.obs=obs.raw;
+                weatherUpdate(t,obs);
             }
         }
     }
@@ -94,7 +116,7 @@ const arrivalDesk=(()=>{
     function monitor(t,manual=false){
         const time=Date.now();
         if(!t||document.hidden||(!t.fresh&&!opened()))return;
-        if(manual||time-t.wx>=300000){t.wx=time;weather(t);}
+        if(manual||((t.watch||opened())&&time-t.wx>=300000)){t.wx=time;weather(t);}
         if(manual||time-t.atc>=120000){t.atc=time;stations(t);}
         if((opened()||t.near)&&quiet()&&!t.waiting&&(manual||time-t.taf>=900000)){
             t.taf=time;forecast(t);
@@ -125,6 +147,10 @@ const arrivalDesk=(()=>{
         }
         write('arrivalHint',!plane?'Waiting for a fresh position.':!match?'Import a matching SimBrief plan from ACARS for plan details.':'Estimates use current speed and recent burn. Check the latest ATIS for runway changes.');
         const phase=l.flight_phase;
+
+        const watching=!!plane&&(/^(DESCENT|APPROACH|GO-AROUND)$/.test(phase)||(/^(CLIMB|CRUISE)$/.test(phase)&&hours!=null&&hours<=1));
+        if(watching&&!t.watch)t.wx=0;
+        t.watch=watching;
         t.near=!!plane&&(['DESCENT','APPROACH','GO-AROUND'].includes(phase)||(['CLIMB','CRUISE'].includes(phase)&&((hours!=null&&hours<=.75)||(tod!=null&&tod>=0&&tod<=60))));
         if(t.near)notice(t,'arrival',t.id+' · Review your arrival briefing.');
         if(plane&&phase==='CRUISE'&&tod!=null&&tod>=0&&tod<=40)notice(t,'tod','Planned top of descent in '+Math.round(tod)+' NM.');

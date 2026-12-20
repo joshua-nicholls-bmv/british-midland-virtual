@@ -35,7 +35,7 @@ const movingMap=(()=>{
         const plane=l&&age>=-30000&&age<120000&&valid(coords(l))?coords(l):null;
         const plan=now-Date.parse(s.plan?.filed_at)<86400000?s.plan:null;
         const f=l||plan;
-        const match=b&&now-Date.parse(s.release.issued_at)<43200000&&(!f||(b.Flight===f.flight_number&&b.Departure===f.departure&&b.Arrival===f.arrival&&
+        const match=b&&(age<120000||now-Date.parse(s.release.issued_at)<10800000)&&(!f||(b.Flight===f.flight_number&&b.Departure===f.departure&&b.Arrival===f.arrival&&
             (!f.registration||b.Registration===f.registration)));
         const from=f?.departure||(match&&b.Departure),to=f?.arrival||(match&&b.Arrival);
         let points=match&&Array.isArray(b.Waypoints)?b.Waypoints.filter(valid):[];

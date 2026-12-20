@@ -126,7 +126,7 @@ function render(s){
     const fresh=live&&age>=-30000&&age<120000;
     const uk=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/London',dateStyle:'short',timeStyle:'short'}).format(new Date()).replace(',','');
     const next=s.legs?.find(l=>l.Status!=='Flown'&&when(l)>=uk);
-    const plan=s.plan&&now-Date.parse(s.plan.filed_at)<86400000?s.plan:null;
+    const plan=null;
     const b=s.release?.briefing;
     const f=fresh?live:b?{departure:b.Departure,arrival:b.Arrival,flight_number:b.Flight,registration:b.Registration,aircraft:b.Aircraft}:plan;
     duty.render(s,fresh,plan,uk);
@@ -175,16 +175,15 @@ async function refresh(full=false){
     const owner='&owner_id=eq.'+encodeURIComponent(s.uid);
     const tasks=[query('active_flights?select=id,latitude,longitude,flight_number,departure,arrival,aircraft,registration,flight_phase,last_heartbeat,altitude,ground_speed,vertical_speed,heading,atc_callsign,flight_purpose&status=eq.ACTIVE&pilot_id=eq.'+encodeURIComponent(s.pilot)+'&order=last_heartbeat.desc.nullslast&limit=1')];
     if(full||!s.loaded||Date.now()-s.loaded>=120000)tasks.push(
-        query('acars_filed_flight_plans?select=flight_number,departure,arrival,aircraft,registration,expected_block_minutes,filed_at'+owner+'&order=filed_at.desc&limit=1'),
         query('acars_shared_rosters?select=legs,sharing_enabled'+owner+'&limit=1'),
         query('acars_operations_notice?id=eq.1&select=body,published_at'));
-    const [active,plans,rosters,notices]=await Promise.all(tasks);
+    const [active,rosters,notices]=await Promise.all(tasks);
     if(s!==current)return;
     s.live=active?.[0];s.liveError=!active;
     if(tasks.length>1){
         s.loaded=Date.now();
-        s.partial=!plans||!rosters||!notices;
-        s.plan=plans?.[0];
+        s.partial=!rosters||!notices;
+        s.plan=null;
         s.rosterIssue=!rosters?'Roster unavailable':rosters[0]?.sharing_enabled===false?'Roster sharing is off in ACARS.':'';
         s.legs=s.rosterIssue?[]:[...(rosters?.[0]?.legs||[])].sort((a,b)=>when(a).localeCompare(when(b)));
         write('legs',!rosters?'Roster unavailable':rosters[0]?.sharing_enabled===false?'Sharing is disabled in ACARS.':s.legs.length?'':'No synced flights.');
@@ -234,13 +233,6 @@ function resetRelease(){
     $('reviewed').checked=false;
     $('consent').hidden=true;
 }
-function planSummary(s){
-    const b=s.plan;
-    if(!b||Date.now()-Date.parse(b.filed_at)>86400000)return;
-    add('release','small','Filed plan summary only · '+new Date(b.filed_at).toISOString().slice(0,16).replace('T',' ')+' UTC');
-    add('release','h2',b.flight_number+' · '+b.departure+' – '+b.arrival);
-    add('release','p',[b.aircraft,b.registration,b.expected_block_minutes?b.expected_block_minutes+' min planned block':''].filter(Boolean).join(' · '));
-}
 async function getRelease(background=false){
     const s=current;
     if(!s||s.reading||s.accepting)return;
@@ -260,14 +252,14 @@ async function getRelease(background=false){
         }
         if(current!==s)return;
         const active=s.live&&Date.now()-Date.parse(s.live.last_heartbeat)<120000?s.live:null;
-        const ref=active||(Date.parse(s.plan?.filed_at)>Date.parse(row?.issued_at)?s.plan:null);
+        const ref=active;
         const b=row?.briefing;
         const mismatch=ref&&b&&[['departure','Departure'],['arrival','Arrival'],['registration','Registration'],['flight_number','Flight']].some(([k,h])=>ref[k]&&b[h]&&ref[k]!==b[h]);
-        if(!row||mismatch||!(Date.now()-Date.parse(row.issued_at)<43200000)){
+        if(!row||mismatch||!b||(!active&&!(Date.now()-Date.parse(row.issued_at)<10800000))){
             resetRelease();
             s.release=null;
-            planSummary(s);
-            write('releaseStatus',mismatch?'This release does not match your current flight. Import the matching plan in ACARS.':s.plan?'Plan received. Waiting for the full release. Check the sync status in the ACARS briefing window.':'Import a SimBrief flight in ACARS. The briefing will appear here automatically.');
+            
+            write('releaseStatus',mismatch?'This release does not match your current flight. Import the matching plan in ACARS.':'Import a SimBrief flight in ACARS. The briefing will appear here automatically.');
             return;
         }
         if(row.revision!==s.release?.revision){
@@ -297,14 +289,14 @@ async function getRelease(background=false){
         if(previous?.revision!==row.revision||s.lastBriefNotice!==s.noticeText){
             companyBrief(row);s.lastBriefNotice=s.noticeText;hub.sync();
         }
-        $('dispatchReady').hidden=!!row.accepted_at;
-        write('releaseStatus',row.briefing.NotamsOmitted?'Large release. Review NOTAMs and accept on desktop ACARS.':row.accepted_at?'Accepted in Connect. Check the desktop briefing window.':'Pair in Devices and keep the matching desktop briefing open while you review.');
-        $('consent').hidden=$('accept').hidden=!!row.accepted_at||!!row.briefing.NotamsOmitted;
+        $('dispatchReady').hidden=!!active||!!row.accepted_at;
+        write('releaseStatus',active?'Active flight · Company briefing':row.briefing.NotamsOmitted?'Large release. Review NOTAMs and accept on desktop ACARS.':row.accepted_at?'Accepted in Connect. Check the desktop briefing window.':'Pair in Devices and keep the matching desktop briefing open while you review.');
+        $('consent').hidden=$('accept').hidden=!!active||!!row.accepted_at||!!row.briefing.NotamsOmitted;
         $('accept').disabled=!$('reviewed').checked;
     }catch(e){
         if(current!==s)return;
         resetRelease();s.release=null;
-        planSummary(s);
+        
         write('releaseStatus',e.message==='404'?'Briefing sync is awaiting activation. Continue on desktop ACARS.':'Briefing unavailable. Refresh or use desktop ACARS.');
     }finally{
         s.reading=false;
