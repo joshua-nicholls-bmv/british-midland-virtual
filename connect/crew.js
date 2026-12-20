@@ -100,7 +100,7 @@ const crewRoom=(()=>{
             return data;
         };
         const [presence,flights]=await Promise.allSettled([
-            rows('rpc/connect_online_pilots'),
+            watchBoard.load(s).then(d=>d?d.people:rows('rpc/connect_online_pilots')),
             rows('public_live_operations?select=flight_id,pilot_id,pilot_name,flight_number,departure,arrival,registration,flight_phase,updated_at&order=updated_at.desc')
         ]);
         if(s!==current||state.get('crewPilots')!==entry)return;
@@ -111,7 +111,7 @@ const crewRoom=(()=>{
             if(!(Math.abs(Date.now()-Date.parse(f.updated_at))<120000)||!key(f)||pilots.has(key(f)))continue;
             pilots.set(key(f),{...f,flying:true});
         }
-        for(const p of presence.value||[])if(key(p)&&!pilots.has(key(p)))pilots.set(key(p),p);
+        for(const p of presence.value||[])if(key(p))pilots.set(key(p),{...pilots.get(key(p)),...p});
         roster=[...pilots.values()];
         if(availability)filter='all';
         drawBoard();
@@ -125,10 +125,10 @@ const crewRoom=(()=>{
         for(const b of document.querySelectorAll('[data-crew]')){
             b.setAttribute('aria-pressed',String(filter===b.dataset.crew));
             b.hidden=!!availability&&b.dataset.crew!=='all';
-            b.textContent=({all:'All',air:'Flying · '+flying,desk:'On duty · '+(roster.length-flying)})[b.dataset.crew];
+            const k=b.dataset.crew;b.textContent=watchBoard.labels[k]+' · '+roster.filter(p=>watchBoard.matches(p,k)).length;
         }
         for(const f of roster){
-            if(filter==='air'&&!f.flying||filter==='desk'&&f.flying)continue;
+            if(!watchBoard.matches(f,filter))continue;
             const item=el(box,'div',null,'crewPilot');
             if(f.pilot_id&&key(f)!==String(current.pilot).toUpperCase()){const btn=el(item,'button','Message');btn.onclick=()=>crewMail.open(f.pilot_id);btn.style.order='3'}
             const name=f.pilot_name||f.pilot_id||'Pilot';
@@ -136,7 +136,7 @@ const crewRoom=(()=>{
             const body=el(item,'div');
             el(body,'strong',name+(key(f)===String(current.pilot).toUpperCase()?' · You':''));
             el(body,'span',f.flying?[f.flight_number,[f.departure,f.arrival].filter(Boolean).join(' → ')].filter(Boolean).join(' · '):f.pilot_id);
-            el(body,'small',f.flying?[f.registration,f.flight_phase||'Tracking'].filter(Boolean).join(' · '):availability?'Signed in': 'On duty · Signed into ACARS');
+            if(f.flight_phase)el(body,'small',[f.registration,f.flight_phase].filter(Boolean).join(' · '));watchBoard.pilot(body,f);
         }
         if(!box.childElementCount)empty('crewPilots',availability?'No pilots to display.':filter==='all'?'No pilots online right now.':'No pilots in this group.');
     }

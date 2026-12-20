@@ -3,7 +3,7 @@ const dispatchDesk=(()=>{
  const call=async(s,body)=>(await api('/rest/v1/rpc/mc_dispatch_desk',s.token,body)).json();
  const clock=t=>new Date(t).toISOString().slice(11,16)+' UTC';
  const form=$('deskReply'),input=$('deskBody');
- function clear(){
+ function clear(){watchBoard.clear();
    for(const id of ['deskPanel','deskKey','deskRequests','deskArrival','deskReply'])$(id).hidden=true;
    for(const id of ['deskFleet','deskQueue','deskHistory','deskStatus','deskRecipient','deskArrival','deskKey','deskNotice'])write(id,'');
    input.readOnly=false;input.value='';$('deskSend').disabled=false;$('deskArchive').checked=false;
@@ -46,23 +46,23 @@ const dispatchDesk=(()=>{
      el(item,'span',q.text);if(q.reply)el(item,'strong',q.reply)
    }
    $('deskKey').hidden=!d.manager;
-   if(!d.manager){$('deskPanel').hidden=form.hidden=true;write('deskFleet','');write('deskQueue','');return}
+   if(!d.manager){watchBoard.clear();$('deskPanel').hidden=form.hidden=true;write('deskFleet','');write('deskQueue','');return}
    const count=d.requests.filter(q=>!q.closed).length;
    write('deskKey','Dispatch desk · '+count+' open');
-   write('deskStamp',clock(s.opsTime)+' · '+d.flights.length+' tracking · '+count+' open');
+   write('deskStamp','Updated '+clock(s.opsTime));
    $('deskBroadcast').disabled=!s.crewData?.manager;
-   write('deskFleet',d.flights.length?'':'No active flights.');
-   for(const f of d.flights){
-      const card=add('deskFleet','article','');
+   const filtered=watchBoard.summary(s);write('deskFleet',filtered.flights.length?'':d.flights.length?'No matching flights.':'No active flights.');
+   for(const f of filtered.flights){
+      const card=add('deskFleet','article','');watchBoard.flight(card,f);
       el(card,'strong',f.flight+' · '+f.dep+' → '+f.arr);
-      el(card,'p',[f.pilot,f.reg,f.phase].filter(Boolean).join(' · '));
+      el(card,'p',[f.pilot,f.reg].filter(Boolean).join(' · '));
       el(card,'small',[f.alt!=null?Math.round(f.alt)+' ft':'',f.speed!=null?Math.round(f.speed)+' kt':'',clock(f.stamp)].filter(Boolean).join(' · '));
       if(f.pilot!==s.pilot)button(card,'Message pilot',()=>crewMail.open(f.pilot))
    }
-   const queue=d.requests.filter(q=>!q.closed||$('deskArchive').checked);
-   write('deskQueue',queue.length?'':'No outstanding requests.');
+   const queue=filtered.requests;
+   write('deskQueue',queue.length?'':count?'No matching requests.':'No outstanding requests.');
    for(const q of queue){
-      const card=add('deskQueue','article','');
+      const card=add('deskQueue','article','');watchBoard.request(card,q);
       el(card,'strong',[q.type.toUpperCase(),q.pilot,q.flight].filter(Boolean).join(' · '));
       el(card,'small',q.id.slice(0,8)+' · '+clock(q.time)+' · '+(q.closed?'Closed':q.handler?'With '+q.handler:'Unclaimed'));
       el(card,'p',q.text);
@@ -85,7 +85,7 @@ const dispatchDesk=(()=>{
    const seq=s.opsSeq=(s.opsSeq||0)+1;s.opsReading=true;
    if(params.p_action){input.readOnly=true;s.opsWrite=true;$('deskSend').disabled=true}
    try{
-      const d=await call(s,params);
+      const d=await call(s,params);if(d.manager&&s===current&&!params.p_action)await watchBoard.load(s);
       if(s!==current||seq!==s.opsSeq)return;
       if(d.state!=='ok'){
         if(['denied','offline'].includes(d.state)){clear();s.opsDesk=null}
@@ -100,7 +100,7 @@ const dispatchDesk=(()=>{
       draw(s)
    }catch(e){
       if(current!==s||seq!==s.opsSeq)return;
-      s.opsTime=Date.now();
+      s.opsTime=Date.now();s.opsDesk=null;watchBoard.clear();
       if(e.message==='404')s.noDesk=true;
       write('deskStatus','Dispatch unavailable. Refresh before retrying.');write('deskFleet','');write('deskQueue','')
    }finally{if(current===s&&seq===s.opsSeq){input.readOnly=false;s.opsReading=s.opsWrite=false;$('deskSend').disabled=false}}
@@ -122,6 +122,6 @@ const dispatchDesk=(()=>{
     const status=ref?'Dispatch '+ref.slice(0,8)+(discord?' · Discord delivered':' · Discord unconfirmed'):'Discord delivered · Desk unavailable';
     write('deskNotice',status);return status
  }
- return {sync,clear,transmit,arrival}
+ return {sync,clear,transmit,arrival,redraw(){if(current?.opsDesk)draw(current)}}
 })();
 
