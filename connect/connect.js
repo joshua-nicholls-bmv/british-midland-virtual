@@ -34,7 +34,7 @@ function view(page){
     if(page!=='flight')radar.close();hub.enter(page);radioPanel.enter();progressPanelUI.enter();arrivalDesk.enter();if(page==="home")flightDeck.render();
     if(page==='briefing')getRelease();
     if(page==='flight'){movingMap.update();if(!current.release)getRelease();}
-    if(page==='telex'){datalink.compose(false);mailbox(current);flightMail.sync();}
+    if(page==='telex'){datalink.compose(false);mailbox(current);flightMail.sync();crewMail.sync();}
     if(page==='wx'||page==='telex'){stations(current);if(!current.release)getRelease();}
     document.querySelector('nav [aria-current]').scrollIntoView({block:'nearest',inline:'nearest'});
     window.scrollTo(0,0);
@@ -77,7 +77,7 @@ function lock(message){
     const old=current;
     if(old)link(old,'disconnect').catch(()=>{});
     current=null;
-    crewRoom.clear();datalink.clear();flightMail.clear();hub.clear();
+    crewMail.clear();crewRoom.clear();datalink.clear();flightMail.clear();hub.clear();
     radioPanel.reset();progressPanelUI.reset();arrivalDesk.reset();flightDeck.reset();
     resetOps();
     $('menu').hidden=true;
@@ -196,7 +196,7 @@ async function refresh(full=false){
     s.checked=new Date().toISOString().slice(11,16);
     s.busy=false;
     $('refresh').disabled=false;
-    render(s);hub.sync();flightMail.sync();
+    render(s);hub.sync();flightMail.sync();crewMail.sync();
     movingMap.update();arrivalDesk.sync();progressPanelUI.render();if(!$("home").hidden&&s.live)progressPanelUI.enter();
     getRelease(true);
 }

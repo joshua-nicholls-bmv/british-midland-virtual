@@ -101,7 +101,7 @@ const flightMail=(()=>{
         if(busy)return;
         if(target!==id&&$('airText').value.trim()&&!confirm('Discard the current draft and change recipient?'))return;
         if(target!==id)$('airText').value='';
-        view('telex');datalink.compose(true);target=id;
+        crewMail.close();view('telex');datalink.compose(true);target=id;
         for(const key of ['wxKey','managementButton','flightKey'])$(key).setAttribute('aria-pressed',String(key==='flightKey'));
         $('wxPanel').hidden=$('mgmtForm').hidden=true;$('airForm').hidden=false;
         write('airStatus','');radar.refreshFlights(true);directory();

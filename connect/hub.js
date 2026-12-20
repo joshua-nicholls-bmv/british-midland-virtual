@@ -139,7 +139,7 @@ const hub=(()=>{
         if(metar)add('kBrief','p','Arrival at release · '+metar);
         add('kBrief','p',(b.Notams?.length?b.Notams.length+' notices in the release. ':'')+'Check current weather and notices before departure. '+(Number.parseInt(b.Block)>=4?'Plenty of time for a second coffee on this one.':'I’ll keep an eye on the arrival board.'));
     }
-    function mode(company){
+    function mode(company){if($('crewForm')){$('crewForm').hidden=true;$('crewKey').setAttribute('aria-pressed','false')}
         $('airForm').hidden=true;$('flightKey').setAttribute('aria-pressed','false');
         $('mgmtForm').hidden=!company;$('wxPanel').hidden=company;
         $('managementButton').setAttribute('aria-pressed',String(company));

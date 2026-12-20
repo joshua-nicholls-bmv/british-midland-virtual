@@ -150,7 +150,7 @@ function stations(s){
 }
 function mailbox(s){
     datalink.update(s);
-    const air=s.airMail||[];
+    const air=[...(s.airMail||[]),...(s.crewMessages||[]).map(m=>({...m,acknowledged:m.ack}))];
     const messages=[...(s.messages||[]).filter(m=>s.sent?!m.auto:m.kind!=='management'),...air.filter(m=>m.out===!!s.sent)].sort((a,b)=>b.time-a.time);
     const unread=(s.messages||[]).filter(m=>m.reports&&!m.read).length+air.filter(m=>!m.out&&!m.acknowledged).length;
     write('dlUnread',unread+' unread');$('unread').hidden=!unread;write('unread',unread);
@@ -162,7 +162,7 @@ function mailbox(s){
     write('mail','');
     for(const m of messages){
         const card=add('mail','article','');
-        if(m.kind==='air'){flightMail.card(card,m);continue;}
+        if(m.kind==='crew'){crewMail.card(card,m);continue;}if(m.kind==='air'){flightMail.card(card,m);continue;}
         const title=document.createElement('small');
         title.textContent=(s.sent?'TO BMA DISPATCH':'FROM BMA DISPATCH')+(m.kind==='atis'?' / ATIS ':' / WX ')+m.id+' / '+timeLabel(s.sent?m.time:m.received||m.time);
         const body=document.createElement('p');

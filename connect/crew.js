@@ -130,6 +130,7 @@ const crewRoom=(()=>{
         for(const f of roster){
             if(filter==='air'&&!f.flying||filter==='desk'&&f.flying)continue;
             const item=el(box,'div',null,'crewPilot');
+            if(f.pilot_id&&key(f)!==String(current.pilot).toUpperCase()){const btn=el(item,'button','Message');btn.onclick=()=>crewMail.open(f.pilot_id);btn.style.order='3'}
             const name=f.pilot_name||f.pilot_id||'Pilot';
             el(item,'b',name.slice(0,2).toUpperCase());
             const body=el(item,'div');
