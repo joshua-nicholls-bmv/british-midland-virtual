@@ -73,7 +73,7 @@ const flightMail=(()=>{
             if(hash===signature&&!writeOp)return;
             signature=hash;
             s.airMail=r.messages.map(m=>({...m,kind:'air',time:Date.parse(m.sent),out:m.sender===flight.id}));
-            const unread=s.airMail.filter(m=>!m.out&&!m.acknowledged);
+            crewAlerts.notify(s,'airSoundIds',s.airMail);const unread=s.airMail.filter(m=>!m.out&&!m.acknowledged);
             $('mailAlert').hidden=!unread.length;
             write('mailAlert',unread.length?'TELEX · '+unread.length+' unread · From '+unread[0].sender_label:'');
             mailbox(s);

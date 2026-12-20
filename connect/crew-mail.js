@@ -1,8 +1,59 @@
 'use strict';
+const crewAlerts=(()=>{
+ let audio,enabled=false,observer,timer;
+ const toggle=$('crewSound');
+ try{enabled=localStorage.getItem('crewSound')==='yes'}catch{}
+ function label(){toggle.textContent=enabled?'Sound on':'Sound off';toggle.setAttribute('aria-pressed',String(enabled))}
+ label();
+ function unlock(){
+   if(!enabled)return;
+   try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{enabled=false;label();toggle.textContent='Sound unavailable'}
+ }
+ function tone(priority){
+   if(!enabled||!audio||document.hidden)return;
+   const t=audio.currentTime;
+   for(const [i,hz] of (priority?[660,880,1100]:[660,880]).entries()){
+      const o=audio.createOscillator(),g=audio.createGain(),at=t+i*.16;
+      o.frequency.value=hz;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.06,at+.015);g.gain.exponentialRampToValueAtTime(.0001,at+.28);
+      o.connect(g);g.connect(audio.destination);o.start(at);o.stop(at+.3)
+   }
+ }
+ document.addEventListener('pointerdown',unlock);
+ document.addEventListener('keydown',unlock);
+ toggle.onclick=()=>{enabled=!enabled;label();unlock();tone(false);try{localStorage.setItem('crewSound',enabled?'yes':'no')}catch{}};
+ function notify(s,key,rows){
+   const ids=s[key];
+   const fresh=ids&&rows.filter(m=>!m.out&&!m.ack&&!m.acknowledged&&!m.seen&&!ids.has(m.id));
+   s[key]=new Set(rows.map(m=>m.id));
+   if(fresh?.length)tone(fresh.some(m=>m.priority))
+ }
+ function reset(){observer?.disconnect();clearTimeout(timer)}
+ function observe(s){
+   reset();
+   if(s.sent||s.crewData?.version!==2||document.hidden||$('telex').hidden||!window.IntersectionObserver)return;
+   const visible=new Set();
+   observer=new IntersectionObserver(entries=>{
+      for(const e of entries){
+        if(e.intersectionRatio>=.5)visible.add(e.target);else visible.delete(e.target)
+      }
+      clearTimeout(timer);
+      if(visible.size)timer=setTimeout(()=>{
+         if(s!==current||s.sent||document.hidden||$('telex').hidden||s.crewWrite||s.crewReading)return;
+         const ids=[...visible].filter(n=>n.isConnected&&n.offsetHeight).map(n=>n.dataset.unseen);
+         if(ids.length)crewMail.sync(true,{p_seen:ids})
+      },2000)
+   },{threshold:.5});
+   for(const el of document.querySelectorAll('#mail [data-unseen]'))observer.observe(el)
+ }
+ document.addEventListener('visibilitychange',()=>{if(current)observe(current)});
+ return {notify,observe,reset}
+})();
+
+'use strict';
 const crewMail=(()=>{
  const form=$('crewForm'),to=$('crewTo'),body=$('crewText'),send=$('crewSend');
  function close(){form.hidden=true;$('crewKey').setAttribute('aria-pressed','false')}
- function clear(){close();write('crewReceipt','');form.reset();to.replaceChildren();write('crewStatus','');send.disabled=body.disabled=to.disabled=false}
+ function clear(){crewAlerts.reset();close();write('crewReceipt','');form.reset();to.replaceChildren();write('crewStatus','');send.disabled=body.disabled=to.disabled=false}
  function directory(s,target){
    const d=s.crewData;
    to.replaceChildren(new Option('Choose a pilot',''));
@@ -12,6 +63,8 @@ const crewMail=(()=>{
    to.value=target||'';label()
  }
  function label(){
+    $('priorityOption').hidden=to.value!=='*'||!current?.crewData?.manager||current.crewData.version!==2;
+    if($('priorityOption').hidden)$('priorityCheck').checked=false;
     send.textContent=to.value==='*'?'Send broadcast':'Send message';
     write('crewHint',to.value==='*'?'All pilots signed into ACARS or flying now. Replies are private.':'Private TELEX · Messages available for 24 hours.');
  }
@@ -36,7 +89,7 @@ const crewMail=(()=>{
     s.crewTime=Date.now();s.crewReading=true;
     if(action){s.crewWrite=true;send.disabled=body.disabled=to.disabled=true}
     try{
-      const d=await (await api('/rest/v1/rpc/mc_crew_mail',s.token,payload)).json();
+      const d=await (await api('/rest/v1/rpc/mc_crew_mail'+(s.crewData?.version===2?'_v2':''),s.token,payload)).json();
       if(current!==s||s.crewSerial!==ticket)return;
       if(d.state!=='ok'){
         const msg=({slow:'Wait five seconds between messages.',unavailable:'Recipient no longer available.',invalid:'Check your recipient and message.'})[d.state]||'Crew mail unavailable.';
@@ -44,7 +97,7 @@ const crewMail=(()=>{
       }
       const changed=JSON.stringify(d.messages)!==JSON.stringify(s.crewData?.messages);
       const refreshList=!s.crewData||changed||d.manager!==s.crewData.manager||JSON.stringify(d.online)!==JSON.stringify(s.crewData.online);
-      s.crewData=d;
+      crewAlerts.notify(s,'crewSoundIds',d.messages);s.crewData=d;
       const target=to.value||s.crewTarget||'';
       if(refreshList||s.crewTarget)directory(s,target);
       if((refreshList||s.crewTarget)&&(to.value!==target||s.crewTarget)){body.value=s.crewDrafts?.get(to.value)||'';s.crewTarget=null}
@@ -61,15 +114,18 @@ const crewMail=(()=>{
  }
  form.onsubmit=e=>{
    e.preventDefault();if(!to.value||!body.value.trim())return;
-   if(to.value==='*'&&!confirm('Send this broadcast to every online ACARS pilot except yourself?'))return;
-   sync(true,{p_to:to.value,p_body:body.value.trim()})
+   const urgent=to.value==='*'&&$('priorityCheck').checked;
+   if(to.value==='*'&&!confirm((urgent?'PRIORITY · ':'')+'Send this broadcast to every online ACARS pilot except yourself?'))return;
+   sync(true,{p_to:to.value,p_body:body.value.trim(),...(urgent?{p_priority:true}:{})})
  };
  function card(node,m){
    const line=(tag,t)=>{const el=document.createElement(tag);el.textContent=t;node.append(el);return el};
    const label=m.broadcast?(m.out?'TO ALL ONLINE PILOTS':'MANAGEMENT BROADCAST / '+m.sender):m.out?'TO '+m.recipient:'FROM '+m.sender;
-   line('div',label+' · '+timeLabel(m.time)).className='dlLine';
+   if(m.priority)node.classList.add('urgent');
+   if(!m.out&&!m.seen&&!m.ack)node.dataset.unseen=m.id;
+   line('div',(m.priority?'PRIORITY / ':'')+label+' · '+timeLabel(m.time)).className='dlLine';
    line('p',m.body);
-   if(m.out)line('small',m.confirmed+' / '+m.total+' acknowledged');
+   if(m.out)line('small',(m.views==null?'':m.views+' / '+m.total+' read · ')+m.confirmed+' / '+m.total+' acknowledged');
    else{
       if(m.ack)line('small','Acknowledged');
       else line('button','Acknowledge').onclick=()=>sync(true,{p_ack:m.id});

@@ -151,12 +151,12 @@ function stations(s){
 function mailbox(s){
     datalink.update(s);
     const air=[...(s.airMail||[]),...(s.crewMessages||[]).map(m=>({...m,acknowledged:m.ack}))];
-    const messages=[...(s.messages||[]).filter(m=>s.sent?!m.auto:m.kind!=='management'),...air.filter(m=>m.out===!!s.sent)].sort((a,b)=>b.time-a.time);
+    const messages=[...(s.messages||[]).filter(m=>s.sent?!m.auto:m.kind!=='management'),...air.filter(m=>m.out===!!s.sent)].sort((a,b)=>Number(!!(b.priority&&!b.out&&!b.ack))-Number(!!(a.priority&&!a.out&&!a.ack))||b.time-a.time);
     const unread=(s.messages||[]).filter(m=>m.reports&&!m.read).length+air.filter(m=>!m.out&&!m.acknowledged).length;
     write('dlUnread',unread+' unread');$('unread').hidden=!unread;write('unread',unread);
 
     $('mailAlert').hidden=!unread;
-    write('mailAlert',unread?'TELEX · '+unread+' unread':'');
+    write('mailAlert',unread?(air.some(m=>m.priority&&!m.out&&!m.ack)?'PRIORITY · ':'TELEX · ')+unread+' unread':'');
     $('inboxTab').setAttribute('aria-pressed',String(!s.sent));
     $('sentTab').setAttribute('aria-pressed',String(!!s.sent));
     write('mail','');
@@ -183,6 +183,7 @@ function mailbox(s){
             }
         }
     }
+    crewAlerts.observe(s);
     if(!messages.length&&(s.sent||(!s.release&&!s.noticeText)))add('mail','p',s.sent?'No downlinks sent this session.':'No messages received yet.');
 }
 async function requestWeather(telex,report='metar',station){
