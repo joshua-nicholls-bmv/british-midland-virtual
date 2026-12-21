@@ -6,11 +6,11 @@
 
 <div id="message" role="status" aria-live="polite"></div>
 <section id="eng40" aria-label="British Midland Engineering"><button id="refresh">Refresh</button></section>
-<div id="jobs41"><section class="panel"><div class="panel-header"><div><span class="panel-kicker">TECHNICAL RESPONSE</span><h3>Create a dispatch job</h3></div></div><form id="createForm" class="dispatch-form">
+<div id="jobs41"><section class="panel"><div class="panel-header"><div><span class="panel-kicker">TECHNICAL RESPONSE</span><h3>Mobile Engineering · Create support job</h3></div></div><form id="createForm" class="dispatch-form">
 <label>Grounded aircraft<select id="grounded" required></select></label><label>Support aircraft<select id="support" required></select></label><label>Departure (IATA or ICAO)<input id="departure" required pattern="[A-Za-z]{3,4}" maxlength="4"></label>
 <label class="wide">Pilot briefing<textarea id="briefing" required maxlength="1500" rows="3" placeholder="Describe the response required. Pilots will see this briefing in ACARS."></textarea></label>
 <p class="wide muted">Destination comes from the grounded aircraft’s recorded location. Support aircraft must be CURRENT, AVAILABLE and in the TECH_OPS fleet. Open jobs reserve the support aircraft within this job board.</p>
 <button type="submit">CREATE JOB</button></form></section>
 <section class="panel"><div class="panel-header"><div><span class="panel-kicker">BMA100S–BMA199S</span><h3>Dispatch jobs</h3></div></div><div id="jobs" class="job-list"></div></section>
 <p class="muted">Manage the Tech Ops roster in ACARS under Management → Pilot admin.</p><p class="muted">Completing a dispatch job does not release the grounded aircraft. Return to service remains a separate management decision.</p></div><footer class="page-footer"><a href="/privacy/">Privacy Policy</a></footer></main>
-<script src="/management/engineering43.js?v=1"></script><script src="/management/dispatch.js?v=41"></script></body></html>
+<script src="/management/engineering44.js?v=1"></script><script src="/management/dispatch.js?v=41"></script></body></html>
