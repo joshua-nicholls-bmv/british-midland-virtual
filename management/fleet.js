@@ -36,6 +36,14 @@
     function pirepLink(id) {
         return id == null ? 'None' : `<a href="/management/pirep/?id=${encodeURIComponent(id)}">PIREP #${escape(id)}</a>`;
     }
+    let defects41=[],has41=false;
+    function engineeringLink(reg){
+        const count=defects41.filter(d=>d.reg===reg).length;
+        const a=document.createElement('a');a.href='/management/engineering/?aircraft='+encodeURIComponent(reg);
+        a.className='fleet-button link41'+(count?' alerts41':'');a.textContent=count?count+' open '+(count===1?'advisory':'advisories')+' · Engineering →':'Engineering record →';
+        if(!has41)a.title='Advisory status unavailable';
+        return a.outerHTML
+    }
     function render() {
         const current = fleet.filter(r => r.lifecycle_status === 'CURRENT');
         $('currentCount').textContent = current.length;
@@ -52,9 +60,9 @@
             <div class="badges">${badge(row.lifecycle_status)}${badge(row.operational_status)}</div></div>
             ${row.tech_hold_reason || canRelease(row) ? `<div class="tech-details"><p class="reason">${escape(row.tech_hold_reason || 'No technical hold reason recorded.')}</p><p>Placed: ${escape(date(row.tech_hold_at))} · By: ${escape(row.tech_hold_by || 'Not recorded')}</p><p>${pirepLink(row.tech_hold_pirep_id)}</p></div>` : ''}
             ${row.returned_to_service_at ? `<p class="muted">Last released: ${escape(date(row.returned_to_service_at))} · ${escape(row.returned_to_service_by || 'Not recorded')}</p>` : ''}
-            <div class="aircraft-actions">${canHold(row) ? `<button class="fleet-button danger" data-action="hold" data-reg="${escape(row.registration)}">PLACE ON TECH HOLD</button>` : ''}
+            <div class="aircraft-actions">${engineeringLink(row.registration)}${canHold(row) ? `<button class="fleet-button danger" data-action="hold" data-reg="${escape(row.registration)}">PLACE ON TECH HOLD</button>` : ''}
             ${canRelease(row) ? `<button class="fleet-button primary" data-action="release" data-reg="${escape(row.registration)}">RETURN TO SERVICE</button>` : ''}
-            <button class="fleet-button" data-tech-record="${escape(row.registration)}">TECHNICAL LOG</button><button class="fleet-button" data-action="history" data-reg="${escape(row.registration)}">HOLD HISTORY</button></div></article>`).join('')
+            <button class="fleet-button" data-action="history" data-reg="${escape(row.registration)}">HOLD HISTORY</button></div></article>`).join('')
             : '<p class="empty-state">No aircraft match these filters.</p>';
     }
     async function loadFleet() {
@@ -73,6 +81,18 @@
                 if (!data || data.length < 500) break;
             }
             fleet = rows;
+            has41=false;defects41=[];
+            const indicator=$('incidentCount41');
+            if(indicator)indicator.hidden=true;
+            client.rpc('bmg_engineering_console',{p_action:'board',p_data:{}}).then(({data,error})=>{
+                if(error||!data||fleet!==rows)return;
+                has41=true;defects41=data.cases||[];
+                if(indicator){indicator.textContent=defects41.length;indicator.hidden=false;indicator.title='Open engineering advisories'}
+                render()
+            }).catch(()=>{});
+            const reg=new URLSearchParams(location.search).get('aircraft');
+            if(reg&&!loadFleet.opened){loadFleet.opened=true;$('searchInput').value=reg;$('lifecycleFilter').value='';requestAnimationFrame(()=>$('searchInput').scrollIntoView({block:'center'}))}
+
             render();
             $('updatedAt').textContent = `UPDATED ${date(new Date().toISOString())}`;
             return true;
@@ -191,7 +211,6 @@
             await authorise();
             $('authGate').classList.add('hidden');
             $('dashboardApp').classList.remove('hidden');
-            if(window.startEngineering)queueMicrotask(()=>window.startEngineering(client,false));
             await loadFleet();
         } catch (error) { $('authMessage').textContent = error.message || 'Unable to verify access. Please sign in again.'; }
     })();

@@ -24,9 +24,9 @@
   await authorise();
   const results=await Promise.all([client.from('tech_ops_jobs').select('*').order('created_at',{ascending:false}).limit(500),client.from('fleet').select('registration,aircraft_type,fleet_class,operational_status,current_location').eq('lifecycle_status','CURRENT')]);
   for(const r of results)if(r.error)throw r.error;
-  jobs=results[0].data||[];fleet=results[1].data||[];render();
+  jobs=results[0].data||[];fleet=results[1].data||[];render();document.dispatchEvent(new Event('jobs41'));
  }
- async function run(action){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await action();}catch(e){tell(e.message||'Request failed. Refresh to check the latest job state.');}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);}}
+ async function run(action){if(busy)return;busy=true;document.querySelectorAll('#jobs41 button,#refresh,#signOutButton').forEach(b=>b.disabled=true);try{await action();}catch(e){tell(e.message||'Request failed. Refresh to check the latest job state.');}finally{busy=false;document.querySelectorAll('#jobs41 button,#refresh,#signOutButton').forEach(b=>b.disabled=false);}}
  $('support').addEventListener('change',()=>{const r=fleet.find(r=>r.registration===$('support').value);$('departure').value=r?.current_location||'';});
  $('createForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{await rpc('tech_ops_create_job',{p_grounded_registration:$('grounded').value,p_support_registration:$('support').value,p_departure:$('departure').value,p_briefing:$('briefing').value});$('createForm').reset();tell('Job available in ACARS under Flight purpose → Tech Ops.');await load();});});
  $('jobs').addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;run(async()=>{
@@ -37,6 +37,6 @@
  $('refresh').addEventListener('click',()=>run(load));
  $('signOutButton').addEventListener('click',()=>run(async()=>{const {error}=await client.auth.signOut();if(error)throw error;window.location.replace('/management/');}));
  client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')window.location.replace('/management/');});
- load().then(()=>{$('authGate').classList.add('hidden');$('dispatchApp').classList.remove('hidden');if(window.startEngineering)queueMicrotask(()=>window.startEngineering(client,true));}).catch(e=>{$('authMessage').textContent=e.message;});
+ load().then(()=>{$('authGate').classList.add('hidden');$('dispatchApp').classList.remove('hidden');if(window.startEngineering)queueMicrotask(()=>window.startEngineering(client,()=>jobs));}).catch(e=>{$('authMessage').textContent=e.message;});
 })();
 
