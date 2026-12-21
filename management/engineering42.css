@@ -1,0 +1,13 @@
+#eng40 .engTabs,#eng40 .bases42{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:8px}
+#eng40 .engTabs button{white-space:normal;height:auto;line-height:1.2;min-height:46px;padding:8px}
+#eng40 .bases42{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+#eng40 .bases42>div,#eng40 .summary42{padding:18px;border-radius:12px;background:#eef4fa;border:1px solid #dae4ef}
+#eng40 .bases42 strong{display:block;font-size:18px}
+#eng40 .bases42 span{font-size:13px;color:#425970}
+#eng40 .summary42{margin:16px 0;border-left:4px solid #cf2135}
+#eng40 .summary42 h3{margin-top:0}
+#eng40 .check42 progress{display:block;width:100%;height:7px;accent-color:#156897;margin:0 0 12px}
+#eng40 .check42[data-stage=Approaching] progress{accent-color:#ae640b}
+#eng40 .check42:is([data-stage=Due],[data-stage=Overdue]) progress{accent-color:#c91836}
+#eng40 .plan42 .engRow label{min-width:0;flex:1 1 165px}
+@media(max-width:980px){#eng40 .engTabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
