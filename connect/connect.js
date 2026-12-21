@@ -76,7 +76,7 @@ function closeDoc(){
 function lock(message){
     const old=current;
     if(old)link(old,'disconnect').catch(()=>{});
-    watchBoard.leave(old);dispatchDesk.clear();current=null;
+    companyOps.clear();watchBoard.leave(old);dispatchDesk.clear();current=null;
     crewMail.clear();crewRoom.clear();datalink.clear();flightMail.clear();hub.clear();
     radioPanel.reset();progressPanelUI.reset();arrivalDesk.reset();flightDeck.reset();
     resetOps();
@@ -105,7 +105,7 @@ $('login').onsubmit=async e=>{
         const token=session.access_token,uid=session.user.id;
         const [p]=await (await api('/rest/v1/pilots?select=pilot_id,nickname,status&id=eq.'+encodeURIComponent(uid)+'&limit=1',token)).json();
         if(p?.pilot_id?.toLowerCase()!==pilot||p.status?.toLowerCase()!=='active')throw Error();
-        current={uid,token,pilot:p.pilot_id};
+        current={uid,token,pilot:p.pilot_id,firstName:p.nickname?.split(' ')[0]};
         scheduleSession(current,session);
         $('login').reset();
         $('gate').hidden=true;
@@ -129,7 +129,7 @@ function render(s){
     const plan=null;
     const b=s.release?.briefing;
     const f=fresh?live:b?{departure:b.Departure,arrival:b.Arrival,flight_number:b.Flight,registration:b.Registration,aircraft:b.Aircraft}:plan;
-    duty.render(s,fresh,plan,uk);if(s.opsDesk)dispatchDesk.arrival(s,s.opsDesk.receipt);
+    duty.render(s,fresh,plan,uk);companyOps.dutyLine(s);if(s.opsDesk)dispatchDesk.arrival(s,s.opsDesk.receipt);
     const dep=f?.departure||next?.Departure,arr=f?.arrival||next?.Arrival;
     write('status',s.problem?'Some data unavailable':s.checked?'Checked '+s.checked+' UTC':'Checking ACARS…');
     write('source',fresh?'Live · '+live.flight_phase:b?'Company release · '+new Date(s.release.issued_at).toISOString().slice(11,16)+' UTC':plan?'Last filed plan · '+new Date(plan.filed_at).toISOString().slice(11,16)+' UTC':next?'Next rostered flight · '+when(next)+' UK':'Midland Connect');
@@ -197,7 +197,7 @@ async function refresh(full=false){
     s.busy=false;
     $('refresh').disabled=false;
     render(s);dispatchDesk.sync();hub.sync();flightMail.sync();crewMail.sync();
-    movingMap.update();arrivalDesk.sync();progressPanelUI.render();if(!$("home").hidden&&s.live)progressPanelUI.enter();
+    movingMap.update();arrivalDesk.sync();progressPanelUI.render();companyOps.sync();if(!$("home").hidden&&s.live)progressPanelUI.enter();
     getRelease(true);
 }
 $('refresh').onclick=()=>{crewRoom.update(true);refresh(true);};

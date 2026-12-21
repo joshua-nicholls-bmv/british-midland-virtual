@@ -164,7 +164,7 @@ const arrivalDesk=(()=>{
     }
     const a=parse(prior),b=parse(obs.raw)
     const changes=Object.keys(b).filter(k=>a[k]&&b[k]&&a[k]!==b[k]).map(k=>k+' '+a[k]+' → '+b[k])
-    const warnings=flags(prior,obs.raw);
+    const warnings=flags(prior,obs.raw);t.wxRisk=warnings.length>0;
     changes.unshift(...warnings);
     if(!changes.length)return
     if(warnings.length)changes.push(alternate(t));

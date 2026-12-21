@@ -105,11 +105,11 @@ const dispatchDesk=(()=>{
       write('deskStatus','Dispatch unavailable. Refresh before retrying.');write('deskFleet','');write('deskQueue','')
    }finally{if(current===s&&seq===s.opsSeq){input.readOnly=false;s.opsReading=s.opsWrite=false;$('deskSend').disabled=false}}
  }
- async function transmit(s,body){
+ async function transmit(s,body,category){
     let ref=null,discord=false;
     if(!s.noDesk){
       try{
-        const d=await call(s,{p_action:'open',p_body:body,p_category:$('msgType').value||'company'});
+        const d=await call(s,{p_action:'open',p_body:body,p_category:category||$('msgType').value||'company'});
         if(d.state!=='ok')throw Error(d.state==='slow'?'429':'failed');
         ref=d.reference;
       }catch(e){if(e.message!=='404')throw e}

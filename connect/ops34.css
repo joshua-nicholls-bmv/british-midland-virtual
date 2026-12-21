@@ -1,0 +1,37 @@
+body:not(.day){--bg:#07121f;--panel:#102238;--ink:#e6edf7;--muted:#adc1d6;--line:#304761;--link:#96d8fa;color-scheme:dark;background:var(--bg);color:var(--ink)}
+body.day{--bg:#e0e8f0;--panel:#f8fafc;--ink:#112b43;--line:#bfcfde;--muted:#435e77;--link:#0d5485;color-scheme:light;background:var(--bg)}
+#app{font-family:"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;line-height:1.45}
+#app :is(h1,h2,h3){letter-spacing:-.025em;line-height:1.18;text-wrap:balance}
+#app section h2{font-size:clamp(1.25rem,2.3vw,1.8rem)}
+#app section :is(button,select,input:not([type=checkbox])){min-height:44px}
+#app section :is(button,summary){touch-action:manipulation;cursor:pointer}
+#app section button{border-radius:10px;font-weight:600}
+#app :focus-visible{outline:3px solid var(--link);outline-offset:3px}
+#app section :is(input,textarea,select):not([type=checkbox]){background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px;font-size:1rem;max-width:100%;box-sizing:border-box}
+#app section :is(article,.opsModule,.dlBox){background-color:var(--panel);border-color:var(--line);border-radius:14px}
+#app #mail .urgent,#app #boardPosts .urgent,#app #deskPanel [data-tone=alarm]{border-left:5px solid #f33d52}
+#app #deskPanel [data-tone=wait]{border-left-color:#edac46}
+#app #deskPanel [data-tone=dispatch]{border-left-color:#18ac91}
+#app .opsModule{padding:0 16px;border:1px solid var(--line);margin:12px 0;min-width:0;overflow-wrap:anywhere}
+#app .opsModule summary{font-weight:700;padding:14px 0}
+#app .opsModule[open]{padding-bottom:16px}
+#app .opsModule :is(label,small){display:block;margin:8px 0}
+#app .opsModule :is(button,input[type=checkbox]){margin:4px 6px 4px 0}
+#app .opsModule input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+#app .opsModule textarea,#app #postForm :is(input:not([type=checkbox]),select){width:100%}
+#app .opsModule .row{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+#app #boardPosts,#diversionResults,#postPeople{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px}
+#app .opsModule article{margin:0;min-width:0;padding:14px;background:var(--bg);white-space:normal;border:1px solid var(--line)}
+#app .opsModule article p{white-space:pre-wrap;font-size:.94rem}
+#app .opsModule article small{letter-spacing:.02em}
+.groupHistory,#postPeople{max-height:300px;overflow:auto}
+#app .groupHistory strong{font-size:.8rem;color:var(--muted)}
+#app #companyFlag,#app .kWelcome{display:flex;align-items:center;gap:14px;border:1px solid #315478;border-left:4px solid #f13b4c;border-radius:14px;background:linear-gradient(110deg,#0b233c,#143c60);color:#f0f6ff;padding:12px 18px;margin:12px 0;overflow-wrap:anywhere}
+#app #companyFlag[hidden],#app #showPost[hidden],#app #companyBoard[hidden],#app #postForm[hidden],#app #postChoose[hidden],#app #postManager[hidden]{display:none}
+#app .kWelcome img{align-self:end;object-fit:contain;margin-bottom:-12px}
+#app .kWelcome small{color:#b7dafa;font-size:.75rem;letter-spacing:.11em}
+#app .kWelcome p{margin:4px 0;color:inherit;font-weight:600}
+#app #companyFlag{max-width:100%;text-align:left}
+#app .opsModule :is(select,button){max-width:100%}
+@media(min-width:741px) and (max-width:1120px){#app .deskColumns,#app #boardPosts,#app .dlLayout{grid-template-columns:1fr}#app #watchSummary{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:740px){#app .opsModule{padding-inline:11px}#app .kWelcome{padding-inline:12px}#app .kWelcome img{width:52px}#app #postPeople{grid-template-columns:1fr}#app #deskPanel .row button{flex:1 1 auto}}

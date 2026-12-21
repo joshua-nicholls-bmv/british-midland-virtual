@@ -59,13 +59,13 @@ const watchBoard=(()=>{
  }
  function flight(card,f){
     const tone=f.phase==='GO-AROUND'?'alarm':f.phase==='DESCENT'||f.phase==='APPROACH'?'dispatch':phaseKey(f.phase);
-    card.dataset.tone=tone;badge(card,f.phase||'Tracking',tone)
+    const flags=companyOps.flags(f);card.dataset.tone=flags.length?'alarm':tone;badge(card,f.phase||'Tracking',tone);for(const flag of flags)badge(card,flag,'alarm')
  }
  function summary(s){
     state(s);
     const d=s.opsDesk,open=d.requests.filter(q=>!q.closed),unclaimed=open.filter(q=>!q.handler);
     const flights=d.flights.filter(f=>Math.abs(Date.now()-Date.parse(f.stamp))<120000);
-    const alerts=[];
+    const alerts=[];for(const f of flights)for(const flag of companyOps.flags(f))alerts.push(f.flight+' · '+flag);
     for(const q of open){
        if(['divert','support','delay'].includes(q.type)||!q.handler&&age(q)>=5)
         alerts.push((q.flight||q.pilot)+' · '+({divert:'Diversion report',support:'Assistance requested',delay:'Delay reported'}[q.type]||'Waiting for dispatch')+' · '+(q.handler||'unclaimed')+' · '+age(q)+' min')
