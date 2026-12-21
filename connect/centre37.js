@@ -81,16 +81,16 @@ const centre37=(()=>{
  function phase(s){
   if(!s||current!==s)return;
   const r=s.reports37?.[0],age=Date.now()-Date.parse(r?.submitted_at);
-  const flying=s.live&&Math.abs(Date.now()-Date.parse(s.live.last_heartbeat))<120000;
-  const post=!flying&&age>=0&&age<7200000&&(!s.release?.briefing||Date.parse(s.release.issued_at)<=Date.parse(r.submitted_at));
+  const flying=s.live&&Date.now()-Date.parse(s.live.last_heartbeat)>=-30000&&Date.now()-Date.parse(s.live.last_heartbeat)<120000;
+  const post=!s.live&&!s.liveError&&!flying&&age>=0&&age<7200000&&(!s.release?.briefing||Date.parse(s.release.issued_at)<=Date.parse(r.submitted_at));
   const state=flying?'air':post?'post':s.release?.briefing?'prep':'rest';
   $('lounge').dataset.state=state;
   if(post){
    write('welcomeDate','Post flight · '+stamp(r.submitted_at));write('pilotLine',label(r));write('openDuty','Read debrief →');$('openDuty').onclick=()=>report(r);
    write('flightLabel','Latest flight');write('nextRoute',r.departure+' → '+r.arrival);write('nextInfo',dur(r.block_minutes)+' block · '+(r.flight_score??'—')+'/100')
   }
-  const actions=$('actions37');if(actions.childElementCount&&actions.dataset.mode===state)return;actions.dataset.mode=state;actions.replaceChildren();
-  for(const [name,page] of ({air:[['Messages','telex'],['Flight progress','flight'],['Dispatch','briefing']],post:[['My logbook','ledger'],['Next duty','roster']],prep:[['My Duty','home'],['Messages','telex'],['Checklists','library']],rest:[['Plan my week','roster'],['My logbook','ledger'],['Company Centre','crew']]})[state])btn(actions,name,()=>view(page))
+  unified38.paint(s,state,r);const actions=$('actions37');if(actions.childElementCount&&actions.dataset.mode===state)return;actions.dataset.mode=state;actions.replaceChildren();
+  for(const [name,page] of ({air:[['Messages','telex'],['Station weather','wx'],['Dispatch','briefing']],post:[['My logbook','ledger'],['Next duty','roster']],prep:[['Station weather','wx'],['Messages','telex'],['Checklists','library']],rest:[['Plan my week','roster'],['My logbook','ledger'],['Company Centre','crew']]})[state])btn(actions,name,()=>view(page))
  }
  function rank(s){
   const r=s.rank37,g=s.goals37?.find(v=>v.rank===r);

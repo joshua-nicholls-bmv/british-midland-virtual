@@ -26,7 +26,7 @@ const pilotHome=(()=>{
  }
  function paint(s){
    if(!s||s!==current)return;
-   const now=Date.now(),live=s.live&&Math.abs(now-Date.parse(s.live.last_heartbeat))<120000?s.live:null,b=s.release?.briefing;
+   const now=Date.now(),live=s.live&&now-Date.parse(s.live.last_heartbeat)>=-30000&&now-Date.parse(s.live.last_heartbeat)<120000?s.live:null,b=s.release?.briefing;
    const leg=s.nextDuty;
    write('welcomeDate',(live?'On duty':b?'Flight preparation':'Off duty')+'   /   '+day.format(now));
    write('helloPilot','Welcome back, '+(s.firstName||s.pilot));
@@ -75,7 +75,7 @@ const pilotHome=(()=>{
    for(const e of upcoming){const p=add('frontEvents','p','');node(p,'strong',e.title);node(p,'span',stamp.format(Date.parse(e.starts_at))+' UK · '+[e.departure,e.arrival].filter(Boolean).join(' → '))}
  }
  function enter(page){
-   menu(false);$('railMore').classList.toggle('active',['roster','ledger','resources','profile','tools','crew','devices','wx','library','briefing'].includes(page));
+   menu(false);$('railMore').classList.toggle('active',['roster','ledger','resources','crew'].includes(page));
    if(page==='lounge'||page==='profile'){paint(current);stats(current);if(page==='lounge')crewRoom.update()}
  }
  return {paint,clear,events,stories,enter,stats}
