@@ -37,6 +37,6 @@
  $('refresh').addEventListener('click',()=>run(load));
  $('signOutButton').addEventListener('click',()=>run(async()=>{const {error}=await client.auth.signOut();if(error)throw error;window.location.replace('/management/');}));
  client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')window.location.replace('/management/');});
- load().then(()=>{$('authGate').classList.add('hidden');$('dispatchApp').classList.remove('hidden');}).catch(e=>{$('authMessage').textContent=e.message;});
+ load().then(()=>{$('authGate').classList.add('hidden');$('dispatchApp').classList.remove('hidden');if(window.startEngineering)queueMicrotask(()=>window.startEngineering(client,true));}).catch(e=>{$('authMessage').textContent=e.message;});
 })();
 

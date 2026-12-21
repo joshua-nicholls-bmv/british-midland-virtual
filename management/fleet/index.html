@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/management/dashboard.css">
     <link rel="stylesheet" href="/management/fleet.css?v=1">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="/management/navigation.css?v=1"><script src="/management/navigation.js?v=1" defer></script><link rel="stylesheet" href="/management/redesign.css?v=1"><script src="/management/redesign.js?v=1" defer></script></head>
+<link rel="stylesheet" href="/management/navigation.css?v=1"><script src="/management/navigation.js?v=1" defer></script><link rel="stylesheet" href="/management/redesign.css?v=1"><script src="/management/redesign.js?v=1" defer></script><link rel="stylesheet" href="/management/engineering40.css?v=1"></head>
 <body>
 <div id="authGate" class="auth-gate"><div class="auth-gate-inner">
     <div class="auth-mark">BM</div><span>OPERATIONS CONTROL</span>
@@ -33,7 +33,8 @@
             <article class="stat-card attention"><span class="stat-label">TECH HOLD / AWAITING RELEASE</span><strong id="holdCount">—</strong><small>Current aircraft requiring technical release</small></article>
             <article class="stat-card"><span class="stat-label">OTHER UNAVAILABLE</span><strong id="otherCount">—</strong><small>Current aircraft in other unavailable states</small></article>
         </section>
-        <section class="panel">
+        <section id="eng40" aria-label="British Midland Engineering"></section>
+<section class="panel">
             <div class="panel-header"><div><span class="panel-kicker">TECHNICAL OPERATIONS</span><h3>Aircraft register</h3></div><span id="updatedAt" class="panel-note">NOT YET LOADED</span></div>
             <div class="fleet-filters">
                 <label>Search aircraft<input id="searchInput" type="search" placeholder="Registration, type, name or location"></label>
@@ -62,6 +63,6 @@
     </form>
 </dialog>
 <dialog id="historyDialog" aria-labelledby="historyTitle"><h2 id="historyTitle">Technical hold history</h2><div id="historyContent"></div><div class="dialog-actions"><button id="closeHistory" class="fleet-button">CLOSE</button></div></dialog>
-<script src="/management/fleet.js?v=2"></script>
+<script src="/management/engineering40.js?v=1"></script><script src="/management/fleet.js?v=40"></script>
 </body>
 </html>

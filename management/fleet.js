@@ -54,7 +54,7 @@
             ${row.returned_to_service_at ? `<p class="muted">Last released: ${escape(date(row.returned_to_service_at))} · ${escape(row.returned_to_service_by || 'Not recorded')}</p>` : ''}
             <div class="aircraft-actions">${canHold(row) ? `<button class="fleet-button danger" data-action="hold" data-reg="${escape(row.registration)}">PLACE ON TECH HOLD</button>` : ''}
             ${canRelease(row) ? `<button class="fleet-button primary" data-action="release" data-reg="${escape(row.registration)}">RETURN TO SERVICE</button>` : ''}
-            <button class="fleet-button" data-action="history" data-reg="${escape(row.registration)}">HOLD HISTORY</button></div></article>`).join('')
+            <button class="fleet-button" data-tech-record="${escape(row.registration)}">TECHNICAL LOG</button><button class="fleet-button" data-action="history" data-reg="${escape(row.registration)}">HOLD HISTORY</button></div></article>`).join('')
             : '<p class="empty-state">No aircraft match these filters.</p>';
     }
     async function loadFleet() {
@@ -191,6 +191,7 @@
             await authorise();
             $('authGate').classList.add('hidden');
             $('dashboardApp').classList.remove('hidden');
+            if(window.startEngineering)queueMicrotask(()=>window.startEngineering(client,false));
             await loadFleet();
         } catch (error) { $('authMessage').textContent = error.message || 'Unable to verify access. Please sign in again.'; }
     })();
