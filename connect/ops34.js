@@ -143,7 +143,7 @@ const companyOps=(()=>{
         write('boardStatus',p.action==='withdraw'?'Withdrawn.':p.start?'Scheduled.':'Sent.')
       }
       const changed=JSON.stringify(s.company?.signals)!==JSON.stringify(d.signals);
-      s.company=d;render(s,d);$('showPost').hidden=!d.manager;
+      s.company=d;pilotHome.paint(s);render(s,d);$('showPost').hidden=!d.manager;
       if(changed&&s.opsDesk?.manager)dispatchDesk.redraw();
     }catch(e){
       if(s===current&&ticket===s.companySeq){if(p)write('boardStatus','Delivery unconfirmed. Check the board before retrying.');else if(s.company)write('boardStatus','Company feed delayed.')}

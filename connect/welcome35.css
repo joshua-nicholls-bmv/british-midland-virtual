@@ -1,0 +1,94 @@
+#app #mainRail{background:linear-gradient(170deg,#061f3b,#031326 85%);padding:14px 10px;gap:4px;scrollbar-width:thin}
+#app #mainRail button{margin:0;min-height:44px;font-size:.9rem;border-radius:9px;letter-spacing:.005em}
+#app #mainRail button[aria-current],#app #mainRail #railMore.active{background:#1c4468;box-shadow:inset 3px 0 #fa4353;color:white}
+#app #mainRail .railLabel{font-size:.64rem;text-transform:uppercase;font-weight:700;color:#98b4d0;letter-spacing:.15em;margin:14px 10px 5px}
+#app #mainRail button svg{vertical-align:middle}
+#app #mainRail #railMore,#app #mainRail button[hidden]{display:none}
+#app:has(#lounge:not([hidden])) #strip{display:none}
+#lounge,#resources,#profile{--pad:clamp(15px,1.8vw,25px);--gap:clamp(12px,1.25vw,20px);padding-top:4px}
+#lounge .welcomeHero{isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:center;color:white;background:#031d3b;border-radius:18px;padding:clamp(23px,3vw,46px);min-height:235px}
+.welcomeHero:before,.welcomeHero:after{content:"";position:absolute;inset:0;z-index:-1}
+.welcomeHero:before{background:url('/assets/images/news/g-bmfj-flight.png') right 45% / 73% auto no-repeat}
+.welcomeHero:after{background:linear-gradient(95deg,#031a36 23%,rgba(3,26,54,.9) 35%,rgba(3,26,54,.08) 72%),linear-gradient(0deg,#00163644,transparent)}
+#lounge .welcomeHero small{display:flex;align-items:center;gap:12px;color:#e2efff;letter-spacing:.15em;font-weight:700;font-size:.7rem}
+.welcomeHero small:before{content:"";width:27px;height:3px;background:#ff3349}
+#app #lounge h1{font-size:clamp(1.85rem,3.2vw,3.35rem);line-height:1.08;margin:15px 0 8px;color:white;letter-spacing:-.04em;overflow-wrap:anywhere}
+#lounge .welcomeHero p{color:#dfecfa;margin:0 0 20px}
+#lounge .welcomeHero>div{max-width:63%}
+#app #openDuty{background:#fff;color:#072546;border:0;padding:10px 19px}
+#app #openDuty:hover{background:#dbeeff}
+.homeGrid{display:grid;grid-template-columns:1.18fr 1fr;gap:var(--gap);margin:var(--gap) 0}
+.sideCards{display:grid;gap:var(--gap);grid-template-rows:auto 1fr}
+.homePanel,#portalLinks a{min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:var(--pad);box-shadow:var(--shade)}
+.homePanel{overflow-wrap:anywhere}
+#app .homeHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+#app .homeHead h2{margin:0;font-size:1.18rem;letter-spacing:-.02em}
+#app .homeHead button{color:var(--link);border:none;padding:3px 0;background:none;font-size:.83rem;min-height:44px;margin:-8px 0;white-space:nowrap}
+#app .homeHead button:hover{text-decoration:underline}
+#nextRoute,.record strong{font-size:clamp(1.45rem,2vw,2.15rem);letter-spacing:-.03em;line-height:1.3}
+.nextCard{background:linear-gradient(115deg,transparent 55%,#4585c717),var(--panel)}
+.record{display:grid;grid-template-columns:1.2fr 1fr;gap:8px}
+.record div+div{padding-left:18px;border-left:1px solid var(--line)}
+#app :is(.record span,#nextInfo,#frontEvents span,#quickResources span,#portalLinks span){display:block;color:var(--muted);font-size:.89rem;margin:5px 0 0}
+#app #frontNews button{width:100%;display:grid;grid-template-columns:clamp(86px,9vw,138px) 1fr;gap:16px;align-items:center;text-align:left;padding:12px 0;background:none;border:0;color:inherit;min-height:72px;border-radius:0}
+#app #frontNews button:hover strong{color:var(--link)}
+#app #frontNews button+button,#frontEvents p+p,#monthList p{border-top:1px solid var(--line)}
+#frontNews img{width:100%;aspect-ratio:1.62;object-fit:cover;border-radius:9px}
+#app #frontNews small{font-size:.69rem;display:block;color:var(--muted);letter-spacing:.06em;margin-bottom:5px}
+#frontNews strong{font-size:1rem;line-height:1.28}
+#app #bulletins p{border-left:3px solid #ef3e52;padding-left:13px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+#app :is(#frontEvents,#bulletins) p{margin:10px 0 0;font-size:.96rem}
+#frontEvents p+p,#monthList p{padding-top:10px}
+#portalLinks,#quickResources{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px}
+#app #quickResources a{background:var(--bg);padding:14px;border-radius:10px}
+#app :is(#quickResources,#portalLinks) a{text-decoration:none;color:var(--link)}
+#app :is(#quickResources,#portalLinks) a:hover{outline:1px solid var(--link)}
+@media(min-width:741px){body:not(.compact){--rail:202px}#app #mainRail button{max-width:none}#app #mainRail #goManagement{margin-top:auto;border-top:1px solid #375370}}
+@media(max-width:990px){.homeGrid{grid-template-columns:1fr 1fr}.homeLower{grid-template-columns:1fr}.record div+div{padding-left:10px}.sideCards{grid-template-columns:1fr 1fr;grid-template-rows:auto}#lounge .welcomeHero:before{background-size:auto 100%;background-position:145px center}}
+@media(max-width:740px){
+#app #mainRail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 5px calc(6px + env(safe-area-inset-bottom));gap:2px}
+#app #mainRail button,#app #mainRail #railMore{font-size:.7rem;min-width:0;min-height:51px;max-width:none;display:block;padding:5px 1px}
+#app #mainRail :is(.railLabel,button[hidden]),#app #mainRail:not(.expanded) button:not([data-page=lounge],[data-page=home],[data-page=telex],[data-page=flight],#railMore){display:none}
+#app #mainRail button[aria-current],#app #mainRail #railMore.active{box-shadow:inset 0 -3px #fa4353}
+#app #mainRail.expanded{grid-template-columns:repeat(3,minmax(0,1fr));box-shadow:0 -30px 60px #03132655;max-height:80dvh;overflow:auto;border-radius:18px 18px 0 0;gap:5px;padding:12px}
+#app #mainRail.expanded button{background-color:#123351;font-size:.8rem}
+#app #mainRail #railMore{order:99}
+#app #mainRail #railMore svg{margin:0 auto 3px}
+#lounge .welcomeHero{min-height:212px}
+#app .homeHead h2{font-size:1.04rem}
+#app #frontNews small{font-size:.62rem}
+}
+@media(max-width:580px){.homeGrid,.sideCards{grid-template-columns:1fr}#lounge .welcomeHero:before{background-size:cover;background-position:center}#lounge .welcomeHero:after{background:linear-gradient(90deg,#02162ded,#02162d77)}#lounge .welcomeHero>div{max-width:100%}#lounge .welcomeHero small{font-size:.62rem;letter-spacing:.08em}#lounge .welcomeHero{padding:20px}#app #frontNews button{gap:11px}#quickResources{grid-template-columns:1fr 1fr}#app #quickResources a{font-size:.88rem;padding:12px}#app #quickResources span{font-size:.78rem}}
+#app #lounge .welcomeHero:before{background-size:72% auto;background-position:right -8vw center}
+#app #lounge .welcomeHero:after{background:linear-gradient(90deg,#031a36 39%,#031a36b0 51%,#02193608 78%),linear-gradient(0deg,#00163644,transparent)}
+#app #lounge .welcomeHero>div{max-width:53%}
+#app:has(#lounge:not([hidden])) #who{display:none}
+#app:has(#lounge:not([hidden])) #status{margin:0 auto 0 0}
+@media(max-width:1080px){
+#app #lounge .welcomeHero:before{background-size:auto 100%;background-position:calc(50% + 19vw) center}
+#app #lounge .welcomeHero:after{background:linear-gradient(90deg,#031a36 30%,#031a36c4 50%,#001a3715 100%)}
+#app #lounge .welcomeHero>div{max-width:65%}
+#app:has(#lounge:not([hidden])) #status{display:none}
+#app:has(#lounge:not([hidden])) #who{display:block;margin-right:auto}
+}
+@media(max-width:580px){
+#app #lounge .welcomeHero{min-height:265px;padding:20px 18px 105px}
+#app #lounge .welcomeHero>div{max-width:100%}
+#app #lounge .welcomeHero:before{background-size:120% auto;background-position:0 135%}
+#app #lounge .welcomeHero:after{background:linear-gradient(180deg,#031a36 34%,#031a36ac 54%,#031a3611 85%)}
+#app #lounge .welcomeHero p{margin-bottom:12px}
+#app #lounge h1{font-size:1.65rem;margin-top:10px}
+#app #lounge #openDuty{padding:6px 12px}
+#app:has(#lounge:not([hidden])) #who{display:none}
+#app:has(#lounge:not([hidden])) #deskKey{margin-right:auto}
+#app:has(#lounge:not([hidden])) #deskKey[hidden]~#refresh{margin-left:auto}
+}
+@media(min-width:581px) and (max-width:1080px){
+#app #lounge .welcomeHero:before{background-size:cover;background-position:center;transform:translateX(26%)}
+#app #lounge .welcomeHero:after{background:linear-gradient(90deg,#031a36 27%,#031a36cd 48%,#001a3715 100%)}
+}
+@media(max-width:580px){
+#app #lounge .welcomeHero{padding-bottom:132px}
+#app #lounge .welcomeHero:before{background-size:cover;background-position:45% 50%;transform:translateY(30%)}
+#app #lounge .welcomeHero:after{background:linear-gradient(180deg,#031a36 36%,#031a36ac 56%,#031a3611 85%)}
+}

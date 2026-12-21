@@ -30,7 +30,7 @@ function view(page){
     const tool=['wx','library','devices'].includes(page);
     $('dBack').hidden=!tool;
     if(tool||page==='roster')document.querySelector('nav [data-page='+(tool?'tools':'home')+']').setAttribute('aria-current','page');
-    if(page==='crew')crewRoom.enter();
+    pilotHome.enter(page);if(page==='crew')crewRoom.enter();
     if(page!=='flight')radar.close();hub.enter(page);radioPanel.enter();progressPanelUI.enter();arrivalDesk.enter();if(page==="home")flightDeck.render();
     if(page==='briefing')getRelease();
     if(page==='flight'){movingMap.update();if(!current.release)getRelease();}
@@ -76,7 +76,7 @@ function closeDoc(){
 function lock(message){
     const old=current;
     if(old)link(old,'disconnect').catch(()=>{});
-    companyOps.clear();watchBoard.leave(old);dispatchDesk.clear();current=null;
+    pilotHome.clear();companyOps.clear();watchBoard.leave(old);dispatchDesk.clear();current=null;
     crewMail.clear();crewRoom.clear();datalink.clear();flightMail.clear();hub.clear();
     radioPanel.reset();progressPanelUI.reset();arrivalDesk.reset();flightDeck.reset();
     resetOps();
@@ -112,7 +112,7 @@ $('login').onsubmit=async e=>{
         $('app').hidden=$('exit').hidden=$('menu').hidden=false;
         render(current);
         write('who',[p.nickname,p.pilot_id].filter(Boolean).join(' · '));
-        view('home');
+        view('lounge');
         await hub.resume(current);if(current?.uid===uid)refresh(true);
     }catch{lock('Could not sign in. Check your account and connection.');}
     finally{$('submit').disabled=false;}
@@ -129,7 +129,7 @@ function render(s){
     const plan=null;
     const b=s.release?.briefing;
     const f=fresh?live:b?{departure:b.Departure,arrival:b.Arrival,flight_number:b.Flight,registration:b.Registration,aircraft:b.Aircraft}:plan;
-    duty.render(s,fresh,plan,uk);companyOps.dutyLine(s);if(s.opsDesk)dispatchDesk.arrival(s,s.opsDesk.receipt);
+    duty.render(s,fresh,plan,uk);companyOps.dutyLine(s);pilotHome.paint(s);if(s.opsDesk)dispatchDesk.arrival(s,s.opsDesk.receipt);
     const dep=f?.departure||next?.Departure,arr=f?.arrival||next?.Arrival;
     write('status',s.problem?'Some data unavailable':s.checked?'Checked '+s.checked+' UTC':'Checking ACARS…');
     write('source',fresh?'Live · '+live.flight_phase:b?'Company release · '+new Date(s.release.issued_at).toISOString().slice(11,16)+' UTC':plan?'Last filed plan · '+new Date(plan.filed_at).toISOString().slice(11,16)+' UTC':next?'Next rostered flight · '+when(next)+' UK':'Midland Connect');
@@ -200,7 +200,7 @@ async function refresh(full=false){
     movingMap.update();arrivalDesk.sync();progressPanelUI.render();companyOps.sync();if(!$("home").hidden&&s.live)progressPanelUI.enter();
     getRelease(true);
 }
-$('refresh').onclick=()=>{crewRoom.update(true);refresh(true);};
+$('refresh').onclick=()=>{crewRoom.update(true);pilotHome.stats(current,true);refresh(true);};
 document.addEventListener('visibilitychange',()=>{if(current&&!document.hidden){render(current);refresh(true);}});
 setInterval(()=>refresh(),30000);
 for(const [file,name] of documentsList.filter(([file])=>file.includes('checklist'))){

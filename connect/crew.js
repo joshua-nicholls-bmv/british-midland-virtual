@@ -54,7 +54,7 @@ const crewRoom=(()=>{
         returnTo=null;
     }
     $('crewBack').onclick=back;
-    function news(){
+    function news(){pilotHome.stories(articles,story);
         const box=$('crewNews');box.replaceChildren();
         for(const item of articles.slice(0,limit)){
             const b=el(box,'button',null,'storyTile');
@@ -69,7 +69,7 @@ const crewRoom=(()=>{
         $('crewMore').hidden=limit>=articles.length;
     }
     $('crewMore').onclick=()=>{limit+=5;news();};
-    function calendar(){
+    function calendar(){pilotHome.events(events);
         const box=$('crewEvents');
         const open=new Set([...box.querySelectorAll('details[open]')].map(d=>d.dataset.id));
         const upcoming=events.filter(e=>!e.cancelled&&Date.parse(e.starts_at)>Date.now());
@@ -161,13 +161,13 @@ const crewRoom=(()=>{
             if(id==='crewPilots')write('pilotTotal','—');
             if(id==='crewNews')$('crewMore').hidden=true;
             if(id==='crewEvents')events=[];
-            empty(id,'Unavailable right now. Tap Refresh to retry.');
+            empty(id,'Unavailable right now. Tap Refresh to retry.');write(id==='crewNews'?'frontNews':'frontEvents','Unavailable right now. Tap Refresh to retry.');
             entry.at=0;
         }finally{entry.busy=false;}
     }
     function update(force=false){
-        if(!current||document.hidden||$('crew').hidden||!$('crewReader').hidden)return;
-        online(force);
+        if(!current||document.hidden||($('crew').hidden&&$('lounge').hidden)||(!$('crew').hidden&&!$('crewReader').hidden))return;
+        if(!$('crew').hidden)online(force);
         if(events.some(e=>Date.parse(e.starts_at)<=Date.now())){
             events=events.filter(e=>Date.parse(e.starts_at)>Date.now());calendar();
         }
@@ -184,5 +184,5 @@ const crewRoom=(()=>{
     }
     setInterval(update,15000);
     document.addEventListener('visibilitychange',()=>update());
-    return {update,clear,enter(){back();update();}};
+    return {update,clear,enter(){back();if(current.watchTime>state.get('crewPilots')?.at)state.delete('crewPilots');update();}};
 })();
