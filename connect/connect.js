@@ -30,7 +30,7 @@ function view(page){
     const tool=['wx','library','devices'].includes(page);
     $('dBack').hidden=!tool;
     if(tool||page==='roster')document.querySelector('nav [data-page='+(tool?'tools':'home')+']').setAttribute('aria-current','page');
-    pilotHome.enter(page);if(page==='crew')crewRoom.enter();
+    pilotHome.enter(page);if(page==='resources')resourceDesk.enter();if(page==='crew')crewRoom.enter();
     if(page!=='flight')radar.close();hub.enter(page);radioPanel.enter();progressPanelUI.enter();arrivalDesk.enter();if(page==="home")flightDeck.render();
     if(page==='briefing')getRelease();
     if(page==='flight'){movingMap.update();if(!current.release)getRelease();}
@@ -76,7 +76,7 @@ function closeDoc(){
 function lock(message){
     const old=current;
     if(old)link(old,'disconnect').catch(()=>{});
-    pilotHome.clear();companyOps.clear();watchBoard.leave(old);dispatchDesk.clear();current=null;
+    pilotHome.clear();resourceDesk.clear();companyOps.clear();watchBoard.leave(old);dispatchDesk.clear();current=null;
     crewMail.clear();crewRoom.clear();datalink.clear();flightMail.clear();hub.clear();
     radioPanel.reset();progressPanelUI.reset();arrivalDesk.reset();flightDeck.reset();
     resetOps();

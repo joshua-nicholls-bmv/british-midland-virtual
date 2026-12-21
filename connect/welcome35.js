@@ -6,22 +6,6 @@ const pilotHome=(()=>{
  const date=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
  const duration=m=>Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';
  const node=(root,tag,text)=>{const n=document.createElement(tag);n.textContent=text;root.append(n);return n};
- const links=[
- ['Download ACARS','Latest Windows installer','https://github.com/joshua-nicholls-bmv/British-Midland-ACARS-Releases/releases/latest'],
- ['Fleet liveries','Includes the PMDG 737-800 fleet pack','/pilot-hub/liveries/'],
- ['Flight documents','SOP v1.3 · Fleet Schedules v1.2','/pilot-hub/library/'],
- ['Pilot Portal','All crew resources','/pilot-hub/'],
- ['Getting started','Set up BMAcars','/pilot-hub/bmacars-setup/'],
- ['First flight','Planning and preparation','/pilot-hub/first-flight/'],
- ['VATSIM','First flight guide','/pilot-hub/vatsim/'],
- ['SayIntentions.AI','Setup guide','/pilot-hub/sayintentions/'],
- ['Crew support','Get help from the team','/pilot-hub/support/']];
- for(const [i,[title,hint,url]] of links.entries()){
-   for(const id of i<4?['quickResources','portalLinks']:['portalLinks']){
-     const a=add(id,'a','');a.href=url;a.target='_blank';a.rel='noopener';
-     node(a,'strong',title+' ↗');node(a,'span',hint)
-   }
- }
  function menu(on){
    const nav=$('mainRail');nav.classList.toggle('expanded',on);
    $('railMore').setAttribute('aria-expanded',String(on));$('railMore').lastChild.textContent=on?'Close':'More'
