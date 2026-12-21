@@ -1,0 +1,33 @@
+#app #mainRail{overflow-y:auto}
+#app :is(#actions37,#recent37,.fields37,#days37,.tiles37,#grid37,.strip37){display:flex;gap:10px;flex-wrap:wrap}
+#actions37,.strip37,#rank37,#recent37,#notice37,#days37,.fields37,#edit37:not(:empty){margin:14px 0}
+#app :is(.strip37,#recent37,#actions37) button{flex:1 1 170px}
+#app :is(#ledger,#roster,.strip37,#recent37,#actions37,#notice37) button,#app .join37{border:1px solid var(--line);background:var(--panel);color:var(--link);padding:12px 15px;border-radius:11px;min-height:44px;text-align:left;overflow-wrap:anywhere}
+#app :is(#ledger,#roster,.strip37,#recent37,#actions37,#notice37) button:hover{outline:1px solid var(--link)}
+#app #roster :is(#make37,#send37),#app #notice37 button,#app .join37{background:#123a61;color:white}
+#app #roster button:disabled{opacity:.6}
+#app #send37:not(:disabled){background:#bc192d}
+#app #lounge[data-state=air] .welcomeHero{border-bottom:4px solid #45bfa0}
+#app #lounge[data-state=prep] .welcomeHero{border-bottom:4px solid #e3b359}
+#app #lounge[data-state=post] .welcomeHero{border-bottom:4px solid #84baff}
+#rank37 progress,.tiles37 progress{display:block;width:100%;accent-color:#3296c0;margin-top:8px}
+#app .tiles37,#app .fields37{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.tiles37>div,#grid37>div,#notice37:not(:empty){background:var(--panel);border:1px solid var(--line);padding:16px;border-radius:14px;overflow-wrap:anywhere}
+#notice37:not(:empty){border-left:4px solid #ee354a}
+#app #grid37,#app #days37{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+#app #grid37>div{padding:8px;min-width:0}
+#grid37>div:first-child{border-top:4px solid #ee354a}
+#app #grid37 button{padding:10px 6px;font-size:.85rem;background:var(--bg)}
+#days37 label,#edit37 label{cursor:pointer;display:flex;align-items:center;gap:6px;min-height:46px}
+#days37 label{justify-content:center;background:var(--bg);border-radius:9px;font-size:.9rem}
+#days37 label:has(:checked){background:#133d63;color:white}
+#app #roster input[type=checkbox]{width:20px;height:20px;accent-color:#e4394d}
+#app #roster :is(select,input:not([type=checkbox])){display:block;width:100%;min-width:0}
+#app #roster #max37{padding:0}
+#app #rows37>button,#app #grid37 button{width:100%;display:block;margin-top:8px}
+#rows37 small,.tiles37 strong,#grid37 :is(strong,small){display:block;margin:6px 0}
+#rows37 small,.tiles37 small{color:var(--muted)}
+#app #ledger :is(input,select){width:100%;margin:6px 0}
+#app #roster #edit37 button{margin:8px 6px 0 0}
+@media(max-width:1190px){#app #grid37,#app #days37{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:650px){#app #grid37,#app #days37{grid-template-columns:repeat(2,minmax(0,1fr))}#app #planner37>button{width:100%;margin:4px 0}#app :is(.strip37,#actions37) button{flex:1 1 115px}}

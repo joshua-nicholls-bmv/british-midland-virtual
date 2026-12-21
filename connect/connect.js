@@ -29,8 +29,8 @@ function view(page){
     }
     const tool=['wx','library','devices'].includes(page);
     $('dBack').hidden=!tool;
-    if(tool||page==='roster')document.querySelector('nav [data-page='+(tool?'tools':'home')+']').setAttribute('aria-current','page');
-    pilotHome.enter(page);if(page==='resources')resourceDesk.enter();if(page==='crew')crewRoom.enter();
+    if(tool)document.querySelector('nav [data-page='+(tool?'tools':'home')+']').setAttribute('aria-current','page');
+    pilotHome.enter(page);if(page==='roster')week37.enter();if(page==='ledger')centre37.load(current);if(page==='resources')resourceDesk.enter();if(page==='crew')crewRoom.enter();
     if(page!=='flight')radar.close();hub.enter(page);radioPanel.enter();progressPanelUI.enter();arrivalDesk.enter();if(page==="home")flightDeck.render();
     if(page==='briefing')getRelease();
     if(page==='flight'){movingMap.update();if(!current.release)getRelease();}
@@ -76,7 +76,7 @@ function closeDoc(){
 function lock(message){
     const old=current;
     if(old)link(old,'disconnect').catch(()=>{});
-    pilotHome.clear();resourceDesk.clear();companyOps.clear();watchBoard.leave(old);dispatchDesk.clear();current=null;
+    centre37.clear();pilotHome.clear();resourceDesk.clear();companyOps.clear();watchBoard.leave(old);dispatchDesk.clear();current=null;
     crewMail.clear();crewRoom.clear();datalink.clear();flightMail.clear();hub.clear();
     radioPanel.reset();progressPanelUI.reset();arrivalDesk.reset();flightDeck.reset();
     resetOps();
@@ -179,7 +179,7 @@ async function refresh(full=false){
         query('acars_operations_notice?id=eq.1&select=body,published_at'));
     const [active,rosters,notices]=await Promise.all(tasks);
     if(s!==current)return;
-    s.live=active?.[0];s.liveError=!active;
+    const wasLive=s.live;s.live=active?.[0];if(wasLive&&active&&!s.live)centre37.load(s,true);if(!s.live&&!$('lounge').hidden)centre37.load(s);s.liveError=!active;
     if(tasks.length>1){
         s.loaded=Date.now();
         s.partial=!rosters||!notices;
@@ -189,8 +189,8 @@ async function refresh(full=false){
         write('legs',!rosters?'Roster unavailable':rosters[0]?.sharing_enabled===false?'Sharing is disabled in ACARS.':s.legs.length?'':'No synced flights.');
         for(const l of s.legs)add('legs','div',[when(l),l.Flight,l.Departure+' – '+l.Arrival,l.Status].join('   ·   ')).className='row';
         const n=notices?.[0];
-        s.noticeText=n?.body&&Date.now()-Date.parse(n.published_at)<14*86400000?n.body:'';
-        write('notice',!notices?'Notice unavailable':n?.body&&Date.now()-Date.parse(n.published_at)<14*86400000?n.body:'No current notice.');
+        s.published37=n?.published_at;s.noticeText=n?.body&&Date.now()-Date.parse(n.published_at)<14*86400000?n.body:'';
+        centre37.notice(s);write('notice',!notices?'Notice unavailable':n?.body&&Date.now()-Date.parse(n.published_at)<14*86400000?n.body:'No current notice.');
     }
     s.problem=s.partial||s.liveError;
     s.checked=new Date().toISOString().slice(11,16);
@@ -200,7 +200,7 @@ async function refresh(full=false){
     movingMap.update();arrivalDesk.sync();progressPanelUI.render();companyOps.sync();if(!$("home").hidden&&s.live)progressPanelUI.enter();
     getRelease(true);
 }
-$('refresh').onclick=()=>{crewRoom.update(true);pilotHome.stats(current,true);refresh(true);};
+$('refresh').onclick=()=>{if(!$('roster').hidden&&week37.canRefresh())week37.enter(true);crewRoom.update(true);pilotHome.stats(current,true);refresh(true);};
 document.addEventListener('visibilitychange',()=>{if(current&&!document.hidden){render(current);refresh(true);}});
 setInterval(()=>refresh(),30000);
 for(const [file,name] of documentsList.filter(([file])=>file.includes('checklist'))){

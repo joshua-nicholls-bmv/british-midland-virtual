@@ -84,7 +84,7 @@ const crewRoom=(()=>{
             el(summary,'span',[route,e.aircraft].filter(Boolean).join(' · '));
             el(details,'p',e.description||'No further details published.');
         }
-        if(!upcoming.length)empty('crewEvents','No upcoming events scheduled.');
+        if(current){current.events37=upcoming;centre37.events(current)}if(!upcoming.length)empty('crewEvents','No upcoming events scheduled.');
     }
     let roster=[],filter='all',availability='';
     const key=f=>String(f.pilot_id||f.flight_id||'').trim().toUpperCase();
@@ -112,7 +112,7 @@ const crewRoom=(()=>{
             pilots.set(key(f),{...f,flying:true});
         }
         for(const p of presence.value||[])if(key(p))pilots.set(key(p),{...pilots.get(key(p)),...p});
-        roster=[...pilots.values()];
+        roster=[...pilots.values()];write('online37',availability||roster.length+' online · '+roster.filter(p=>p.flying).length+' flying');
         if(availability)filter='all';
         drawBoard();
     }
@@ -167,7 +167,7 @@ const crewRoom=(()=>{
     }
     function update(force=false){
         if(!current||document.hidden||($('crew').hidden&&$('lounge').hidden)||(!$('crew').hidden&&!$('crewReader').hidden))return;
-        if(!$('crew').hidden)online(force);
+        if(!$('crew').hidden||!$('lounge').hidden)online(force);
         if(events.some(e=>Date.parse(e.starts_at)<=Date.now())){
             events=events.filter(e=>Date.parse(e.starts_at)>Date.now());calendar();
         }

@@ -138,5 +138,5 @@ const resourceDesk=(()=>{
   request?.abort();request=null;close();reset();items=[];pins=[];loaded=0;originButton=null;tab='Liveries';
   list.replaceChildren();type.replaceChildren();status.replaceChildren()
  }
- return {enter,clear}
+ return {enter,clear,support:()=>{choose('Support');view('resources')}}
 })();

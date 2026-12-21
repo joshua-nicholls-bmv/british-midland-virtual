@@ -37,7 +37,7 @@ const pilotHome=(()=>{
    const dep=live?.departure||b?.Departure||leg?.Departure,arr=live?.arrival||b?.Arrival||leg?.Arrival;
    write('nextRoute',dep&&arr?dep+' → '+arr:s.loaded?'No upcoming duty':'Checking roster…');
    write('nextInfo',live?[live.flight_number,live.registration,live.flight_phase].filter(Boolean).join(' · '):b?[b.Flight,b.Registration,b.Block].filter(Boolean).join(' · '):leg?[leg.Flight,stamp.format(Date.parse(leg.Day+'T12:00Z')).split(',')[0],leg.Time+' UK',leg.Registration].filter(Boolean).join(' · '):s.rosterIssue||'Plan your next sector in ACARS.');
-   write('profileName',[$('who').textContent||s.pilot].join(''));
+   centre37.phase(s);write('profileName',[$('who').textContent||s.pilot].join(''));
    const posts=s.company?.posts?.filter(m=>!m.pending&&!m.thread&&Date.parse(m.expires)>now).sort((a,b)=>Number(b.urgent)-Number(a.urgent))||[];
    const notes=[...posts.map(m=>(m.urgent?'Priority · ':'')+m.title),s.noticeText].filter(Boolean).slice(0,3);
    write('bulletins',notes.length?'':s.loaded?'No current notices.':'Checking notices…');
@@ -45,14 +45,14 @@ const pilotHome=(()=>{
  }
  async function stats(s,force=false){
    if(!s||s.statPending||!force&&Date.now()-s.statTime<300000)return;
-   s.statPending=true;
+   centre37.load(s,force);s.statPending=true;
    try{
       const rows=await (await api('/rest/v1/rpc/acars_logbook_activity',s.token)).json();
       if(current!==s)return;
       const months=rows.filter(r=>r.category==='month').sort((a,b)=>b.label.localeCompare(a.label));
       const total=months.reduce((n,m)=>n+Number(m.block_minutes),0);
       const flights=months.reduce((n,m)=>n+Number(m.flights),0);
-      write('totalHours',duration(total));write('monthly',months.find(m=>m.label===uk.format(new Date()).slice(0,7))?.flights??0);
+      s.minutes37=total;centre37.rank(s);write('totalHours',duration(total));write('monthly',months.find(m=>m.label===uk.format(new Date()).slice(0,7))?.flights??0);
       write('profileTotals',flights+' eligible flights · '+duration(total)+' block time');
       write('monthList',months.length?'':'No eligible flights yet.');
       for(const m of months)add('monthList','p',m.label+' · '+m.flights+' flights · '+duration(Number(m.block_minutes)));
@@ -75,7 +75,7 @@ const pilotHome=(()=>{
    for(const e of upcoming){const p=add('frontEvents','p','');node(p,'strong',e.title);node(p,'span',stamp.format(Date.parse(e.starts_at))+' UK · '+[e.departure,e.arrival].filter(Boolean).join(' → '))}
  }
  function enter(page){
-   menu(false);$('railMore').classList.toggle('active',['resources','profile','tools','crew','devices','wx','library','briefing'].includes(page));
+   menu(false);$('railMore').classList.toggle('active',['roster','ledger','resources','profile','tools','crew','devices','wx','library','briefing'].includes(page));
    if(page==='lounge'||page==='profile'){paint(current);stats(current);if(page==='lounge')crewRoom.update()}
  }
  return {paint,clear,events,stories,enter,stats}
