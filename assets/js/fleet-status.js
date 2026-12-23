@@ -9,7 +9,7 @@
         AVAILABLE:['AVAILABLE','Available for service.'],
         TECH_HOLD:['TECH HOLD','Unavailable — awaiting technical inspection and release.'],
         AWAITING_RELEASE:['AWAITING RELEASE','Unavailable — awaiting management release.'],
-        MAINTENANCE:['MAINTENANCE','Unavailable — undergoing maintenance.'],
+        MAINTENANCE:['GROUNDED - MAINTENANCE','Unavailable — undergoing maintenance.'],
         NOT_IN_SERVICE:['NOT IN SERVICE','Unavailable — not currently in service.']
     };
     const classes = {BEATING_HEART:'Beating Heart',PIONEER:'Pioneer',FOUNDRY:'Foundry',TECH_OPS:'Technical Operations',EXECUTIVE:'Executive',MAC:'Midland Aero Club','EUROPEAN CARGO':'European Cargo Virtual'};
