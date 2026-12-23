@@ -1,0 +1,19 @@
+#eng40 [hidden],#jobs41[hidden]{display:none!important}
+#eng40>.engTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#eng40 .sub45{margin:0 0 18px}
+#eng40 .cards45{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 20px}
+#eng40 .cards45 button{background:#f5f8fb;text-align:left;display:flex;flex-direction:column;align-items:start;gap:5px;padding:15px 18px;white-space:normal;border:1px solid #dbe5ec;border-top:4px solid var(--tone);border-radius:10px;color:#153652}
+#eng40 .cards45 button:hover{background:#e8f1fa}
+.cards45 button:nth-child(1){--tone:#b81936}.cards45 button:nth-child(2){--tone:#995409}.cards45 button:nth-child(3){--tone:#1761a0}.cards45 button:nth-child(4){--tone:#117156}
+#eng40 .cards45 strong{font-size:29px;line-height:1.15;color:var(--tone)}
+#eng40 .task45,#eng40 .config45{display:grid;align-items:center;gap:14px;grid-template-columns:minmax(165px,1fr) 2fr minmax(155px,auto);padding:14px 12px;margin:8px 0;border:1px solid #dee6ef;border-left:4px solid #3976ab;border-radius:9px;background:white;overflow-wrap:anywhere}
+#eng40 .config45{grid-template-columns:1fr auto}
+#eng40 .task45:is([data-rank="0"],[data-rank="1"]){border-left-color:#c11f38}
+#eng40 .task45:is([data-rank="3"],[data-rank="4"]){border-left-color:#c47a17}
+#eng40 .task45 span{display:block;color:#4b637a;font-size:14px;margin-top:4px}
+#eng40 button.reg45{font-size:16px;color:#0d4778;padding:0;background:transparent;border:none;min-height:26px;height:auto;text-align:left;text-decoration:underline;text-underline-offset:4px}
+#eng40 .home45 h3{color:white;margin:0}
+#eng40 .check42{padding:6px 0}
+#eng40 .check42 .engItem{padding-bottom:8px}
+#eng40 dialog .engTabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:800px){#eng40 .cards45{grid-template-columns:1fr 1fr;gap:7px}#eng40 .cards45 button{padding:12px}#eng40>.engTabs{grid-template-columns:1fr 1fr}#eng40>.engTabs button:first-child{grid-column:1/-1}#eng40 .task45,#eng40 .config45{grid-template-columns:1fr;gap:9px}#eng40 .task45 button.reg45{width:auto}#eng40 .sub45 button{flex:1 1 auto}}
