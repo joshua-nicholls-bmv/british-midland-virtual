@@ -344,6 +344,12 @@ window.startEngineering=function(client,jobsNow){
   if(dueOnly45)stage.value='due45';dueOnly45=false;q.value=focus44;focus44='';q.oninput=stage.onchange=group.onchange=draw;draw()
  }
 
+ function addDays48(date,days){return new Date(Date.parse(date)+days*86400000).toISOString().slice(0,10)}
+ function monday48(date){return addDays48(date,-((new Date(date).getUTCDay()+6)%7))}
+ function week48(date){
+  const start=monday48(date),fmt=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  return fmt(start)+' – '+fmt(addDays48(start,6))
+ }
  async function moves44(action='board',payload={}){
   const r=await client.rpc('bmg_engineering_moves',{p_action:action,p_data:payload});
   if(r.error)throw r.error;return r.data
@@ -372,15 +378,16 @@ window.startEngineering=function(client,jobsNow){
    }
    const p=opts[0];
    el(body,'small',p.model+' · '+p.stage+' · '+p.dep);
-   const day=field(body,'Planned date (UTC)','date',b.today);day.min=b.today;
-   day.max=new Date(Date.parse(b.today)+30*86400000).toISOString().slice(0,10);
+   const weeks=[],limit=addDays48(b.today,30);
+   for(let w=monday48(b.today);w<=limit;w=addDays48(w,7))weeks.push([w,week48(w)]);
+   const day=select(body,'Planned week (UTC)',weeks,weeks[0][0]);
    const route=select(body,'Engineering base and movement',[]),summary=div(body,'summary42');
    const instructions=field(body,'Pilot instructions','textarea','Return '+reg+' for scheduled inspection. Report to Engineering on stand.');
    instructions.maxLength=800;
    const actions=div(body,'engRow');
    const send=act=>{
     const option=opts[Number(route.value)];
-    if(route.selectedIndex<0||!option||!day.value||!day.reportValidity()||instructions.value.trim().length<3){notice.textContent='Choose a date and include instructions.';return}
+    if(route.selectedIndex<0||!option||!day.value||!day.reportValidity()||instructions.value.trim().length<3){notice.textContent='Choose a week and include instructions.';return}
     const {reg,revision,dep,dest,purpose,number}=option;
     save44(act,{reg,revision,dep,dest,purpose,number,planned:day.value,notes:instructions.value.trim()})
    };
@@ -388,17 +395,18 @@ window.startEngineering=function(client,jobsNow){
    btn(actions,'Dismiss recommendation',()=>send('dismiss'));
    route.onchange=()=>{
     const o=opts[Number(route.value)];
-    summary.textContent=o?o.dep+' → '+o.dest+' · '+(o.number?o.number+' · '+hours(o.mins)+' planned block':'Empty ferry · number allocated on approval')+' · '+(o.stage==='Overdue'?'High priority':'Routine'):'Select a valid date.'
+    summary.textContent=o?o.dep+' → '+o.dest+' · '+(o.number?o.number+' · '+hours(o.mins)+' planned block':'Empty ferry · number allocated on approval')+' · '+(o.stage==='Overdue'?'High priority':'Routine'):'No eligible services this week.'
    };
    day.onchange=()=>{
     route.replaceChildren();
-    const valid=opts.filter(o=>(!o.effective_from||o.effective_from<=day.value)&&(!o.effective_to||o.effective_to>=day.value));
+    const first=day.value<b.today?b.today:day.value,last=[limit,addDays48(day.value,6)].sort()[0];
+    const valid=opts.filter(o=>(!o.effective_from||o.effective_from<=last)&&(!o.effective_to||o.effective_to>=first));
     valid.sort((a,b)=>Number(!!b.number)-Number(!!a.number)||Number(b.preferred)-Number(a.preferred));
     for(const o of valid)route.add(new Option(o.dest+' · '+o.station_name+' · '+(o.number||'Empty ferry'),String(opts.indexOf(o))));
     route.onchange()
    };
    day.onchange();
-   el(body,'p','Advisory only. Approval lists this movement for Tech Ops pilots. It does not reserve the aircraft or start a flight. Dismissal records this decision and leaves the inspection due.')
+   el(body,'p','Advisory only. Approval lists this movement for all active pilots in ACARS. Claims open during the selected week on eligible service dates. It does not reserve the aircraft or start a flight. Dismissal records this decision and leaves the inspection due.')
   }catch(e){if(serial===id)notice.textContent=e.code==='PGRST202'?'Install the Engineering Movements SQL first.':'Could not check movements. Refresh and try again.'}
  }
  async function dispatch44(){
@@ -411,8 +419,8 @@ window.startEngineering=function(client,jobsNow){
    metrics(root,['Awaiting positioning','Assigned','In transit','Awaiting inspection'].map(s=>[s,b.jobs.filter(j=>j.state===s).length]));
    if(!b.jobs.length)el(root,'p','No approved movements. Choose an aircraft in Scheduled maintenance to review its options.');
    for(const j of b.jobs){
-    row(root,[['Movement',j.number,j.purpose==='SCHEDULED'?'Scheduled return':'Empty ferry'],['Aircraft',j.reg,j.dep+' → '+j.dest],['Planned UTC',j.planned,j.pilot_id||'Unassigned'],['Status',j.state,j.notes]],()=>{
-     open(j.reg+' · '+j.number);el(body,'p',j.dep+' → '+j.dest+' · '+j.planned+' · '+j.state);
+    row(root,[['Movement',j.number,j.purpose==='SCHEDULED'?'Scheduled return':'Empty ferry'],['Aircraft',j.reg,j.dep+' → '+j.dest],['Planned week (UTC)',week48(j.planned),j.pilot_id||'Unassigned'],['Status',j.state,j.notes]],()=>{
+     open(j.reg+' · '+j.number);el(body,'p',j.dep+' → '+j.dest+' · '+week48(j.planned)+' UTC · '+j.state);
      el(body,'p',j.notes);
      if(j.state==='Awaiting inspection')btn(body,'Review inspection',()=>{dialog.close();focus44=j.reg;change('scheduled')});
      if(j.state==='Verify arrival')el(body,'p','Matching report received. Check the fleet location, eligibility and open support jobs before sign-off.');
