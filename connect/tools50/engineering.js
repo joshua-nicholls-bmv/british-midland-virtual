@@ -1,6 +1,8 @@
+export async function mount(ctx50){
+ctx50.local.innerHTML="<div id=\"authGate\" class=\"auth-gate\"><div class=\"auth-gate-inner\"><div class=\"auth-mark\">BM</div><span>TECHNICAL OPERATIONS</span><small id=\"authMessage\">VERIFYING MANAGEMENT ACCESS</small><p><a href=\"./\">Return to sign in</a></p></div></div>\n<main id=\"dispatchApp\" class=\"dispatch hidden\"><div hidden><span id=\"managementName\"></span><span id=\"managerName\"></span><span id=\"managementRole\"></span><button id=\"signOutButton\"></button></div>\n<div id=\"message\" role=\"status\" aria-live=\"polite\"></div>\n<section id=\"eng40\" aria-label=\"British Midland Engineering\"><button id=\"refresh\">Refresh</button></section>\n<div id=\"jobs41\"><section class=\"panel\"><div class=\"panel-header\"><div><span class=\"panel-kicker\">TECHNICAL RESPONSE</span><h3>Mobile Engineering · Create support job</h3></div></div><form id=\"createForm\" class=\"dispatch-form\">\n<label>Grounded aircraft<select id=\"grounded\" required=\"\"></select></label><label>Support aircraft<select id=\"support\" required=\"\"></select></label><label>Departure (IATA or ICAO)<input id=\"departure\" required=\"\" pattern=\"[A-Za-z]{3,4}\" maxlength=\"4\"></label>\n<label class=\"wide\">Pilot briefing<textarea id=\"briefing\" required=\"\" maxlength=\"1500\" rows=\"3\" placeholder=\"Describe the response required. Pilots will see this briefing in ACARS.\"></textarea></label>\n<p class=\"wide muted\">Destination comes from the grounded aircraft’s recorded location. Support aircraft must be CURRENT, AVAILABLE and in the TECH_OPS fleet. Open jobs reserve the support aircraft within this job board.</p>\n<button type=\"submit\">CREATE JOB</button></form></section>\n<section class=\"panel\"><div class=\"panel-header\"><div><span class=\"panel-kicker\">BMA100S–BMA199S</span><h3>Dispatch jobs</h3></div></div><div id=\"jobs\" class=\"job-list\"></div></section>\n<p class=\"muted\">Manage the British Midland Engineering roster in ACARS under Management → Pilot admin.</p><p class=\"muted\">Completing a dispatch job does not release the grounded aircraft. Return to service remains a separate management decision.</p></div></main>";
 'use strict';
-window.startEngineering=function(client,jobsNow){
- const host=document.getElementById('eng40');
+ctx50.startEngineering=function(client,jobsNow){
+ const host=ctx50.byId('eng40');
  const el=(p,t,v='',cls='')=>{const n=document.createElement(t);n.textContent=v??'—';n.className=cls;p.append(n);return n};
  const div=(p,c='')=>el(p,'div','',c);
  const btn=(p,text,click,c='')=>{const b=el(p,'button',text,c);b.type='button';b.onclick=click;return b};
@@ -13,7 +15,7 @@ window.startEngineering=function(client,jobsNow){
  const head=div(host,'engHead'),brand=div(head);
  el(brand,'small','BRITISH MIDLAND ENGINEERING');el(brand,'h2','Engineering control');
  const tools=div(head,'engRow'),mode=el(tools,'span','Checking','engBadge');
- tools.append(document.getElementById('refresh'));link(tools,'Fleet control →','/connect/manage/fleet/');
+ tools.append(ctx50.byId('refresh'));link(tools,'Fleet control →','/connect/manage/fleet/');
  const info=el(host,'p','Loading technical records…','engInfo'),overview=div(host,'engOverview'),tabs=div(host,'engRow engTabs'),main=div(host);
  const dialog=el(host,'dialog');dialog.setAttribute('aria-label','Engineering details');
  const top=div(dialog,'engHead'),title=el(top,'h2');btn(top,'Close',()=>dialog.close());
@@ -436,14 +438,14 @@ window.startEngineering=function(client,jobsNow){
  }
  let focus44='',dueOnly45=false;
 
- const jobsPanel=document.getElementById('jobs41');
+ const jobsPanel=ctx50.byId('jobs41');
  const names={overview:'Overview',records:'Aircraft',scheduled:'Maintenance',dispatch:'Dispatch',settings:'Settings'};
  const subgroups={
   scheduled:{scheduled:'Inspections',defects:'Reported defects',maintenance:'Workshop'},
   dispatch:{dispatch:'Aircraft positioning',mobile:'Mobile engineering',support:'Support aircraft'}
  };
  const secondary=div(host,'engRow sub45');host.insertBefore(secondary,overview);
- const params=new URLSearchParams(location.search);
+ const params=new URLSearchParams(ctx50.query);
  let available=null,first=true;
  const initialTab=params.get('tab');
  page=params.has('aircraft')?'records':params.has('incident')?'defects':
@@ -451,7 +453,7 @@ window.startEngineering=function(client,jobsNow){
  const change=n=>{
   if(dialog.open)dialog.close();
   if(n==='audit'){history();return}
-  page=n;window.history.replaceState(null,'','?tab='+n);render()
+  page=n;ctx50.tab('?tab='+n);render()
  };
  function navigation45(){
   const section=Object.keys(subgroups).find(k=>Object.hasOwn(subgroups[k],page))||(page==='intelligence'?'overview':page);
@@ -493,21 +495,21 @@ window.startEngineering=function(client,jobsNow){
   return {plan:displayPlan48(plan,timers),moves,timers}
  }
  function mobile45(f){
-  const a=document.getElementById('grounded'),note=document.getElementById('briefing');
+  const a=ctx50.byId('grounded'),note=ctx50.byId('briefing');
   change('mobile');
   if(!a||!note)return;
   if((a.value&&a.value!==f.reg)||(!a.value&&note.value.trim())){a.focus();return}
   if(!Array.from(a.options).some(o=>o.value===f.reg)){a.focus();return}
   a.value=f.reg;a.dispatchEvent(new Event('change',{bubbles:true}));
   if(!note.value.trim())note.value='Attend '+f.reg+' at '+f.station+'. Coordinate with Engineering before starting work. Report findings and completed work.';
-  document.getElementById('support').focus()
+  ctx50.byId('support').focus()
  }
  function next45(f,s){
   const reg=f.reg,p=s.plan?.plans.find(v=>v.reg===reg),job=s.moves?.jobs.find(v=>v.reg===reg);
   const mobile=jobsNow().find(j=>['OPEN','CLAIMED'].includes(j.status)&&[j.grounded_registration,j.support_registration].includes(reg));
   const defects=data.cases.filter(d=>d.reg===reg);
   const priority=defects.find(d=>d.state==='Escalated'||lookup(d.code).severity==='Priority');
-  const inspect=()=>planning42(reg),fleet=()=>location.assign(fleetUrl(f));
+  const inspect=()=>planning42(reg),fleet=()=>ctx50.navigate(fleetUrl(f));
   const item=(rank,headline,reason,label,run)=>({f,p,job,mobile,defects,rank,headline,reason,label,run});
   const options=s.moves?.options.filter(o=>o.reg===reg)||[];
   const local=p?.local_base||s.plan?.bases.find(b=>b.icao===f.station&&(b.classes.includes('*')||b.classes.includes(f.class_name)))?.icao;
@@ -572,7 +574,7 @@ window.startEngineering=function(client,jobsNow){
    el(b,'span',label);el(b,'strong',total??'—')
   }
   const bar=div(root,'engHead');el(bar,'h3','Requires attention');btn(bar,'Engineering insights',()=>change('intelligence')).dataset.view='intelligence';
-  el(root,'p','Online Tech Ops pilots available · '+(available??'—')+'   |   Only started inspections affect availability.','muted');
+  el(root,'p','Mobile engineering pilots online · '+(available??'—')+'   |   Only started inspections affect availability.','muted');
   if(!s.moves||!s.plan)el(root,'p','Some planning data is unavailable. Check Dispatch and refresh before scheduling.','summary42');
   const queue=aircraft.map(f=>next45(f,s)).filter(a=>a.rank<9).sort((a,b)=>a.rank-b.rank||(b.p?.percent_used||0)-(a.p?.percent_used||0)||a.f.reg.localeCompare(b.f.reg));
   if(!queue.length)el(root,'p',s.moves&&s.plan?'No outstanding engineering actions.':'No further actions in available records.');
@@ -603,7 +605,7 @@ window.startEngineering=function(client,jobsNow){
   const held=f=>['TECH_HOLD','AWAITING_RELEASE'].includes(f.availability);
   const activeJobs=jobsNow().filter(j=>['OPEN','CLAIMED'].includes(j.status));
   const priority=d=>d.state==='Escalated'||lookup(d.code).severity==='Priority';
-  const badge=document.getElementById('incidentCount41');
+  const badge=ctx50.byId('incidentCount41');
   if(badge){badge.hidden=false;badge.textContent=data.cases.length;badge.title=data.cases.length+' open engineering advisories'}
   navigation45();
   if(page==='mobile')return;
@@ -645,7 +647,7 @@ window.startEngineering=function(client,jobsNow){
     first=false;const d=data.cases.find(v=>String(v.id)===params.get('incident')),f=data.fleet.find(v=>v.reg===params.get('aircraft'));
     if(d)review(d);else if(f)record(f);else if(params.has('aircraft')||params.has('incident'))info.textContent+=' · Requested record unavailable or already closed.'
    }
-   rpcCount().then(n=>{if(id===loadId){available=n;if(page==='overview'&&data){const label=main.querySelector('.home45 .muted');if(label)label.textContent='Online Tech Ops pilots available · '+(available??'—')+'   |   Only started inspections affect availability.'}}});
+   rpcCount().then(n=>{if(id===loadId){available=n;if(page==='overview'&&data){const label=main.querySelector('.home45 .muted');if(label)label.textContent='Mobile engineering pilots online · '+(available??'—')+'   |   Only started inspections affect availability.'}}});
   }catch(e){
    if(id!==loadId)return;secondary.hidden=true;data=null;mode.textContent='Offline';overview.replaceChildren();tabs.replaceChildren();main.replaceChildren();jobsPanel.hidden=false;
    info.textContent='Engineering records unavailable. Existing manual dispatch controls remain available.'
@@ -654,10 +656,56 @@ window.startEngineering=function(client,jobsNow){
  async function rpcCount(){
   try{const r=await client.rpc('bmg_engineering_availability',{});return !r.error&&Number.isInteger(r.data)?r.data:null}catch{return null}
  }
- document.getElementById('refresh').addEventListener('click',()=>load());
- document.addEventListener('jobs41',()=>{if(data&&['support','overview','maintenance'].includes(page))render()});
+ ctx50.byId('refresh').addEventListener('click',()=>load());
+ ctx50.local.addEventListener('jobs41',()=>{if(data&&['support','overview','maintenance'].includes(page))render()});
 
 
  client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){loadId++;serial++;dialog.close();host.replaceChildren();data=null}});
  load()
 };
+
+;
+(() => {
+ 'use strict';
+ const URL='https://eqbaezhcwnjlcnvtfxho.supabase.co';
+ const KEY='sb_publishable__JTXMIQDaruQdmjEmf9t6w_T23MXelW';
+ const client=ctx50.db;
+ const $=id=>ctx50.byId(id);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let busy=false,jobs=[],fleet=[];
+ function tell(text){$('message').textContent=text;}
+ async function rpc(name,args){const {data,error}=await client.rpc(name,args);if(error)throw error;return data;}
+ async function authorise(){const {data,error}=await client.auth.getUser();if(error||!data.user)throw new Error('Please sign in to Management.');$('managerName').textContent=await rpc('bmv_fleet_manager_identity',{});}
+ async function edge(action,id){
+  const {data,error}=await client.auth.getSession();if(error||!data.session)throw new Error('Please sign in again.');
+  const response=await fetch(`${URL}/functions/v1/smooth-action/manage`,{method:'POST',headers:{Authorization:`Bearer ${data.session.access_token}`,apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({action,job_id:id}),signal:AbortSignal.timeout(45000)});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||'Discord request failed');return result;
+ }
+ function render(){
+  const reserved=new Set(jobs.filter(j=>['OPEN','CLAIMED'].includes(j.status)).map(j=>j.support_registration));
+  $('grounded').innerHTML='<option value="">Select aircraft</option>'+fleet.filter(r=>['TECH_HOLD','AWAITING_RELEASE'].includes(r.operational_status)).map(r=>`<option value="${esc(r.registration)}">${esc(r.registration)} · ${esc(r.current_location||'Location missing')}</option>`).join('');
+  $('support').innerHTML='<option value="">Select support aircraft</option>'+fleet.filter(r=>r.fleet_class==='TECH_OPS'&&r.operational_status==='AVAILABLE'&&!reserved.has(r.registration)).map(r=>`<option value="${esc(r.registration)}">${esc(r.registration)} · ${esc(r.aircraft_type)}</option>`).join('');
+  $('jobs').innerHTML=jobs.length?jobs.map(j=>`<article class="job"><span class="badge">${esc(j.status)}</span><h4>${esc(j.departure)} → ${esc(j.destination)} · ${j.flight_number?`BMA${esc(j.flight_number)}${esc(j.flight_suffix||'T')}`:'Flight number assigned on claim'}</h4><p>Support: <strong>${esc(j.support_registration)}</strong> · Grounded: ${esc(j.grounded_registration)} · Pilot: ${esc(j.claimed_pilot_id||'Unassigned')}</p><p class="briefing">${esc(j.briefing)}</p>${j.completion_notes?`<p>Closing notes: ${esc(j.completion_notes)}</p>`:''}<p><small>Job ${esc(j.id)} · ${esc(new Date(j.created_at).toLocaleString('en-GB'))}</small></p><div class="job-actions">${j.discord_message_id?`<button data-action="sync" data-id="${esc(j.id)}">SYNC DISCORD</button>`:j.status==='OPEN'?`<button data-action="publish" data-id="${esc(j.id)}">${j.publish_started_at?'CHECK PUBLICATION':'PUBLISH TO DISCORD'}</button>`:''}${j.status==='CLAIMED'?`<button data-action="COMPLETED" data-id="${esc(j.id)}">COMPLETE JOB</button>`:''}${['OPEN','CLAIMED'].includes(j.status)?`<button data-action="CANCELLED" data-id="${esc(j.id)}">CANCEL JOB</button>`:''}</div></article>`).join(''):'<p class="muted">No jobs yet. If no support aircraft appear, activate an appropriate engineering aircraft through your fleet administration first.</p>';
+ }
+ async function load(){
+  await authorise();
+  const results=await Promise.all([client.from('tech_ops_jobs').select('*').order('created_at',{ascending:false}).limit(500),client.from('fleet').select('registration,aircraft_type,fleet_class,operational_status,current_location').eq('lifecycle_status','CURRENT')]);
+  for(const r of results)if(r.error)throw r.error;
+  jobs=results[0].data||[];fleet=results[1].data||[];render();ctx50.local.dispatchEvent(new Event('jobs41'));
+ }
+ async function run(action){if(busy)return;busy=true;ctx50.local.querySelectorAll('#jobs41 button,#refresh,#signOutButton').forEach(b=>b.disabled=true);try{await action();}catch(e){tell(e.message||'Request failed. Refresh to check the latest job state.');}finally{busy=false;ctx50.local.querySelectorAll('#jobs41 button,#refresh,#signOutButton').forEach(b=>b.disabled=false);}}
+ $('support').addEventListener('change',()=>{const r=fleet.find(r=>r.registration===$('support').value);$('departure').value=r?.current_location||'';});
+ $('createForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{await rpc('tech_ops_create_job',{p_grounded_registration:$('grounded').value,p_support_registration:$('support').value,p_departure:$('departure').value,p_briefing:$('briefing').value});$('createForm').reset();tell('Job available in ACARS under Flight purpose → Tech Ops.');await load();});});
+ $('jobs').addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;run(async()=>{
+  if(['publish','sync'].includes(b.dataset.action)){await edge(b.dataset.action,b.dataset.id);tell('Discord message updated.');}
+  else{const notes=window.prompt('Enter completion/cancellation notes. The grounded aircraft will remain on hold.');if(!notes?.trim())return;await rpc('tech_ops_close_job',{p_job_id:b.dataset.id,p_status:b.dataset.action,p_notes:notes});tell('Job closed. Aircraft release remains a separate action.');try{await edge('sync',b.dataset.id);}catch{tell('Job closed, but Discord could not be updated. Use Sync Discord after checking the connection.');}}
+  await load();
+ });});
+ $('refresh').addEventListener('click',()=>run(load));
+ $('signOutButton').addEventListener('click',()=>run(async()=>{const {error}=await Promise.resolve({error:null});if(error)throw error;ctx50.navigate('/connect/manage/');}));
+ client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')ctx50.navigate('/connect/manage/');});
+ load().then(()=>{$('authGate').classList.add('hidden');$('dispatchApp').classList.remove('hidden');if(ctx50.startEngineering)queueMicrotask(()=>ctx50.startEngineering(client,()=>jobs));}).catch(e=>{$('authMessage').textContent=e.message;});
+})();
+
+
+}

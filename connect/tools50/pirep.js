@@ -1,3 +1,5 @@
+export async function mount(ctx50){
+ctx50.local.innerHTML="<!-- =====================================================\nAUTHENTICATION\n===================================================== -->\n<div id=\"authGate\" class=\"auth-gate\">\n<div class=\"auth-gate-inner\">\n<div class=\"auth-mark\">\nBM\n</div>\n<span>\nOPERATIONS CONTROL\n</span>\n<small>\nAUTHENTICATING MANAGEMENT SESSION\n</small>\n</div>\n</div>\n<!-- =====================================================\nAPPLICATION\n===================================================== -->\n<div id=\"dashboardApp\" class=\"app hidden\">\n<!-- =================================================\nSIDEBAR\n================================================= -->\n<!-- =================================================\nMAIN\n================================================= -->\n<main class=\"main\">\n<!-- TOP BAR -->\n<div hidden><span id=\"managementName\"></span><span id=\"managerName\"></span><span id=\"managementRole\"></span><button id=\"signOutButton\"></button></div>\n<!-- BACK -->\n<div class=\"report-toolbar\">\n<a href=\"/connect/manage/pireps/\" class=\"back-button\">\n← BACK TO PIREP CENTRE\n</a>\n<span id=\"reportReference\">\nPIREP —\n</span>\n</div>\n<!-- =================================================\nFLIGHT HEADER\n================================================= -->\n<section class=\"flight-hero\">\n<div>\n<span class=\"eyebrow\">\nACARS FLIGHT REPORT\n</span>\n<div class=\"flight-title\">\n<h2 id=\"flightNumber\">\nLoading...\n</h2>\n<span id=\"flightStatus\" class=\"flight-status\">\n—\n</span>\n</div>\n<div class=\"route-display\">\n<div>\n<span>\nDEPARTURE\n</span>\n<strong id=\"departure\">\n—\n</strong>\n</div>\n<span class=\"route-arrow\">\n→\n</span>\n<div>\n<span>\nARRIVAL\n</span>\n<strong id=\"arrival\">\n—\n</strong>\n</div>\n</div>\n</div>\n<div id=\"reviewIndicator\" class=\"review-indicator clear\">\n<span class=\"review-dot\"></span>\n<div>\n<strong id=\"reviewTitle\">\nRECORD CLEAR\n</strong>\n<small id=\"reviewSubtitle\">\nNO REVIEW REQUIRED\n</small>\n</div>\n</div>\n</section>\n<!-- =================================================\nPRIMARY STATISTICS\n================================================= -->\n<section class=\"stats-grid report-stats-grid\">\n<article class=\"stat-card\">\n<span class=\"stat-label\">\nPILOT\n</span>\n<strong id=\"pilotNumber\">\n—\n</strong>\n<small id=\"pilotName\">\n—\n</small>\n</article>\n<article class=\"stat-card\">\n<span class=\"stat-label\">\nBLOCK TIME\n</span>\n<strong id=\"blockTime\">\n—\n</strong>\n<small>\nOff blocks to stand\n</small>\n</article>\n<article class=\"stat-card\">\n<span class=\"stat-label\">\nLANDING RATE\n</span>\n<strong id=\"landingRate\">\n—\n</strong>\n<small id=\"landingAssessment\">\n—\n</small>\n</article>\n<article class=\"stat-card score-card\">\n<span class=\"stat-label\">\nFLIGHT SCORE\n</span>\n<strong id=\"flightScore\">\n—\n</strong>\n<small id=\"flightGrade\">\n—\n</small>\n</article>\n</section>\n<!-- =================================================\nAIRCRAFT / PERFORMANCE\n================================================= -->\n<section class=\"report-grid\">\n<article class=\"panel report-panel\">\n<div class=\"report-panel-heading\">\n<span class=\"panel-kicker\">\nAIRCRAFT\n</span>\n<h3>\nFlight Information\n</h3>\n</div>\n<div class=\"report-data-grid\">\n<div class=\"report-data\"><span>ATC PROVIDER</span><strong id=\"atcProvider\">Not recorded</strong></div>\n<div class=\"report-data\"><span>VATSIM ID</span><strong id=\"vatsimId\">Not recorded</strong></div><div class=\"report-data\"><span>VATSIM PARTICIPATION</span><strong id=\"vatsimParticipation\">Not recorded</strong></div><div class=\"report-data\"><span>NETWORK CALLSIGN</span><strong id=\"vatsimCallsign\">Not recorded</strong></div>\n<div class=\"report-data\">\n<span>\nAIRCRAFT\n</span>\n<strong id=\"aircraft\">\n—\n</strong>\n</div>\n<div class=\"report-data\">\n<span>\nREGISTRATION\n</span>\n<strong id=\"registration\">\n—\n</strong>\n</div>\n<div class=\"report-data\">\n<span>\nAIRBORNE TIME\n</span>\n<strong id=\"airborneTime\">\n—\n</strong>\n</div>\n<div class=\"report-data\">\n<span>\nFUEL USED\n</span>\n<strong id=\"fuelUsed\">\n—\n</strong>\n</div>\n<div class=\"report-data\">\n<span>\nMAX ALTITUDE\n</span>\n<strong id=\"maxAltitude\">\n—\n</strong>\n</div>\n<div class=\"report-data\">\n<span>\nMAX GROUND SPEED\n</span>\n<strong id=\"maxGroundSpeed\">\n—\n</strong>\n</div>\n</div>\n</article>\n<article class=\"panel report-panel\">\n<div class=\"report-panel-heading\">\n<span class=\"panel-kicker\">\nPERFORMANCE\n</span>\n<h3>\nFlight Assessment\n</h3>\n</div>\n<div class=\"assessment-content\">\n<div class=\"assessment-item\">\n<span>\nPERFORMANCE RATING\n</span>\n<strong id=\"performanceRating\">\n—\n</strong>\n</div>\n<div class=\"assessment-item\">\n<span>\nLANDING ASSESSMENT\n</span>\n<strong id=\"assessmentDetail\">\n—\n</strong>\n</div>\n<div class=\"assessment-item\">\n<span>\nSCORE DEDUCTION\n</span>\n<strong id=\"scoreDeduction\">\n—\n</strong>\n</div>\n<div class=\"assessment-item\">\n<span>\nGO-AROUNDS\n</span>\n<strong id=\"goArounds\">\n—\n</strong>\n</div>\n</div>\n</article>\n</section>\n<!-- =================================================\nFLIGHT TIMELINE\n================================================= -->\n<section class=\"panel timeline-panel\">\n<div class=\"report-panel-heading\">\n<span class=\"panel-kicker\">\nACARS TIMELINE\n</span>\n<h3>\nFlight Sequence\n</h3>\n</div>\n<div class=\"flight-timeline\">\n<div class=\"timeline-event\">\n<span class=\"timeline-point\"></span>\n<div>\n<span>\nOFF BLOCKS\n</span>\n<strong id=\"offBlocks\">\n—\n</strong>\n</div>\n</div>\n<div class=\"timeline-line\"></div>\n<div class=\"timeline-event\">\n<span class=\"timeline-point\"></span>\n<div>\n<span>\nTAKEOFF\n</span>\n<strong id=\"takeoff\">\n—\n</strong>\n</div>\n</div>\n<div class=\"timeline-line\"></div>\n<div class=\"timeline-event\">\n<span class=\"timeline-point\"></span>\n<div>\n<span>\nLANDING\n</span>\n<strong id=\"landing\">\n—\n</strong>\n</div>\n</div>\n<div class=\"timeline-line\"></div>\n<div class=\"timeline-event\">\n<span class=\"timeline-point\"></span>\n<div>\n<span>\nON STAND\n</span>\n<strong id=\"stand\">\n—\n</strong>\n</div>\n</div>\n</div>\n</section>\n<!-- =================================================\nEVENT COUNTERS\n================================================= -->\n<section class=\"movement-grid\">\n<article>\n<span>\nTAKEOFFS\n</span>\n<strong id=\"takeoffs\">\n—\n</strong>\n</article>\n<article>\n<span>\nLANDINGS\n</span>\n<strong id=\"landings\">\n—\n</strong>\n</article>\n<article>\n<span>\nGO-AROUNDS\n</span>\n<strong id=\"movementGoArounds\">\n—\n</strong>\n</article>\n<article>\n<span>\nSUBMITTED\n</span>\n<strong id=\"submittedAt\">\n—\n</strong>\n</article>\n</section>\n<!-- ERROR -->\n<div id=\"reportError\" class=\"report-error hidden\"></div>\n<!-- FOOTER -->\n</main>\n</div>";
 function bmgVatsimParticipation(report) {
  if(report.vatsim_verified == null) return "Not recorded";
  if(report.vatsim_verified !== true) return "Not verified";
@@ -22,10 +24,7 @@ const SUPABASE_PUBLISHABLE_KEY =
 
 
 const supabaseClient =
-    connectClient49(
-        SUPABASE_URL,
-        SUPABASE_PUBLISHABLE_KEY
-    );
+    ctx50.db;
 
 
 // ------------------------------------------------------------
@@ -33,128 +32,128 @@ const supabaseClient =
 // ------------------------------------------------------------
 
 const authGate =
-    document.getElementById("authGate");
+    ctx50.byId("authGate");
 
 const dashboardApp =
-    document.getElementById("dashboardApp");
+    ctx50.byId("dashboardApp");
 
 const managementName =
-    document.getElementById("managementName");
+    ctx50.byId("managementName");
 
 const managementRole =
-    document.getElementById("managementRole");
+    ctx50.byId("managementRole");
 
 const signOutButton =
-    document.getElementById("signOutButton");
+    ctx50.byId("signOutButton");
 
 const reportReference =
-    document.getElementById("reportReference");
+    ctx50.byId("reportReference");
 
 const reportError =
-    document.getElementById("reportError");
+    ctx50.byId("reportError");
 
 
 const flightNumber =
-    document.getElementById("flightNumber");
+    ctx50.byId("flightNumber");
 
 const flightStatus =
-    document.getElementById("flightStatus");
+    ctx50.byId("flightStatus");
 
 const departure =
-    document.getElementById("departure");
+    ctx50.byId("departure");
 
 const arrival =
-    document.getElementById("arrival");
+    ctx50.byId("arrival");
 
 
 const pilotNumber =
-    document.getElementById("pilotNumber");
+    ctx50.byId("pilotNumber");
 
 const pilotName =
-    document.getElementById("pilotName");
+    ctx50.byId("pilotName");
 
 const blockTime =
-    document.getElementById("blockTime");
+    ctx50.byId("blockTime");
 
 const landingRate =
-    document.getElementById("landingRate");
+    ctx50.byId("landingRate");
 
 const landingAssessment =
-    document.getElementById("landingAssessment");
+    ctx50.byId("landingAssessment");
 
 const flightScore =
-    document.getElementById("flightScore");
+    ctx50.byId("flightScore");
 
 const flightGrade =
-    document.getElementById("flightGrade");
+    ctx50.byId("flightGrade");
 
 
 const aircraft =
-    document.getElementById("aircraft");
+    ctx50.byId("aircraft");
 
 const registration =
-    document.getElementById("registration");
+    ctx50.byId("registration");
 
 const airborneTime =
-    document.getElementById("airborneTime");
+    ctx50.byId("airborneTime");
 
 const fuelUsed =
-    document.getElementById("fuelUsed");
+    ctx50.byId("fuelUsed");
 
 const maxAltitude =
-    document.getElementById("maxAltitude");
+    ctx50.byId("maxAltitude");
 
 const maxGroundSpeed =
-    document.getElementById("maxGroundSpeed");
+    ctx50.byId("maxGroundSpeed");
 
 
 const performanceRating =
-    document.getElementById("performanceRating");
+    ctx50.byId("performanceRating");
 
 const assessmentDetail =
-    document.getElementById("assessmentDetail");
+    ctx50.byId("assessmentDetail");
 
 const scoreDeduction =
-    document.getElementById("scoreDeduction");
+    ctx50.byId("scoreDeduction");
 
 const goArounds =
-    document.getElementById("goArounds");
+    ctx50.byId("goArounds");
 
 
 const offBlocks =
-    document.getElementById("offBlocks");
+    ctx50.byId("offBlocks");
 
 const takeoff =
-    document.getElementById("takeoff");
+    ctx50.byId("takeoff");
 
 const landing =
-    document.getElementById("landing");
+    ctx50.byId("landing");
 
 const stand =
-    document.getElementById("stand");
+    ctx50.byId("stand");
 
 
 const takeoffs =
-    document.getElementById("takeoffs");
+    ctx50.byId("takeoffs");
 
 const landings =
-    document.getElementById("landings");
+    ctx50.byId("landings");
 
 const movementGoArounds =
-    document.getElementById("movementGoArounds");
+    ctx50.byId("movementGoArounds");
 
 const submittedAt =
-    document.getElementById("submittedAt");
+    ctx50.byId("submittedAt");
 
 
 const reviewIndicator =
-    document.getElementById("reviewIndicator");
+    ctx50.byId("reviewIndicator");
 
 const reviewTitle =
-    document.getElementById("reviewTitle");
+    ctx50.byId("reviewTitle");
 
 const reviewSubtitle =
-    document.getElementById("reviewSubtitle");
+    ctx50.byId("reviewSubtitle");
 
 
 // ============================================================
@@ -163,7 +162,7 @@ const reviewSubtitle =
 
 function redirectToLogin() {
 
-    window.location.replace(
+    ctx50.navigate(
         "/connect/manage/"
     );
 
@@ -178,7 +177,7 @@ function getPirepId() {
 
     const params =
         new URLSearchParams(
-            window.location.search
+            ctx50.query
         );
 
 
@@ -675,10 +674,10 @@ function renderPirep(
     // AIRCRAFT
     // --------------------------------------------------------
 
-    document.getElementById("atcProvider").textContent = pirep.atc_provider || "Not recorded";
-    document.getElementById("vatsimId").textContent = pirep.vatsim_id || "Not recorded";
-    document.getElementById("vatsimParticipation").textContent = bmgVatsimParticipation(pirep);
-    document.getElementById("vatsimCallsign").textContent = pirep.vatsim_network_callsign || "Not recorded";
+    ctx50.byId("atcProvider").textContent = pirep.atc_provider || "Not recorded";
+    ctx50.byId("vatsimId").textContent = pirep.vatsim_id || "Not recorded";
+    ctx50.byId("vatsimParticipation").textContent = bmgVatsimParticipation(pirep);
+    ctx50.byId("vatsimCallsign").textContent = pirep.vatsim_network_callsign || "Not recorded";
 
     aircraft.textContent =
         pirep.aircraft ||
@@ -824,7 +823,7 @@ function renderPirep(
         `PIREP ${String(pirep.id).slice(0, 8).toUpperCase()}`;
 
 
-    document.title =
+    ctx50.title =
         `${flight} | British Midland Virtual`;
 
 }
@@ -926,9 +925,7 @@ async function initialisePirep() {
 
         if (!manager) {
 
-            await supabaseClient
-                .auth
-                .signOut();
+            await Promise.resolve({error:null});
 
 
             redirectToLogin();
@@ -1072,9 +1069,7 @@ async function signOut() {
 
     try {
 
-        await supabaseClient
-            .auth
-            .signOut();
+        await Promise.resolve({error:null});
 
     }
     finally {
@@ -1120,3 +1115,5 @@ supabaseClient.auth.onAuthStateChange(
 // ============================================================
 
 initialisePirep();
+
+}

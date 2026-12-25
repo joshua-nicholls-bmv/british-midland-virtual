@@ -1,3 +1,5 @@
+export async function mount(ctx50){
+ctx50.local.innerHTML="<!-- AUTHENTICATION GATE -->\n<div id=\"authGate\" class=\"auth-gate\">\n<div class=\"auth-gate-inner\">\n<div class=\"auth-mark\">\nBM\n</div>\n<span>\nOPERATIONS CONTROL\n</span>\n<small>\nAUTHENTICATING MANAGEMENT SESSION\n</small>\n</div>\n</div>\n<!-- APPLICATION -->\n<div id=\"dashboardApp\" class=\"app hidden\">\n<!-- SIDEBAR -->\n<!-- MAIN -->\n<main class=\"main\">\n<!-- TOP BAR -->\n<div hidden><span id=\"managementName\"></span><span id=\"managerName\"></span><span id=\"managementRole\"></span><button id=\"signOutButton\"></button></div>\n<!-- BACK -->\n<div class=\"profile-toolbar\">\n<a href=\"/connect/manage/pilots/\" class=\"back-button\">\n← BACK TO PILOT ROSTER\n</a>\n</div>\n<!-- PILOT HERO -->\n<section class=\"pilot-profile-hero\">\n<div class=\"pilot-profile-main\">\n<span class=\"eyebrow\">\nCREW RECORD\n</span>\n<div class=\"pilot-title-line\">\n<h2 id=\"pilotName\">\nLoading pilot...\n</h2>\n<span id=\"pilotStatus\" class=\"profile-status\">\n—\n</span>\n</div>\n<div class=\"pilot-meta\">\n<strong id=\"pilotNumber\">\n—\n</strong>\n<span id=\"pilotRole\">\n—\n</span>\n<span id=\"pilotJoined\">\n—\n</span>\n</div>\n</div>\n<div class=\"record-status\">\n<span class=\"status-dot\"></span>\n<div>\n<strong>\nACARS RECORD\n</strong>\n<small>\nLIVE DATA\n</small>\n</div>\n</div>\n</section>\n<!-- CAREER STATISTICS -->\n<section class=\"profile-stats-grid\">\n<article class=\"stat-card\">\n<span class=\"stat-label\">\nTOTAL FLIGHTS\n</span>\n<strong id=\"totalFlights\">\n—\n</strong>\n<small>\nSubmitted PIREPs\n</small>\n</article>\n<article class=\"stat-card\">\n<span class=\"stat-label\">\nFLIGHT TIME\n</span>\n<strong id=\"totalFlightTime\">\n—\n</strong>\n<small>\nRecorded by ACARS\n</small>\n</article>\n<article class=\"stat-card\">\n<span class=\"stat-label\">\nAVERAGE LANDING\n</span>\n<strong id=\"averageLanding\">\n—\n</strong>\n<small>\nCareer average\n</small>\n</article>\n<article class=\"stat-card\">\n<span class=\"stat-label\">\nBEST LANDING\n</span>\n<strong id=\"bestLanding\">\n—\n</strong>\n<small>\nCareer best\n</small>\n</article>\n</section>\n<!-- SECONDARY STATS -->\n<section class=\"pilot-detail-grid\">\n<article class=\"detail-card\">\n<span>\nTOTAL LANDINGS\n</span>\n<strong id=\"totalLandings\">\n—\n</strong>\n</article>\n<article class=\"detail-card\">\n<span>\nGO-AROUNDS\n</span>\n<strong id=\"totalGoArounds\">\n—\n</strong>\n</article>\n<article class=\"detail-card\">\n<span>\nLAST FLIGHT\n</span>\n<strong id=\"lastFlight\">\n—\n</strong>\n</article>\n<article class=\"detail-card\">\n<span>\nMEMBER SINCE\n</span>\n<strong id=\"memberSince\">\n—\n</strong>\n</article>\n</section>\n<!-- FLIGHT HISTORY -->\n<section class=\"panel flight-history-panel\">\n<div class=\"flight-history-heading\">\n<div>\n<span class=\"panel-kicker\">\nACARS\n</span>\n<h3>\nFlight History\n</h3>\n</div>\n<span class=\"history-label\">\nRECENT PIREPS\n</span>\n</div>\n<div class=\"flight-table-wrap\">\n<div class=\"flight-table-header\">\n<span>\nFLIGHT\n</span>\n<span>\nROUTE\n</span>\n<span>\nAIRCRAFT\n</span>\n<span>\nBLOCK TIME\n</span>\n<span>\nLANDING\n</span>\n<span>\nSCORE\n</span>\n<span>\nDATE\n</span>\n</div>\n<div id=\"flightHistory\" class=\"flight-table-body\">\n<div class=\"history-loading\">\nLoading ACARS flight history...\n</div>\n</div>\n</div>\n</section>\n<!-- FOOTER -->\n</main>\n</div>";
 // ============================================================
 // BRITISH MIDLAND VIRTUAL
 // OPERATIONS CONTROL - INDIVIDUAL PILOT RECORD
@@ -15,10 +17,7 @@ const SUPABASE_PUBLISHABLE_KEY =
     "sb_publishable__JTXMIQDaruQdmjEmf9t6w_T23MXelW";
 
 const supabaseClient =
-    connectClient49(
-        SUPABASE_URL,
-        SUPABASE_PUBLISHABLE_KEY
-    );
+    ctx50.db;
 
 
 // ------------------------------------------------------------
@@ -26,63 +25,63 @@ const supabaseClient =
 // ------------------------------------------------------------
 
 const authGate =
-    document.getElementById("authGate");
+    ctx50.byId("authGate");
 
 const dashboardApp =
-    document.getElementById("dashboardApp");
+    ctx50.byId("dashboardApp");
 
 const managementName =
-    document.getElementById("managementName");
+    ctx50.byId("managementName");
 
 const managementRole =
-    document.getElementById("managementRole");
+    ctx50.byId("managementRole");
 
 const signOutButton =
-    document.getElementById("signOutButton");
+    ctx50.byId("signOutButton");
 
 
 const pilotName =
-    document.getElementById("pilotName");
+    ctx50.byId("pilotName");
 
 const pilotNumber =
-    document.getElementById("pilotNumber");
+    ctx50.byId("pilotNumber");
 
 const pilotRole =
-    document.getElementById("pilotRole");
+    ctx50.byId("pilotRole");
 
 const pilotStatus =
-    document.getElementById("pilotStatus");
+    ctx50.byId("pilotStatus");
 
 const pilotJoined =
-    document.getElementById("pilotJoined");
+    ctx50.byId("pilotJoined");
 
 
 const totalFlights =
-    document.getElementById("totalFlights");
+    ctx50.byId("totalFlights");
 
 const totalFlightTime =
-    document.getElementById("totalFlightTime");
+    ctx50.byId("totalFlightTime");
 
 const averageLanding =
-    document.getElementById("averageLanding");
+    ctx50.byId("averageLanding");
 
 const bestLanding =
-    document.getElementById("bestLanding");
+    ctx50.byId("bestLanding");
 
 const totalLandings =
-    document.getElementById("totalLandings");
+    ctx50.byId("totalLandings");
 
 const totalGoArounds =
-    document.getElementById("totalGoArounds");
+    ctx50.byId("totalGoArounds");
 
 const lastFlight =
-    document.getElementById("lastFlight");
+    ctx50.byId("lastFlight");
 
 const memberSince =
-    document.getElementById("memberSince");
+    ctx50.byId("memberSince");
 
 const flightHistory =
-    document.getElementById("flightHistory");
+    ctx50.byId("flightHistory");
 
 
 // ============================================================
@@ -91,7 +90,7 @@ const flightHistory =
 
 function redirectToLogin() {
 
-    window.location.replace(
+    ctx50.navigate(
         "/connect/manage/"
     );
 
@@ -188,7 +187,7 @@ function getRequestedPilotId() {
 
     const parameters =
         new URLSearchParams(
-            window.location.search
+            ctx50.query
         );
 
     return parameters
@@ -489,7 +488,7 @@ function renderPilot(pilot) {
             : "No flights yet";
 
 
-    document.title =
+    ctx50.title =
         `${pilot.pilot_id} ${nickname} | British Midland Virtual`;
 
 }
@@ -688,9 +687,7 @@ async function initialisePilotProfile() {
 
         if (!manager) {
 
-            await supabaseClient
-                .auth
-                .signOut();
+            await Promise.resolve({error:null});
 
             redirectToLogin();
 
@@ -873,9 +870,7 @@ async function signOut() {
 
     try {
 
-        await supabaseClient
-            .auth
-            .signOut();
+        await Promise.resolve({error:null});
 
     }
     finally {
@@ -921,3 +916,5 @@ supabaseClient.auth.onAuthStateChange(
 // ============================================================
 
 initialisePilotProfile();
+
+}

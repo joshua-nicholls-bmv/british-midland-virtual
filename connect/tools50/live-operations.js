@@ -1,3 +1,5 @@
+export async function mount(ctx50){
+ctx50.local.innerHTML="<div id=\"authGate\" class=\"auth-gate\">\n<div class=\"auth-gate-inner\">\n<div class=\"auth-mark\">BM</div>\n<span>OPERATIONS CONTROL</span>\n<small>AUTHENTICATING MANAGEMENT SESSION</small>\n</div>\n</div>\n<div id=\"dashboardApp\" class=\"app hidden\">\n<main class=\"main\">\n<div hidden><span id=\"managementName\"></span><span id=\"managerName\"></span><span id=\"managementRole\"></span><button id=\"signOutButton\"></button></div>\n<section class=\"live-page-heading\">\n<div>\n<span class=\"eyebrow\">BRITISH MIDLAND VIRTUAL</span>\n<h2>Live Flight Operations</h2>\n<p>Real-time aircraft positions and operational telemetry received from the British Midland ACARS network.</p>\n</div>\n<div id=\"liveConnection\" class=\"live-connection connecting\">\n<span class=\"live-connection-dot\"></span>\n<div><strong>LIVE ACARS</strong><small id=\"liveConnectionText\">CONNECTING</small></div>\n</div>\n</section>\n<section class=\"live-summary-grid\">\n<article class=\"live-summary-card\"><span>ACTIVE FLIGHTS</span><strong id=\"activeFlightCount\">—</strong><small>Current ACARS sessions</small></article>\n<article class=\"live-summary-card\"><span>AIRBORNE</span><strong id=\"airborneCount\">—</strong><small>Aircraft currently airborne</small></article>\n<article class=\"live-summary-card\"><span>ON GROUND</span><strong id=\"groundCount\">—</strong><small>Active ground operations</small></article>\n<article class=\"live-summary-card attention\"><span>STALE CONNECTIONS</span><strong id=\"staleCount\">—</strong><small>No heartbeat for 60+ seconds</small></article>\n</section>\n<section class=\"live-operations-layout\">\n<article class=\"live-map-panel\">\n<div class=\"live-panel-header\">\n<div><span class=\"panel-kicker\">ACARS NETWORK</span><h3>Live Operations Map</h3></div>\n<div class=\"map-header-status\"><span id=\"mapFlightCount\">0 AIRCRAFT</span><button id=\"fitFlightsButton\" type=\"button\">FIT FLIGHTS</button></div>\n</div>\n<div class=\"map-shell\">\n<div id=\"liveMap\"></div>\n<div id=\"mapEmptyState\" class=\"map-empty-state hidden\"><strong>NO ACTIVE FLIGHTS</strong><span>Waiting for an active BM ACARS session.</span></div>\n<div class=\"map-legend\"><span><i class=\"legend-aircraft\"></i> ACTIVE AIRCRAFT</span><span><i class=\"legend-track\"></i> FLIGHT TRACK</span></div>\n</div>\n</article>\n<aside class=\"flight-detail-panel\">\n<div class=\"live-panel-header\"><div><span class=\"panel-kicker red\">FLIGHT CONTROL</span><h3>Selected Flight</h3></div></div>\n<div id=\"flightDetail\" class=\"flight-detail\">\n<div class=\"flight-detail-empty\"><div class=\"detail-aircraft-symbol\">✈</div><strong>SELECT AN AIRCRAFT</strong><span>Choose an aircraft on the map or from the active flight list.</span></div>\n</div>\n</aside>\n</section>\n<section class=\"active-flight-panel\">\n<div class=\"live-panel-header\">\n<div><span class=\"panel-kicker\">OPERATIONS CONTROL</span><h3>Active Flights</h3></div>\n<span id=\"lastRefresh\" class=\"panel-note\">WAITING FOR DATA</span>\n</div>\n<div class=\"active-flight-table-wrap\">\n<div class=\"active-flight-table-header\"><span>FLIGHT</span><span>ROUTE</span><span>AIRCRAFT</span><span>PHASE</span><span>ALTITUDE</span><span>SPEED</span><span>HEARTBEAT</span></div>\n<div id=\"activeFlightRows\" class=\"active-flight-rows\"><div class=\"live-table-empty\">Loading live operations...</div></div>\n</div>\n</section>\n</main>\n</div>";
 const SUPABASE_URL =
     "https://eqbaezhcwnjlcnvtfxho.supabase.co";
 
@@ -5,10 +7,7 @@ const SUPABASE_PUBLISHABLE_KEY =
     "sb_publishable__JTXMIQDaruQdmjEmf9t6w_T23MXelW";
 
 const supabaseClient =
-    connectClient49(
-        SUPABASE_URL,
-        SUPABASE_PUBLISHABLE_KEY
-    );
+    ctx50.db;
 
 
 /* ============================================================
@@ -16,55 +15,55 @@ const supabaseClient =
    ============================================================ */
 
 const authGate =
-    document.getElementById("authGate");
+    ctx50.byId("authGate");
 
 const dashboardApp =
-    document.getElementById("dashboardApp");
+    ctx50.byId("dashboardApp");
 
 const managementName =
-    document.getElementById("managementName");
+    ctx50.byId("managementName");
 
 const managementRole =
-    document.getElementById("managementRole");
+    ctx50.byId("managementRole");
 
 const signOutButton =
-    document.getElementById("signOutButton");
+    ctx50.byId("signOutButton");
 
 const liveConnection =
-    document.getElementById("liveConnection");
+    ctx50.byId("liveConnection");
 
 const liveConnectionText =
-    document.getElementById("liveConnectionText");
+    ctx50.byId("liveConnectionText");
 
 const activeFlightCount =
-    document.getElementById("activeFlightCount");
+    ctx50.byId("activeFlightCount");
 
 const airborneCount =
-    document.getElementById("airborneCount");
+    ctx50.byId("airborneCount");
 
 const groundCount =
-    document.getElementById("groundCount");
+    ctx50.byId("groundCount");
 
 const staleCount =
-    document.getElementById("staleCount");
+    ctx50.byId("staleCount");
 
 const mapFlightCount =
-    document.getElementById("mapFlightCount");
+    ctx50.byId("mapFlightCount");
 
 const mapEmptyState =
-    document.getElementById("mapEmptyState");
+    ctx50.byId("mapEmptyState");
 
 const fitFlightsButton =
-    document.getElementById("fitFlightsButton");
+    ctx50.byId("fitFlightsButton");
 
 const flightDetail =
-    document.getElementById("flightDetail");
+    ctx50.byId("flightDetail");
 
 const activeFlightRows =
-    document.getElementById("activeFlightRows");
+    ctx50.byId("activeFlightRows");
 
 const lastRefresh =
-    document.getElementById("lastRefresh");
+    ctx50.byId("lastRefresh");
 
 
 /* ============================================================
@@ -137,7 +136,7 @@ const aircraftSvg = `
 
 function redirectToLogin() {
 
-    window.location.replace(
+    ctx50.navigate(
         "/connect/manage/"
     );
 
@@ -546,8 +545,7 @@ async function signOut() {
 
     try {
 
-        await supabaseClient.auth
-            .signOut();
+        await Promise.resolve({error:null});
 
     }
     finally {
@@ -566,8 +564,7 @@ async function signOut() {
 function initialiseMap() {
 
     map =
-        L.map(
-            "liveMap",
+        L.map(ctx50.byId("liveMap"),
             {
                 zoomControl: true,
                 attributionControl: true
@@ -582,7 +579,7 @@ function initialiseMap() {
         );
 
 
-    L.tileLayer(
+    ctx50.dispose(()=>map?.remove()); L.tileLayer(
         "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
         {
             maxZoom: 18,
@@ -1474,8 +1471,7 @@ function renderTable() {
             .join("");
 
 
-    document
-        .querySelectorAll(
+    ctx50.local.querySelectorAll(
             ".active-flight-row"
         )
         .forEach(
@@ -1771,8 +1767,7 @@ async function initialiseLiveOperations() {
 
         if (!manager) {
 
-            await supabaseClient.auth
-                .signOut();
+            await Promise.resolve({error:null});
 
             redirectToLogin();
 
@@ -1814,7 +1809,7 @@ async function initialiseLiveOperations() {
         );
 
 
-        window.setInterval(
+        ctx50.interval(
             () =>
                 loadLiveOperations(
                     false
@@ -1879,3 +1874,5 @@ supabaseClient.auth
 
 
 initialiseLiveOperations();
+
+}

@@ -1,3 +1,5 @@
+export async function mount(ctx50){
+ctx50.local.innerHTML="<!-- =====================================================\nAUTHENTICATION GATE\n===================================================== -->\n<div id=\"authGate\" class=\"auth-gate\">\n<div class=\"auth-gate-inner\">\n<div class=\"auth-mark\">\nBM\n</div>\n<span>\nOPERATIONS CONTROL\n</span>\n<small>\nAUTHENTICATING MANAGEMENT SESSION\n</small>\n</div>\n</div>\n<!-- =====================================================\nAPPLICATION\n===================================================== -->\n<div id=\"dashboardApp\" class=\"app hidden\">\n<!-- =================================================\nSIDEBAR\n================================================= -->\n<!-- =================================================\nMAIN CONTENT\n================================================= -->\n<main class=\"main\">\n<!-- =============================================\nTOP BAR\n============================================= -->\n<div hidden><span id=\"managementName\"></span><span id=\"managerName\"></span><span id=\"managementRole\"></span><button id=\"signOutButton\"></button></div>\n<!-- =============================================\nINTRODUCTION\n============================================= -->\n<section class=\"reviews-intro\">\n<div>\n<span class=\"eyebrow\">\nFLIGHT OPERATIONS\n</span>\n<h2>\nReview Centre\n</h2>\n<p>\nFlights automatically identified by ACARS\nfor management attention.\n</p>\n</div>\n<div class=\"review-system-status\">\n<span class=\"status-dot\"></span>\n<div>\n<strong>\nACARS REVIEW\n</strong>\n<small>\nLIVE DATA\n</small>\n</div>\n</div>\n</section>\n<!-- =============================================\nREVIEW STATISTICS\n============================================= -->\n<section class=\"stats-grid review-stats-grid\">\n<article class=\"stat-card review-stat-card\">\n<span class=\"stat-label\">\nREQUIRES REVIEW\n</span>\n<strong id=\"requiresReviewCount\">\n—\n</strong>\n<small>\nAwaiting management\n</small>\n</article>\n<article class=\"stat-card\">\n<span class=\"stat-label\">\nTOTAL PIREPS\n</span>\n<strong id=\"totalPirepCount\">\n—\n</strong>\n<small>\nSubmitted flights\n</small>\n</article>\n<article class=\"stat-card\">\n<span class=\"stat-label\">\nAVERAGE SCORE\n</span>\n<strong id=\"averageScore\">\n—\n</strong>\n<small>\nAcross submitted PIREPs\n</small>\n</article>\n<article class=\"stat-card\">\n<span class=\"stat-label\">\nREVIEW RATE\n</span>\n<strong id=\"reviewRate\">\n—\n</strong>\n<small>\nPercentage requiring attention\n</small>\n</article>\n</section>\n<!-- =============================================\nREVIEW QUEUE\n============================================= -->\n<section class=\"panel review-queue-panel\">\n<div class=\"review-queue-header\">\n<div>\n<span class=\"panel-kicker\">\nOPERATIONS\n</span>\n<h3>\nReview Queue\n</h3>\n<p>\nSelect a flight to open its full\noperational report.\n</p>\n</div>\n<div class=\"review-search-wrap\">\n<label for=\"reviewSearch\">\nSEARCH\n</label>\n<input id=\"reviewSearch\" type=\"search\" placeholder=\"Flight, pilot or route\" autocomplete=\"off\">\n</div>\n</div>\n<!-- TABLE -->\n<div class=\"review-table-wrap\">\n<div class=\"review-table-header\">\n<span>\nPILOT\n</span>\n<span>\nFLIGHT\n</span>\n<span>\nROUTE\n</span>\n<span>\nAIRCRAFT\n</span>\n<span>\nLANDING\n</span>\n<span>\nSCORE\n</span>\n<span>\nSTATUS\n</span>\n</div>\n<div id=\"reviewQueue\" class=\"review-table-body\">\n<div class=\"review-loading\">\nLoading ACARS review queue...\n</div>\n</div>\n</div>\n</section>\n<!-- =============================================\nERROR MESSAGE\n============================================= -->\n<div id=\"reviewError\" class=\"review-error hidden\"></div>\n<!-- =============================================\nFOOTER\n============================================= -->\n</main>\n</div>\n<!-- =====================================================\nJAVASCRIPT\n===================================================== -->";
 function bmgVatsimParticipation(report) {
  if(report.vatsim_verified == null) return "Not recorded";
  if(report.vatsim_verified !== true) return "Not verified";
@@ -22,10 +24,7 @@ const SUPABASE_PUBLISHABLE_KEY =
 
 
 const supabaseClient =
-    connectClient49(
-        SUPABASE_URL,
-        SUPABASE_PUBLISHABLE_KEY
-    );
+    ctx50.db;
 
 
 // ------------------------------------------------------------
@@ -33,40 +32,40 @@ const supabaseClient =
 // ------------------------------------------------------------
 
 const authGate =
-    document.getElementById("authGate");
+    ctx50.byId("authGate");
 
 const dashboardApp =
-    document.getElementById("dashboardApp");
+    ctx50.byId("dashboardApp");
 
 const managementName =
-    document.getElementById("managementName");
+    ctx50.byId("managementName");
 
 const managementRole =
-    document.getElementById("managementRole");
+    ctx50.byId("managementRole");
 
 const signOutButton =
-    document.getElementById("signOutButton");
+    ctx50.byId("signOutButton");
 
 const requiresReviewCount =
-    document.getElementById("requiresReviewCount");
+    ctx50.byId("requiresReviewCount");
 
 const totalPirepCount =
-    document.getElementById("totalPirepCount");
+    ctx50.byId("totalPirepCount");
 
 const averageScore =
-    document.getElementById("averageScore");
+    ctx50.byId("averageScore");
 
 const reviewRate =
-    document.getElementById("reviewRate");
+    ctx50.byId("reviewRate");
 
 const reviewQueue =
-    document.getElementById("reviewQueue");
+    ctx50.byId("reviewQueue");
 
 const reviewSearch =
-    document.getElementById("reviewSearch");
+    ctx50.byId("reviewSearch");
 
 const reviewError =
-    document.getElementById("reviewError");
+    ctx50.byId("reviewError");
 
 
 // ------------------------------------------------------------
@@ -82,7 +81,7 @@ let reviewFlights = [],openQuestions={};
 
 function redirectToLogin() {
 
-    window.location.replace(
+    ctx50.navigate(
         "/connect/manage/"
     );
 
@@ -706,10 +705,9 @@ function openFlightReport(pirepId) {
      * the URL query parameter.
      */
 
-    window.location.href =
-        `/connect/manage/report/?id=${encodeURIComponent(
+    ctx50.navigate(`/connect/manage/report/?id=${encodeURIComponent(
             pirepId
-        )}`;
+        )}`);
 
 }
 
@@ -721,7 +719,7 @@ function openFlightReport(pirepId) {
 function attachReviewRowEvents() {
 
     const rows =
-        document.querySelectorAll(
+        ctx50.local.querySelectorAll(
             ".review-row"
         );
 
@@ -960,9 +958,7 @@ async function initialiseReviews() {
 
         if (!manager) {
 
-            await supabaseClient
-                .auth
-                .signOut();
+            await Promise.resolve({error:null});
 
 
             redirectToLogin();
@@ -1052,9 +1048,7 @@ async function signOut() {
 
     try {
 
-        await supabaseClient
-            .auth
-            .signOut();
+        await Promise.resolve({error:null});
 
     }
     finally {
@@ -1108,3 +1102,5 @@ supabaseClient.auth.onAuthStateChange(
 // ------------------------------------------------------------
 
 initialiseReviews();
+
+}

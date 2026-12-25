@@ -1,0 +1,114 @@
+:host{display:block;container-type:inline-size;min-width:0;color:var(--ink);font:inherit;line-height:1.45;--unit:clamp(14px,2cqw,24px);--tint:color-mix(in srgb,var(--link) 9%,var(--panel));--accent:#e7384b}
+:host([hidden]),[hidden],.hidden,.fr-old,.mobile-back,.topbar,.applications-header,.page-footer,.sidebar{display:none!important}
+*{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 14px;min-height:44px;max-width:100%;font-size:.9rem}
+button,summary,a{cursor:pointer;font-weight:600}
+button:hover:not(:disabled),a:hover{border-color:var(--link);background:var(--tint)}
+button:disabled{opacity:.54;cursor:default}
+:focus-visible{outline:3px solid #599ae7;outline-offset:2px}
+a{color:var(--link);text-underline-offset:4px}
+.tools,.split,.panel-header,.aircraft-top,.report-toolbar,.profile-toolbar,.live-panel-header,.engHead,.dialog-actions,.aircraft-actions,.badges,.engRow,.pirep-result-bar,.vaa-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.tools>div:first-child,.split h3,.panel-header>div:first-child,.aircraft-top>div:first-child,.engHead>div:first-child,.live-panel-header>div:first-child{margin-right:auto}
+.tools{margin:8px 0 17px}
+h1,h2,h3,h4,p{margin:0 0 9px}
+h1,h2,h3,h4{letter-spacing:-.035em;line-height:1.2}
+h1{font-size:clamp(1.55rem,3.2cqw,2.25rem);margin:3px 0}
+h2{font-size:1.4rem}h3{font-size:1.1rem}h4{font-size:1rem}
+small,.eyebrow,.section-label,.panel-kicker,.stat-label,.panel-note,.muted,.auth-gate,.loading{color:var(--muted);font-size:.82rem}
+small,.eyebrow,.section-label,.panel-kicker{letter-spacing:.12em;text-transform:uppercase;font-size:.68rem;font-weight:750}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:15px;margin-bottom:18px}
+.tabs button{background:transparent;border-color:transparent;min-height:41px;padding:7px 12px;color:var(--muted);font-size:.86rem}
+.tabs button[aria-current],.tabs button[aria-current]:hover,.engTabs .active,.engTabs [aria-selected=true],button[type=submit],.primary,.btn-primary,.fleet-button.primary{background:#14466f;color:#fff}
+.tabs button[aria-current]{box-shadow:inset 0 -3px var(--accent)}
+.hero{padding:var(--unit);background:radial-gradient(ellipse at 100% 0,#215885,transparent 72%),#071f38;color:white;border-radius:16px;border-left:4px solid var(--accent);margin-bottom:14px}
+.hero h2{font-size:clamp(1.45rem,3cqw,2.1rem);margin:6px 0}
+.hero small,.hero div{color:#c7dcf1}.hero div{font-size:.87rem}
+.tiles,.stats-grid,.profile-stats-grid,.live-summary-grid,.vaa-cards,.cards45,.fr-metrics,.pilot-detail-grid,.report-data-grid,.movement-grid,.report-grid,.bases42{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(172px,100%),1fr));gap:12px;margin:14px 0}
+.tiles,.cards45{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tiles button,.cards45 button,.stat-card,.live-summary-card,.vaa-card,.detail-card,.report-data,.fr-metrics>div{padding:16px;text-align:left;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tiles span,.tiles button div,.stat-card span,.report-data span,.tiles button>div,.cards45 small{display:block;color:var(--muted);font-size:.82rem}
+.tiles button strong,.stat-card strong,.stat-card h3,.cards45 strong,.live-summary-card strong,.vaa-card strong{display:block;font-size:clamp(1.3rem,2.6cqw,1.9rem);margin-top:6px;line-height:1.16;letter-spacing:-.04em}
+.tiles button:nth-child(1){border-top:3px solid #ec5360}
+.tiles button:nth-child(2){border-top:3px solid #e5a142}
+.tiles button:nth-child(3){border-top:3px solid #22a397}
+.tiles button:nth-child(4){border-top:3px solid #4d92d8}
+.feeds,.fleet-list,.badge-award-layout,.live-operations-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.feeds{margin-bottom:22px}.live-operations-layout{grid-template-columns:minmax(0,2fr) minmax(230px,1fr)}
+.panel,.aircraft-card,.application-review,.auth-gate,.notice,.vaa-panel,.flight-hero,.pilot-profile-hero,.review-alert,.live-map-panel,.flight-detail-panel,.active-flight-panel,.engHead,.engItem,.task45,.check42,.summary42,.findings,.report-panel,.badge-award-layout>*,.job-list article,.timeline-event,.history-entry,.module details,.module form:not([method=dialog]),.module .content>main>section:not(.stats-grid),.module [role=status]:not(:empty){background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:var(--unit);margin:12px 0}
+.feeds .panel,.fleet-list article{margin:0}
+.split,.aircraft-top,.panel-header{margin-bottom:12px}
+.split h3{margin-bottom:0}
+.sector{width:100%;display:grid;align-items:center;text-align:left;grid-template-columns:1fr 1.3fr .8fr auto;gap:8px;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 3px;font-size:.84rem}
+.sector span:last-child{color:var(--link);font-size:1.15rem}
+label{display:grid;gap:6px;font-weight:600;font-size:.87rem;margin:8px 0}
+input,select,textarea{background:var(--bg);font-weight:400}
+input[type=checkbox],input[type=radio]{min-height:auto;width:20px;height:20px;vertical-align:middle;accent-color:#2577ae}
+label:has(input[type=checkbox]){display:flex;align-items:center}
+textarea{width:100%;min-height:95px;resize:vertical}
+fieldset{border:1px solid var(--line);border-radius:12px;margin:10px 0}
+.fleet-filters,.pirep-filters,.engGrid,.engForm,.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px;margin:14px 0}.wide{grid-column:1/-1}
+.search-input,input[type=search],#pilotSearch,#pirepSearch,#reviewSearch{width:100%;margin:8px 0}
+dialog{max-width:min(94vw,860px);width:100%;max-height:88dvh;overflow:auto;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px}
+dialog::backdrop{background:#021425ad}
+button.danger,.flag,.error,.on-hold,.review-alert,.notice{border-left:4px solid var(--accent)}
+.badge,.engBadge,.pilot-status,.pirep-status,.review-status{font-size:.76rem;border-radius:7px;display:inline-block;padding:5px 8px;background:var(--tint);font-weight:650}
+.aircraft-actions,.dialog-actions{margin-top:14px}
+[class$="-table-wrap"],.vaa-table,.fr-scroll,.table-scroll,.report-panel,.panel,.vaa-panel{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+td,th{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+[class$="-table-header"],.pilot-row,.pirep-row,.review-row,.flight-row,.active-flight-row{display:grid;align-items:center;grid-template-columns:1.3fr repeat(6,1fr);gap:14px;width:100%;text-align:left;min-width:810px;padding:13px 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:.84rem}
+.pirep-table-header,.pirep-row{grid-template-columns:.85fr 1fr 1fr 1.3fr .8fr .8fr .7fr .9fr 1fr;min-width:990px}
+.pilot-table-header,.pilot-row{grid-template-columns:1.35fr .8fr .6fr .85fr 1fr 1fr .7fr .85fr;min-width:970px}
+[class$="-table-header"],th{background:var(--tint);color:var(--muted);font-weight:650;font-size:.78rem}
+:is(.pilot-row,.review-row,.pirep-row,.flight-row,.active-flight-row) :is(strong,small,span span){display:block}
+:is(.pilot-row,.review-row,.pirep-row,.flight-row,.active-flight-row):hover{background:var(--tint);cursor:pointer}
+#liveMap{height:clamp(300px,46vh,600px);border-radius:12px;isolation:isolate}
+img,svg{max-width:100%}pre{white-space:pre-wrap}
+.engTabs,.engNav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.task45,.engItem{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+.task45>div,.engItem>div{flex:1 1 130px}.task45 p,.engItem p{margin:5px 0;color:var(--muted)}
+.engItem small,.engItem strong,.task45 strong{display:block}
+#message:empty,.auth-mark{display:none}
+@container(max-width:830px){.tiles,.cards45{grid-template-columns:repeat(2,minmax(0,1fr))}.feeds,.fleet-list,.badge-award-layout,.live-operations-layout{grid-template-columns:1fr}.tabs{flex-wrap:nowrap;overflow:auto;scrollbar-width:thin}.tabs button{flex:none}.tools>div{width:100%}.tiles button,.cards45 button{padding:12px}}
+@container(max-width:500px){.tools button{flex:1}.panel,.vaa-panel{padding:12px}.tiles,.cards45{gap:8px}.sector{font-size:.76rem}.task45 button{width:100%}.sector span:nth-child(3){display:none}.sector{grid-template-columns:1fr 1.4fr auto}}
+
+:host{display:block;container-name:management}
+.tools~select{display:none}
+.tools button:last-child{background:var(--tint)}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.tabs button{font-size:.84rem;padding:6px;line-height:1.2}
+.tabs button[aria-current=page]{box-shadow:inset 0 -3px #ff4960}
+.content :is(.pilots-intro,.pireps-intro,.reviews-intro,.live-page-heading,.welcome,.vaa-intro)>div:first-child,
+.content :is(.pilots-intro,.pireps-intro,.reviews-intro,.live-page-heading) {display:none}
+.content :is(.stats-grid,.profile-stats-grid,.live-summary-grid){grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr))}
+.content .stat-card :is(.stat-label,span,small){font-size:.76rem;letter-spacing:.02em;text-transform:none}
+.content .stat-card :is(h2,h3,strong){font-size:1.5rem}
+.content .engTabs button[aria-pressed=true],.sub45 button[aria-pressed=true],.content button[aria-selected=true]{background:#154770;color:white;border-color:#3c79aa}
+.content .application-review dl{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}
+.content .application-review dt{color:var(--muted)}dd{margin:0}
+.content button.reject{color:#fff;background:#a92739;margin:6px}
+.content .engTabs,.content .sub45{padding:8px 0}
+.content .engRow :is(button,a),.content :is(.pilot-row,.review-row,.pirep-row) small{text-transform:none;letter-spacing:0}
+.content .engRow a,.content .fleet-button{padding:10px 12px}
+.content .fleet-button{display:inline-block}
+.content .aircraft-card{border-left:3px solid #508fc9}
+.content .aircraft-card.on-hold{border-color:#ea605f}
+.content .aircraft-card:has(.badges .maintenance){border-color:#e5a142}
+.content [role=button]:focus-visible{outline-offset:-3px}
+.fr-metrics strong{display:block}
+.content .fr-action textarea,.content .fr-action select{display:block;width:100%}
+.content .fr-action button{margin:8px 5px 0 0}
+.content .report-data strong{display:block}
+#liveMap *{overflow-wrap:normal}
+#liveMap img{max-width:none}
+.content .pirep-result-bar,.content .profile-toolbar,.content .report-toolbar{margin:12px 0}
+.content .review-row{grid-template-columns:1.2fr .7fr 1fr 1fr .7fr .6fr 1fr}
+.content .review-table-header{grid-template-columns:1.2fr .7fr 1fr 1fr .7fr .6fr 1fr}
+@container(max-width:940px){
+ .tabs{display:none}.tools~select{display:block;width:100%;margin-bottom:12px;background:var(--panel);font-weight:650}
+ .content [class$="-table-wrap"]:has([data-labelled]) [class$="-table-header"]{display:none}
+ .content [data-labelled]{grid-template-columns:repeat(auto-fit,minmax(min(120px,44%),1fr));min-width:0;gap:12px;padding:15px 6px;align-items:start}
+ .content [data-label]:before{content:attr(data-label);display:block;color:var(--muted);font-size:.72rem;letter-spacing:.035em;margin-bottom:5px;font-weight:500}
+ .content [data-labelled]>:first-child{font-weight:700;color:var(--link)}
+}
+@container(max-width:450px){.content .application-review dl{grid-template-columns:1fr}.content .application-review dd{margin-bottom:8px}.content .stat-card{padding:10px}.content .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

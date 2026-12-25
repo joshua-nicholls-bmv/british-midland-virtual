@@ -1,10 +1,12 @@
+export async function mount(ctx50){
+ctx50.local.innerHTML="<main class=\"applications-main\"><div hidden><span id=\"managementName\"></span><span id=\"managerName\"></span><span id=\"managementRole\"></span><button id=\"signOutButton\"></button></div><p class=\"section-label\">MANAGEMENT · PILOT RECRUITMENT</p><h1>Pilot applications</h1><p>Review website applications here. Approval reserves a BMA number and queues a Cadet account using the existing ACARS login system. The welcome DM follows once the account is ready.</p><p>Check the applicant’s Discord user ID carefully: this is where their login details will be delivered. Optional VATSIM and SimBrief IDs are self-reported application details, not verified network identities.</p><button id=\"refreshApplications\">Refresh applications</button><p id=\"applicationLoadStatus\" role=\"status\" aria-live=\"polite\"></p><section id=\"applications\" aria-label=\"Pilot applications\"></section><button id=\"moreApplications\" hidden=\"\">Load older applications</button><footer><a href=\"/privacy/\">Privacy Policy</a></footer></main>";
 (() => {
  const base='https://eqbaezhcwnjlcnvtfxho.supabase.co',key='sb_publishable__JTXMIQDaruQdmjEmf9t6w_T23MXelW';
- const client=connectClient49(base,key),endpoint=base+'/functions/v1/bmv-website-management';
- const list=document.getElementById('applications'),status=document.getElementById('applicationLoadStatus');let next=null,loading=false;
+ const client=ctx50.db,endpoint=base+'/functions/v1/bmv-website-management';
+ const list=ctx50.byId('applications'),status=ctx50.byId('applicationLoadStatus');let next=null,loading=false;
  const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
  async function api(body,before){
-  const {data}=await client.auth.getSession();if(!data.session)throw Error('Please sign in through the Management Portal.');
+  const {data}=await client.auth.getSession();if(!data.session)throw Error('Please sign in to Midland Connect.');
   const r=await fetch(endpoint+(before?'?before='+encodeURIComponent(before):''),{method:body?'POST':'GET',headers:{Authorization:'Bearer '+data.session.access_token,apikey:key,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)});
   const result=await r.json();if(!r.ok)throw Error(result.error||'Request failed.');return result;
  }
@@ -26,10 +28,12 @@
   }return article;
  }
  async function load(more){if(loading)return;loading=true;status.textContent='Loading applications…';try{
-  const result=await api(null,more?next:null);if(!more)list.replaceChildren();result.applications.forEach(a=>list.append(card(a)));next=result.next;document.getElementById('moreApplications').hidden=!next;
+  const result=await api(null,more?next:null);if(!more)list.replaceChildren();result.applications.forEach(a=>list.append(card(a)));next=result.next;ctx50.byId('moreApplications').hidden=!next;
   status.textContent=list.children.length?`${list.children.length} applications shown. Refresh to check provisioning and welcome delivery.`:'No website applications yet.';
  }catch(e){status.textContent=e.message;}finally{loading=false;}}
- document.getElementById('refreshApplications').onclick=()=>load(false);document.getElementById('moreApplications').onclick=()=>load(true);
- document.getElementById('signOutButton').onclick=async()=>{await client.auth.signOut();location.href='/connect/manage/';};
+ ctx50.byId('refreshApplications').onclick=()=>load(false);ctx50.byId('moreApplications').onclick=()=>load(true);
+ ctx50.byId('signOutButton').onclick=async()=>{await Promise.resolve({error:null});ctx50.navigate('/connect/manage/');};
  load(false);
 })();
+
+}

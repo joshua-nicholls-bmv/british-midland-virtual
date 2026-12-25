@@ -1,3 +1,5 @@
+export async function mount(ctx50){
+ctx50.local.innerHTML="<!-- =====================================================\nAUTHENTICATION GATE\n===================================================== -->\n<div id=\"authGate\" class=\"auth-gate\">\n<div class=\"auth-gate-inner\">\n<div class=\"auth-mark\">\nBM\n</div>\n<span>\nOPERATIONS CONTROL\n</span>\n<small>\nAUTHENTICATING MANAGEMENT SESSION\n</small>\n</div>\n</div>\n<!-- =====================================================\nPILOT MANAGEMENT APPLICATION\n===================================================== -->\n<div id=\"dashboardApp\" class=\"app hidden\">\n<!-- =================================================\nSIDEBAR\n================================================= -->\n<!-- =================================================\nMAIN CONTENT\n================================================= -->\n<main class=\"main\">\n<!-- =============================================\nTOP BAR\n============================================= -->\n<div hidden><span id=\"managementName\"></span><span id=\"managerName\"></span><span id=\"managementRole\"></span><button id=\"signOutButton\"></button></div>\n<!-- =============================================\nINTRODUCTION\n============================================= -->\n<section class=\"pilots-intro\">\n<div>\n<span class=\"eyebrow\">\nCREW OPERATIONS\n</span>\n<h2>\nBritish Midland Pilots\n</h2>\n<p>\nReview the current pilot roster and\nACARS career statistics.\n</p>\n</div>\n<div class=\"roster-status\">\n<span class=\"status-dot\"></span>\n<div>\n<strong>\nROSTER\n</strong>\n<small>\nLIVE DATA\n</small>\n</div>\n</div>\n</section>\n<!-- =============================================\nPILOT STATISTICS\n============================================= -->\n<section class=\"stats-grid pilot-stats-grid\">\n<article class=\"stat-card\">\n<span class=\"stat-label\">\nACTIVE PILOTS\n</span>\n<strong id=\"activePilotCount\">\n—\n</strong>\n<small>\nCurrent BMV roster\n</small>\n</article>\n<article class=\"stat-card\">\n<span class=\"stat-label\">\nFLYING PILOTS\n</span>\n<strong id=\"flyingPilotCount\">\n—\n</strong>\n<small>\nAt least one PIREP\n</small>\n</article>\n<article class=\"stat-card\">\n<span class=\"stat-label\">\nTOTAL FLIGHTS\n</span>\n<strong id=\"pilotTotalFlights\">\n—\n</strong>\n<small>\nAcross the roster\n</small>\n</article>\n<article class=\"stat-card\">\n<span class=\"stat-label\">\nFLIGHT TIME\n</span>\n<strong id=\"pilotTotalTime\">\n—\n</strong>\n<small>\nRecorded by ACARS\n</small>\n</article>\n</section>\n<!-- =============================================\nPILOT ROSTER\n============================================= -->\n<section class=\"panel pilot-roster-panel\">\n<!-- ROSTER HEADER -->\n<div class=\"pilot-roster-header\">\n<div>\n<span class=\"panel-kicker\">\nCREW DATABASE\n</span>\n<h3>\nPilot Roster\n</h3>\n</div>\n<div class=\"pilot-search-wrap\">\n<label for=\"pilotSearch\">\nSEARCH PILOTS\n</label>\n<input id=\"pilotSearch\" type=\"search\" placeholder=\"BMA number or pilot name\" autocomplete=\"off\">\n</div>\n</div>\n<!-- ROSTER TABLE -->\n<div class=\"pilot-table-wrap\">\n<div class=\"pilot-table-header\">\n<span>\nPILOT\n</span>\n<span>\nSTATUS\n</span>\n<span>\nFLIGHTS\n</span>\n<span>\nFLIGHT TIME\n</span>\n<span>\nAVG LANDING\n</span>\n<span>\nBEST LANDING\n</span>\n<span>\nGO-AROUNDS\n</span>\n<span>\nLAST FLIGHT\n</span>\n</div>\n<div id=\"pilotRoster\" class=\"pilot-table-body\">\n<div class=\"pilot-loading\">\nLoading British Midland pilot roster...\n</div>\n</div>\n</div>\n</section>\n<!-- =============================================\nFOOTER\n============================================= -->\n</main>\n</div>\n<!-- =====================================================\nPILOT MANAGEMENT JAVASCRIPT\nONE pilots.js REFERENCE ONLY.\n===================================================== -->";
 // ============================================================
 // BRITISH MIDLAND VIRTUAL
 // OPERATIONS CONTROL - PILOT MANAGEMENT
@@ -15,10 +17,7 @@ const SUPABASE_PUBLISHABLE_KEY =
     "sb_publishable__JTXMIQDaruQdmjEmf9t6w_T23MXelW";
 
 const supabaseClient =
-    connectClient49(
-        SUPABASE_URL,
-        SUPABASE_PUBLISHABLE_KEY
-    );
+    ctx50.db;
 
 
 // ------------------------------------------------------------
@@ -26,37 +25,37 @@ const supabaseClient =
 // ------------------------------------------------------------
 
 const authGate =
-    document.getElementById("authGate");
+    ctx50.byId("authGate");
 
 const dashboardApp =
-    document.getElementById("dashboardApp");
+    ctx50.byId("dashboardApp");
 
 const managementName =
-    document.getElementById("managementName");
+    ctx50.byId("managementName");
 
 const managementRole =
-    document.getElementById("managementRole");
+    ctx50.byId("managementRole");
 
 const signOutButton =
-    document.getElementById("signOutButton");
+    ctx50.byId("signOutButton");
 
 const pilotSearch =
-    document.getElementById("pilotSearch");
+    ctx50.byId("pilotSearch");
 
 const pilotRoster =
-    document.getElementById("pilotRoster");
+    ctx50.byId("pilotRoster");
 
 const activePilotCount =
-    document.getElementById("activePilotCount");
+    ctx50.byId("activePilotCount");
 
 const flyingPilotCount =
-    document.getElementById("flyingPilotCount");
+    ctx50.byId("flyingPilotCount");
 
 const pilotTotalFlights =
-    document.getElementById("pilotTotalFlights");
+    ctx50.byId("pilotTotalFlights");
 
 const pilotTotalTime =
-    document.getElementById("pilotTotalTime");
+    ctx50.byId("pilotTotalTime");
 
 
 // ------------------------------------------------------------
@@ -72,7 +71,7 @@ let rosterData = [];
 
 function redirectToLogin() {
 
-    window.location.replace(
+    ctx50.navigate(
         "/connect/manage/"
     );
 
@@ -496,8 +495,7 @@ function renderRoster(rows) {
     // MAKE PILOT ROWS CLICKABLE
     // --------------------------------------------------------
 
-    document
-        .querySelectorAll(".pilot-row")
+    ctx50.local.querySelectorAll(".pilot-row")
         .forEach(
             row => {
 
@@ -515,8 +513,7 @@ function renderRoster(rows) {
                         }
 
 
-                        window.location.href =
-                            `/connect/manage/pilot/?id=${encodeURIComponent(pilotId)}`;
+                        ctx50.navigate(`/connect/manage/pilot/?id=${encodeURIComponent(pilotId)}`);
 
                     };
 
@@ -769,9 +766,7 @@ async function initialisePilots() {
             );
 
 
-            await supabaseClient
-                .auth
-                .signOut();
+            await Promise.resolve({error:null});
 
 
             redirectToLogin();
@@ -905,9 +900,7 @@ async function signOut() {
 
     try {
 
-        await supabaseClient
-            .auth
-            .signOut();
+        await Promise.resolve({error:null});
 
     }
     catch (error) {
@@ -971,3 +964,5 @@ supabaseClient.auth.onAuthStateChange(
 // ============================================================
 
 initialisePilots();
+
+}

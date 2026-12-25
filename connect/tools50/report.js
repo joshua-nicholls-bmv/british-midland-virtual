@@ -1,3 +1,5 @@
+export async function mount(ctx50){
+ctx50.local.innerHTML="<!-- =====================================================\nAUTHENTICATION GATE\n===================================================== -->\n<div id=\"authGate\" class=\"auth-gate\">\n<div class=\"auth-gate-inner\">\n<div class=\"auth-mark\">\nBM\n</div>\n<span>\nOPERATIONS CONTROL\n</span>\n<small>\nAUTHENTICATING MANAGEMENT SESSION\n</small>\n</div>\n</div>\n<!-- =====================================================\nAPPLICATION\n===================================================== -->\n<div id=\"dashboardApp\" class=\"app hidden\">\n<!-- =================================================\nSIDEBAR\n================================================= -->\n<!-- =================================================\nMAIN\n================================================= -->\n<main class=\"main\">\n<!-- =================================================\nTOP BAR\n================================================= -->\n<div hidden><span id=\"managementName\"></span><span id=\"managerName\"></span><span id=\"managementRole\"></span><button id=\"signOutButton\"></button></div>\n<!-- =================================================\nTOOLBAR\n================================================= -->\n<section class=\"report-toolbar\">\n<a href=\"/connect/manage/reviews/\" class=\"back-button\">\n← BACK TO REVIEW CENTRE\n</a>\n<span id=\"reportReference\">\nPIREP —\n</span>\n</section>\n<!-- =================================================\nFLIGHT HEADER\n================================================= -->\n<section class=\"flight-hero\">\n<div class=\"flight-hero-main\">\n<span class=\"eyebrow\">\nACARS FLIGHT RECORD\n</span>\n<div class=\"flight-title\">\n<h2 id=\"flightNumber\">\nLoading...\n</h2>\n<span id=\"flightStatus\" class=\"flight-status\">\n—\n</span>\n</div>\n<div class=\"route-display\">\n<div>\n<span>\nDEPARTURE\n</span>\n<strong id=\"departure\">\n—\n</strong>\n</div>\n<div class=\"route-line\">\n<span class=\"route-line-track\"></span>\n<span class=\"route-aircraft\">\n✈\n</span>\n</div>\n<div>\n<span>\nARRIVAL\n</span>\n<strong id=\"arrival\">\n—\n</strong>\n</div>\n</div>\n</div>\n<div id=\"reviewIndicator\" class=\"review-indicator\">\n<span class=\"review-dot\"></span>\n<div>\n<strong id=\"reviewIndicatorTitle\">\nCHECKING RECORD\n</strong>\n<small id=\"reviewIndicatorDetail\">\nACARS REVIEW STATUS\n</small>\n</div>\n</div>\n</section>\n<!-- =================================================\nREVIEW ALERT\n================================================= -->\n<section id=\"reviewAlert\" class=\"review-alert hidden\">\n<div class=\"review-alert-mark\">\n!\n</div>\n<div class=\"review-alert-copy\">\n<span>\nMANAGEMENT REVIEW REQUIRED\n</span>\n<strong id=\"reviewReason\">\nThis flight has been flagged by ACARS.\n</strong>\n</div>\n<div class=\"review-alert-score\">\n<span>\nSCORE\n</span>\n<strong id=\"alertScore\">\n—\n</strong>\n</div>\n</section>\n<!-- =================================================\nPRIMARY STATISTICS\n================================================= -->\n<section class=\"stats-grid report-stats-grid\">\n<article class=\"stat-card\">\n<span class=\"stat-label\">\nPILOT\n</span>\n<strong id=\"pilotNumber\">\n—\n</strong>\n<small id=\"pilotName\">\n—\n</small>\n</article>\n<article class=\"stat-card\">\n<span class=\"stat-label\">\nBLOCK TIME\n</span>\n<strong id=\"blockTime\">\n—\n</strong>\n<small>\nOff blocks to stand\n</small>\n</article>\n<article class=\"stat-card\">\n<span class=\"stat-label\">\nLANDING RATE\n</span>\n<strong id=\"landingRate\">\n—\n</strong>\n<small id=\"landingSummary\">\nLanding assessment\n</small>\n</article>\n<article class=\"stat-card score-card\">\n<span class=\"stat-label\">\nFLIGHT SCORE\n</span>\n<strong id=\"flightScore\">\n—\n</strong>\n<small id=\"flightGrade\">\n—\n</small>\n</article>\n</section>\n<!-- =================================================\nREPORT GRID\n================================================= -->\n<section class=\"report-grid\">\n<!-- =============================================\nFLIGHT DATA\n============================================= -->\n<article class=\"panel report-panel\">\n<div class=\"report-panel-heading\">\n<span class=\"panel-kicker\">\nFLIGHT DATA\n</span>\n<h3>\nOperational Record\n</h3>\n</div>\n<div class=\"report-data-grid\">\n<div class=\"report-data\"><span>ATC PROVIDER</span><strong id=\"atcProvider\">Not recorded</strong></div>\n<div class=\"report-data\"><span>VATSIM ID</span><strong id=\"vatsimId\">Not recorded</strong></div><div class=\"report-data\"><span>VATSIM PARTICIPATION</span><strong id=\"vatsimParticipation\">Not recorded</strong></div><div class=\"report-data\"><span>NETWORK CALLSIGN</span><strong id=\"vatsimCallsign\">Not recorded</strong></div>\n<div class=\"report-data\">\n<span>AIRCRAFT</span>\n<strong id=\"aircraft\">\n—\n</strong>\n</div>\n<div class=\"report-data\">\n<span>REGISTRATION</span>\n<strong id=\"registration\">\n—\n</strong>\n</div>\n<div class=\"report-data\">\n<span>AIRBORNE TIME</span>\n<strong id=\"airborneTime\">\n—\n</strong>\n</div>\n<div class=\"report-data\">\n<span>FUEL USED</span>\n<strong id=\"fuelUsed\">\n—\n</strong>\n</div>\n<div class=\"report-data\">\n<span>MAX ALTITUDE</span>\n<strong id=\"maxAltitude\">\n—\n</strong>\n</div>\n<div class=\"report-data\">\n<span>MAX GROUND SPEED</span>\n<strong id=\"maxGroundSpeed\">\n—\n</strong>\n</div>\n</div>\n</article>\n<!-- =============================================\nACARS ASSESSMENT\n============================================= -->\n<article class=\"panel assessment-panel\">\n<div class=\"report-panel-heading\">\n<span class=\"panel-kicker\">\nACARS ASSESSMENT\n</span>\n<h3>\nFlight Performance\n</h3>\n</div>\n<div class=\"assessment-list\">\n<div class=\"assessment-row\">\n<span>\nPERFORMANCE RATING\n</span>\n<strong id=\"performanceRating\">\n—\n</strong>\n</div>\n<div class=\"assessment-row\">\n<span>\nLANDING ASSESSMENT\n</span>\n<strong id=\"landingAssessment\">\n—\n</strong>\n</div>\n<div class=\"assessment-row\">\n<span>\nSCORE DEDUCTION\n</span>\n<strong id=\"scoreDeduction\">\n—\n</strong>\n</div>\n<div class=\"assessment-row\">\n<span>\nREVIEW STATUS\n</span>\n<strong id=\"assessmentReviewStatus\">\n—\n</strong>\n</div>\n</div>\n</article>\n</section>\n<!-- =================================================\nTIMELINE\n================================================= -->\n<section class=\"panel timeline-panel\">\n<div class=\"report-panel-heading\">\n<span class=\"panel-kicker\">\nACARS TIMELINE\n</span>\n<h3>\nFlight Sequence\n</h3>\n</div>\n<div class=\"flight-timeline\">\n<div class=\"timeline-event\">\n<span class=\"timeline-point\"></span>\n<div>\n<span>OFF BLOCKS</span>\n<strong id=\"offBlocks\">\n—\n</strong>\n</div>\n</div>\n<div class=\"timeline-line\"></div>\n<div class=\"timeline-event\">\n<span class=\"timeline-point\"></span>\n<div>\n<span>TAKEOFF</span>\n<strong id=\"takeoff\">\n—\n</strong>\n</div>\n</div>\n<div class=\"timeline-line\"></div>\n<div class=\"timeline-event\">\n<span class=\"timeline-point\"></span>\n<div>\n<span>LANDING</span>\n<strong id=\"landing\">\n—\n</strong>\n</div>\n</div>\n<div class=\"timeline-line\"></div>\n<div class=\"timeline-event\">\n<span class=\"timeline-point\"></span>\n<div>\n<span>ON STAND</span>\n<strong id=\"stand\">\n—\n</strong>\n</div>\n</div>\n</div>\n</section>\n<!-- =================================================\nMOVEMENT DATA\n================================================= -->\n<section class=\"movement-grid\">\n<article>\n<span>TAKEOFFS</span>\n<strong id=\"takeoffs\">\n—\n</strong>\n</article>\n<article>\n<span>LANDINGS</span>\n<strong id=\"landings\">\n—\n</strong>\n</article>\n<article>\n<span>GO-AROUNDS</span>\n<strong id=\"goArounds\">\n—\n</strong>\n</article>\n<article>\n<span>SUBMITTED</span>\n<strong id=\"submittedAt\">\n—\n</strong>\n</article>\n</section>\n<!-- =================================================\nMANAGEMENT REVIEW CONSOLE\n================================================= -->\n<section id=\"managementReviewPanel\" class=\"panel management-review-panel\">\n<div class=\"review-panel-heading\">\n<div>\n<span class=\"panel-kicker\">\nMANAGEMENT REVIEW\n</span>\n<h3>\nReview Decision\n</h3>\n</div>\n<span id=\"managementReviewBadge\" class=\"management-review-badge\">\n—\n</span>\n</div>\n<div class=\"management-review-content\">\n<div class=\"review-assessment-block\">\n<span>\nACARS PERFORMANCE\n</span>\n<strong id=\"reviewPerformance\">\n—\n</strong>\n</div>\n<div class=\"review-assessment-block\">\n<span>\nLANDING\n</span>\n<strong id=\"reviewLanding\">\n—\n</strong>\n</div>\n<div class=\"review-assessment-block\">\n<span>\nDEDUCTION\n</span>\n<strong id=\"reviewDeduction\">\n—\n</strong>\n</div>\n<div class=\"review-assessment-block\">\n<span>\nFLIGHT GRADE\n</span>\n<strong id=\"reviewGrade\">\n—\n</strong>\n</div>\n</div>\n<!-- =============================================\nACTIVE REVIEW FORM\n============================================= -->\n<div id=\"reviewFormArea\" class=\"review-form-area\">\n<div class=\"review-form-intro\">\n<div>\n<span class=\"review-form-label\">\nMANAGEMENT ACTION\n</span>\n<h4>\nResolve this flight review\n</h4>\n<p>\nRecord the outcome of the management\nreview. The decision will be permanently\nretained in the Operations Control audit\nhistory.\n</p>\n</div>\n<div class=\"reviewer-box\">\n<span>\nREVIEWING MANAGER\n</span>\n<strong id=\"reviewerName\">\n—\n</strong>\n</div>\n</div>\n<div class=\"review-notes-group\">\n<label for=\"managementNotes\">\nMANAGEMENT NOTES\n</label>\n<textarea id=\"managementNotes\" maxlength=\"2000\" placeholder=\"Enter review notes, observations or action taken...\"></textarea>\n<div class=\"notes-footer\">\n<span>\nNotes are retained in the permanent review record.\n</span>\n<span id=\"notesCounter\">\n0 / 2000\n</span>\n</div>\n</div>\n<div id=\"reviewActionMessage\" class=\"review-action-message hidden\"></div>\n<div class=\"review-actions\">\n<button id=\"clearFlightButton\" class=\"review-action-button clear-button\" type=\"button\">\n<span>\nCLEAR FLIGHT\n</span>\n<small>\nNo further action\n</small>\n</button>\n<button id=\"advisoryButton\" class=\"review-action-button advisory-button\" type=\"button\">\n<span>\nPILOT ADVISORY\n</span>\n<small>\nRecord guidance\n</small>\n</button>\n<button id=\"rejectButton\" class=\"review-action-button reject-button\" type=\"button\">\n<span>\nREJECT PIREP\n</span>\n<small>\nManagement rejection\n</small>\n</button>\n</div>\n<div class=\"review-action-warning\">\n<strong>\nPERMANENT MANAGEMENT RECORD\n</strong>\n<span>\nReview decisions cannot be deleted from the\nmanagement portal once submitted.\n</span>\n</div>\n</div>\n<!-- =============================================\nCOMPLETED REVIEW\n============================================= -->\n<div id=\"completedReviewArea\" class=\"completed-review-area hidden\">\n<div class=\"completed-review-header\">\n<div class=\"completed-review-mark\">\n✓\n</div>\n<div>\n<span>\nMANAGEMENT REVIEW COMPLETE\n</span>\n<strong id=\"completedDecision\">\n—\n</strong>\n</div>\n</div>\n<div class=\"completed-review-grid\">\n<div>\n<span>\nREVIEWED BY\n</span>\n<strong id=\"completedReviewer\">\n—\n</strong>\n</div>\n<div>\n<span>\nREVIEW DATE\n</span>\n<strong id=\"completedDate\">\n—\n</strong>\n</div>\n<div>\n<span>\nDECISION\n</span>\n<strong id=\"completedDecisionDetail\">\n—\n</strong>\n</div>\n</div>\n<div class=\"completed-notes\">\n<span>\nMANAGEMENT NOTES\n</span>\n<p id=\"completedNotes\">\n—\n</p>\n</div>\n</div>\n</section>\n<!-- =================================================\nERROR\n================================================= -->\n<div id=\"reportError\" class=\"report-error hidden\"></div>\n<!-- =================================================\nFOOTER\n================================================= -->\n</main>\n</div>";
 function bmgVatsimParticipation(report) {
  if(report.vatsim_verified == null) return "Not recorded";
  if(report.vatsim_verified !== true) return "Not verified";
@@ -22,10 +24,7 @@ const SUPABASE_PUBLISHABLE_KEY =
 
 
 const supabaseClient =
-    connectClient49(
-        SUPABASE_URL,
-        SUPABASE_PUBLISHABLE_KEY
-    );
+    ctx50.db;
 
 
 // ------------------------------------------------------------
@@ -45,187 +44,187 @@ let reviewSubmitting = false;
 // ------------------------------------------------------------
 
 const authGate =
-    document.getElementById("authGate");
+    ctx50.byId("authGate");
 
 const dashboardApp =
-    document.getElementById("dashboardApp");
+    ctx50.byId("dashboardApp");
 
 const managementName =
-    document.getElementById("managementName");
+    ctx50.byId("managementName");
 
 const managementRole =
-    document.getElementById("managementRole");
+    ctx50.byId("managementRole");
 
 const signOutButton =
-    document.getElementById("signOutButton");
+    ctx50.byId("signOutButton");
 
 const reportReference =
-    document.getElementById("reportReference");
+    ctx50.byId("reportReference");
 
 const reportError =
-    document.getElementById("reportError");
+    ctx50.byId("reportError");
 
 const flightNumber =
-    document.getElementById("flightNumber");
+    ctx50.byId("flightNumber");
 
 const flightStatus =
-    document.getElementById("flightStatus");
+    ctx50.byId("flightStatus");
 
 const departure =
-    document.getElementById("departure");
+    ctx50.byId("departure");
 
 const arrival =
-    document.getElementById("arrival");
+    ctx50.byId("arrival");
 
 const reviewIndicator =
-    document.getElementById("reviewIndicator");
+    ctx50.byId("reviewIndicator");
 
 const reviewIndicatorTitle =
-    document.getElementById("reviewIndicatorTitle");
+    ctx50.byId("reviewIndicatorTitle");
 
 const reviewIndicatorDetail =
-    document.getElementById("reviewIndicatorDetail");
+    ctx50.byId("reviewIndicatorDetail");
 
 const reviewAlert =
-    document.getElementById("reviewAlert");
+    ctx50.byId("reviewAlert");
 
 const reviewReason =
-    document.getElementById("reviewReason");
+    ctx50.byId("reviewReason");
 
 const alertScore =
-    document.getElementById("alertScore");
+    ctx50.byId("alertScore");
 
 const pilotNumber =
-    document.getElementById("pilotNumber");
+    ctx50.byId("pilotNumber");
 
 const pilotName =
-    document.getElementById("pilotName");
+    ctx50.byId("pilotName");
 
 const blockTime =
-    document.getElementById("blockTime");
+    ctx50.byId("blockTime");
 
 const landingRate =
-    document.getElementById("landingRate");
+    ctx50.byId("landingRate");
 
 const landingSummary =
-    document.getElementById("landingSummary");
+    ctx50.byId("landingSummary");
 
 const flightScore =
-    document.getElementById("flightScore");
+    ctx50.byId("flightScore");
 
 const flightGrade =
-    document.getElementById("flightGrade");
+    ctx50.byId("flightGrade");
 
 const aircraft =
-    document.getElementById("aircraft");
+    ctx50.byId("aircraft");
 
 const registration =
-    document.getElementById("registration");
+    ctx50.byId("registration");
 
 const airborneTime =
-    document.getElementById("airborneTime");
+    ctx50.byId("airborneTime");
 
 const fuelUsed =
-    document.getElementById("fuelUsed");
+    ctx50.byId("fuelUsed");
 
 const maxAltitude =
-    document.getElementById("maxAltitude");
+    ctx50.byId("maxAltitude");
 
 const maxGroundSpeed =
-    document.getElementById("maxGroundSpeed");
+    ctx50.byId("maxGroundSpeed");
 
 const performanceRating =
-    document.getElementById("performanceRating");
+    ctx50.byId("performanceRating");
 
 const landingAssessment =
-    document.getElementById("landingAssessment");
+    ctx50.byId("landingAssessment");
 
 const scoreDeduction =
-    document.getElementById("scoreDeduction");
+    ctx50.byId("scoreDeduction");
 
 const assessmentReviewStatus =
-    document.getElementById("assessmentReviewStatus");
+    ctx50.byId("assessmentReviewStatus");
 
 const offBlocks =
-    document.getElementById("offBlocks");
+    ctx50.byId("offBlocks");
 
 const takeoff =
-    document.getElementById("takeoff");
+    ctx50.byId("takeoff");
 
 const landing =
-    document.getElementById("landing");
+    ctx50.byId("landing");
 
 const stand =
-    document.getElementById("stand");
+    ctx50.byId("stand");
 
 const takeoffs =
-    document.getElementById("takeoffs");
+    ctx50.byId("takeoffs");
 
 const landings =
-    document.getElementById("landings");
+    ctx50.byId("landings");
 
 const goArounds =
-    document.getElementById("goArounds");
+    ctx50.byId("goArounds");
 
 const submittedAt =
-    document.getElementById("submittedAt");
+    ctx50.byId("submittedAt");
 
 const managementReviewBadge =
-    document.getElementById("managementReviewBadge");
+    ctx50.byId("managementReviewBadge");
 
 const reviewPerformance =
-    document.getElementById("reviewPerformance");
+    ctx50.byId("reviewPerformance");
 
 const reviewLanding =
-    document.getElementById("reviewLanding");
+    ctx50.byId("reviewLanding");
 
 const reviewDeduction =
-    document.getElementById("reviewDeduction");
+    ctx50.byId("reviewDeduction");
 
 const reviewGrade =
-    document.getElementById("reviewGrade");
+    ctx50.byId("reviewGrade");
 
 const reviewFormArea =
-    document.getElementById("reviewFormArea");
+    ctx50.byId("reviewFormArea");
 
 const reviewerName =
-    document.getElementById("reviewerName");
+    ctx50.byId("reviewerName");
 
 const managementNotes =
-    document.getElementById("managementNotes");
+    ctx50.byId("managementNotes");
 
 const notesCounter =
-    document.getElementById("notesCounter");
+    ctx50.byId("notesCounter");
 
 const reviewActionMessage =
-    document.getElementById("reviewActionMessage");
+    ctx50.byId("reviewActionMessage");
 
 const clearFlightButton =
-    document.getElementById("clearFlightButton");
+    ctx50.byId("clearFlightButton");
 
 const advisoryButton =
-    document.getElementById("advisoryButton");
+    ctx50.byId("advisoryButton");
 
 const rejectButton =
-    document.getElementById("rejectButton");
+    ctx50.byId("rejectButton");
 
 const completedReviewArea =
-    document.getElementById("completedReviewArea");
+    ctx50.byId("completedReviewArea");
 
 const completedDecision =
-    document.getElementById("completedDecision");
+    ctx50.byId("completedDecision");
 
 const completedReviewer =
-    document.getElementById("completedReviewer");
+    ctx50.byId("completedReviewer");
 
 const completedDate =
-    document.getElementById("completedDate");
+    ctx50.byId("completedDate");
 
 const completedDecisionDetail =
-    document.getElementById("completedDecisionDetail");
+    ctx50.byId("completedDecisionDetail");
 
 const completedNotes =
-    document.getElementById("completedNotes");
+    ctx50.byId("completedNotes");
 
 
 // ============================================================
@@ -234,7 +233,7 @@ const completedNotes =
 
 function redirectToLogin() {
 
-    window.location.replace(
+    ctx50.navigate(
         "/connect/manage/"
     );
 
@@ -499,7 +498,7 @@ function getPirepId() {
 
     const params =
         new URLSearchParams(
-            window.location.search
+            ctx50.query
         );
 
     const id =
@@ -959,10 +958,10 @@ function renderReport(
             : "No grade";
 
 
-    document.getElementById("atcProvider").textContent = pirep.atc_provider || "Not recorded";
-    document.getElementById("vatsimId").textContent = pirep.vatsim_id || "Not recorded";
-    document.getElementById("vatsimParticipation").textContent = bmgVatsimParticipation(pirep);
-    document.getElementById("vatsimCallsign").textContent = pirep.vatsim_network_callsign || "Not recorded";
+    ctx50.byId("atcProvider").textContent = pirep.atc_provider || "Not recorded";
+    ctx50.byId("vatsimId").textContent = pirep.vatsim_id || "Not recorded";
+    ctx50.byId("vatsimParticipation").textContent = bmgVatsimParticipation(pirep);
+    ctx50.byId("vatsimCallsign").textContent = pirep.vatsim_network_callsign || "Not recorded";
 
     aircraft.textContent =
         pirep.aircraft ||
@@ -1075,7 +1074,7 @@ function renderReport(
     );
 
 
-    document.title =
+    ctx50.title =
         `${pirep.flight_number || "Flight"} Review | British Midland Virtual`;
 
 }
@@ -1704,9 +1703,7 @@ async function initialiseReport() {
 
         if (!currentManager) {
 
-            await supabaseClient
-                .auth
-                .signOut();
+            await Promise.resolve({error:null});
 
             redirectToLogin();
 
@@ -1873,7 +1870,7 @@ async function initialiseReport() {
         }
 
 
-        try{await flightCentre(currentPirep,currentPilot,existingReview)}catch(e){document.getElementById('fr')?.remove();console.error('Extended view unavailable',e)}
+        try{await flightCentre(currentPirep,currentPilot,existingReview)}catch(e){ctx50.byId('fr')?.remove();console.error('Extended view unavailable',e)}
 console.log(
             "Flight Review loaded:",
             {
@@ -1934,9 +1931,7 @@ async function signOut() {
 
     try {
 
-        await supabaseClient
-            .auth
-            .signOut();
+        await Promise.resolve({error:null});
 
     }
     finally {
@@ -2021,7 +2016,7 @@ supabaseClient.auth.onAuthStateChange(
 
 'use strict';
 async function flightCentre(f,pilot,legacy) {
-const $=id=>document.getElementById(id), val=x=>x==null||x===''?'—':String(x),
+const $=id=>ctx50.byId(id), val=x=>x==null||x===''?'—':String(x),
 esc=x=>val(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
 num=x=>x!==null&&x!==undefined&&x!==''&&Number.isFinite(Number(x)),
 unit=(x,u='',digits=0)=>num(x)?Number(x).toFixed(digits)+u:'—',
@@ -2034,7 +2029,7 @@ table=(labels,rows)=>rows.length?'<div class="fr-scroll"><table><thead><tr>'+lab
 title=x=>'<h3>'+esc(x)+'</h3>',msg=x=>'<p>'+esc(x)+'</p>',
 items=xs=>'<ul>'+xs.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>';
 const root=document.createElement('div');root.id='fr';
-document.querySelector('.report-toolbar').after(root);
+ctx50.local.querySelector('.report-toolbar').after(root);
 root.innerHTML='<p role="status">Loading recorded flight evidence…</p>';
 const [extra,res]=await Promise.all([
 supabaseClient.from('pireps').select('debrief_data,pilot_remarks').eq('id',f.id).maybeSingle(),
@@ -2101,7 +2096,7 @@ function show(index){
 root.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>show(b.dataset.page));
 show('0');
 $('fr').querySelector('header b').setAttribute('role','status');
-for(const old of document.querySelectorAll('.main>section:not(.report-toolbar):not(#managementReviewPanel)'))old.classList.add('fr-old');
+for(const old of ctx50.local.querySelectorAll('.main>section:not(.report-toolbar):not(#managementReviewPanel)'))old.classList.add('fr-old');
 const original=$('managementReviewPanel');
 if(!info){
  $('fr-action').innerHTML=msg('Extended review tools are unavailable. The original review controls remain below.');
@@ -2118,10 +2113,12 @@ form.onsubmit=async e=>{
  if(!message&&choice!=='cleared'){status.textContent='Enter feedback for the pilot.';return}
  if(btn.disabled||!confirm(labels[choice]+' · '+f.flight_number+'\n'+(message?'Pilot will see:\n'+message:'No pilot message.')+'\n\nRecord permanently?'))return;
  btn.disabled=true;status.textContent='Saving review…';
- try{const {error}=await supabaseClient.rpc('bmv_review_update',{report:f.id,previous:last?.id??0,choice,note,message});if(error)throw error;location.reload()}
+ try{const {error}=await supabaseClient.rpc('bmv_review_update',{report:f.id,previous:last?.id??0,choice,note,message});if(error)throw error;ctx50.reload()}
  catch{status.textContent='Decision not confirmed. Reload to check the latest history before retrying.';btn.disabled=false}
 };
 }
 
 
 initialiseReport();
+
+}

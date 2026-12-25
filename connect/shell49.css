@@ -30,7 +30,7 @@ body header{background:#051b31;border-bottom:1px solid #274560}
 #app .flight49 button,#app #quickResources>*{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px}
 #app :is(.flight49,#quickResources) button:hover{border-color:var(--link)}
 #app .management49{padding:0;background:none;width:100%;min-width:0}
-.management49 iframe{width:100%;height:calc(100dvh - 232px);min-height:490px;border:1px solid var(--line);border-radius:14px;background:white}
+
 .management49 p:empty{display:none}
 .bar49{margin-bottom:12px}.bar49 h2{margin-block:4px}.bar49 select{max-width:100%;min-height:44px}
 #app:has(.management49:not([hidden])) :is(#strip,#dBack){display:none!important}
@@ -45,7 +45,7 @@ body header{background:#051b31;border-bottom:1px solid #274560}
 #app .hero49 small{font-size:.61rem}
 #app .hero49 .links49 button{font-size:.83rem;padding:8px 11px}
 .flight49{grid-template-columns:repeat(2,minmax(0,1fr))}
-.management49 iframe{height:calc(100dvh - 240px)}
+
 }
 
 #app #lounge .kWelcome,#app #deckActions,#app [data-crew=dispatch],#app #watchStaff{display:none!important}
@@ -62,3 +62,5 @@ body header{background:#051b31;border-bottom:1px solid #274560}
 #app #lounge[data-duty=off]>.homeGrid:not(.homeLower)>.homePanel:not(.nextCard){grid-column:1/-1}
 #app #lounge[data-duty=off]>.homeGrid:not(.homeLower){grid-template-columns:1fr}
 #app .links49 button:focus-visible,#app .switch49 button:focus-visible{outline:3px solid #598fd9}
+
+#app:has(.management49:not([hidden])) #refresh{display:none!important} .management49{scroll-margin-top:88px}
