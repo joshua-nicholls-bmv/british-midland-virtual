@@ -22,8 +22,10 @@ try{mode(localStorage.getItem('connect.day')==='true');}catch{}
 $('mode').onclick=()=>mode(!document.body.classList.contains('day'));
 function view(page){
     if(page==="home")page="lounge";if(page==="tools")page="briefing";
+    if(page==='roster')page='lounge';
+    shell49.open(page);
     unified38.show(page);
-    pilotHome.enter(page);if(page==='roster')week37.enter();if(page==='ledger')centre37.load(current);if(page==='resources')resourceDesk.enter();if(page==='crew')crewRoom.enter();
+    pilotHome.enter(page);if(page==='ledger')centre37.load(current);if(page==='resources')resourceDesk.enter();if(page==='crew')crewRoom.enter();
     if(page!=='flight')radar.close();hub.enter(page);radioPanel.enter();progressPanelUI.enter();arrivalDesk.enter();if(page==="lounge")flightDeck.render();
     if(page==='briefing')getRelease();
     if(page==='flight'){movingMap.update();if(!current.release)getRelease();}
@@ -45,7 +47,7 @@ async function api(path,token,body){
 }
 // Keep credentials in memory only, including during long flights.
 function scheduleSession(s,session){
-    const ttl=1000*(session.expires_in||3600);
+    s.session49={...session,refresh_token:""};const ttl=1000*(session.expires_in||3600);
     clearTimeout(expiry);
     expiry=setTimeout(()=>{if(current===s)lock('Session expired. Sign in again.');},ttl);
     if(!session.refresh_token)return;
@@ -69,7 +71,7 @@ function closeDoc(){
 function lock(message){
     const old=current;
     if(old)link(old,'disconnect').catch(()=>{});
-    unified38.clear();centre37.clear();pilotHome.clear();resourceDesk.clear();companyOps.clear();watchBoard.leave(old);dispatchDesk.clear();current=null;
+    shell49.reset();unified38.clear();centre37.clear();pilotHome.clear();resourceDesk.clear();companyOps.clear();watchBoard.leave(old);dispatchDesk.clear();current=null;
     crewMail.clear();crewRoom.clear();datalink.clear();flightMail.clear();hub.clear();
     radioPanel.reset();progressPanelUI.reset();arrivalDesk.reset();flightDeck.reset();
     resetOps();
@@ -99,7 +101,7 @@ $('login').onsubmit=async e=>{
         const [p]=await (await api('/rest/v1/pilots?select=pilot_id,nickname,status&id=eq.'+encodeURIComponent(uid)+'&limit=1',token)).json();
         if(p?.pilot_id?.toLowerCase()!==pilot||p.status?.toLowerCase()!=='active')throw Error();
         current={uid,token,pilot:p.pilot_id,firstName:p.nickname?.split(' ')[0]};
-        scheduleSession(current,session);
+        scheduleSession(current,session);shell49.signIn(current);
         $('login').reset();
         $('gate').hidden=true;
         $('app').hidden=$('exit').hidden=$('menu').hidden=false;
@@ -127,7 +129,7 @@ function render(s){
     write('status',s.problem?'Some data unavailable':s.checked?'Checked '+s.checked+' UTC':'Checking ACARS…');
     write('source',fresh?'Live · '+live.flight_phase:b?'Company release · '+new Date(s.release.issued_at).toISOString().slice(11,16)+' UTC':plan?'Last filed plan · '+new Date(plan.filed_at).toISOString().slice(11,16)+' UTC':next?'Next rostered flight · '+when(next)+' UK':'Midland Connect');
     write('route',dep&&arr?dep+' – '+arr:'No flight selected');
-    write('airframe',f?[f.flight_number,f.aircraft,f.registration].filter(Boolean).join('  ·  '):next?next.Flight:'Prepare a flight in BMAcars or check your roster.');
+    write('airframe',f?[f.flight_number,f.aircraft,f.registration].filter(Boolean).join('  ·  '):next?next.Flight:'Prepare a flight in BMAcars.');
     const state=s.liveError?'Live data unavailable':fresh?'Last signal '+new Date(live.last_heartbeat).toISOString().slice(11,19)+' UTC':live?'Signal out of date':'No active flight reported';
     write('heartbeat',state);
     $('strip').hidden=!fresh;
@@ -168,20 +170,13 @@ async function refresh(full=false){
     const owner='&owner_id=eq.'+encodeURIComponent(s.uid);
     const tasks=[query('active_flights?select=id,latitude,longitude,flight_number,departure,arrival,aircraft,registration,flight_phase,last_heartbeat,altitude,ground_speed,vertical_speed,heading,atc_callsign,flight_purpose&status=eq.ACTIVE&pilot_id=eq.'+encodeURIComponent(s.pilot)+'&order=last_heartbeat.desc.nullslast&limit=1')];
     if(full||!s.loaded||Date.now()-s.loaded>=120000)tasks.push(
-        query('acars_shared_rosters?select=legs,sharing_enabled'+owner+'&limit=1'),
         query('acars_operations_notice?id=eq.1&select=body,published_at'));
-    const [active,rosters,notices]=await Promise.all(tasks);
+    const [active,notices]=await Promise.all(tasks);
     if(s!==current)return;
     const wasLive=s.live;s.live=active?.[0];if(wasLive&&active&&!s.live)centre37.load(s,true);if(!s.live&&!$('lounge').hidden)centre37.load(s);s.liveError=!active;
     if(tasks.length>1){
         s.loaded=Date.now();
-        s.partial=!rosters||!notices;
-        s.plan=null;
-        s.rosterIssue=!rosters?'Roster unavailable':rosters[0]?.sharing_enabled===false?'Roster sharing is off in ACARS.':'';
-        s.legs=s.rosterIssue?[]:[...(rosters?.[0]?.legs||[])].sort((a,b)=>when(a).localeCompare(when(b)));
-        write('legs',!rosters?'Roster unavailable':rosters[0]?.sharing_enabled===false?'Sharing is disabled in ACARS.':s.legs.length?'':'No synced flights.');
-        for(const l of s.legs)add('legs','div',[when(l),l.Flight,l.Departure+' – '+l.Arrival,l.Status].join('   ·   ')).className='row';
-        const n=notices?.[0];
+        s.partial=!notices;s.plan=null;s.legs=[];s.rosterIssue="";const n=notices?.[0];
         s.published37=n?.published_at;s.noticeText=n?.body&&Date.now()-Date.parse(n.published_at)<14*86400000?n.body:'';
         centre37.notice(s);write('notice',!notices?'Notice unavailable':n?.body&&Date.now()-Date.parse(n.published_at)<14*86400000?n.body:'No current notice.');
     }
@@ -193,7 +188,7 @@ async function refresh(full=false){
     movingMap.update();arrivalDesk.sync();progressPanelUI.render();companyOps.sync();if(!$("home").hidden&&s.live)progressPanelUI.enter();
     getRelease(true);
 }
-$('refresh').onclick=()=>{if(!$('roster').hidden&&week37.canRefresh())week37.enter(true);crewRoom.update(true);pilotHome.stats(current,true);refresh(true);};
+$('refresh').onclick=()=>{crewRoom.update(true);pilotHome.stats(current,true);refresh(true);};
 document.addEventListener('visibilitychange',()=>{if(current&&!document.hidden){render(current);refresh(true);}});
 setInterval(()=>refresh(),30000);
 for(const [file,name] of documentsList.filter(([file])=>file.includes('checklist'))){

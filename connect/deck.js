@@ -66,7 +66,7 @@ const flightDeck=(()=>{
         const image=exec?'executive-karlos.png':'dispatcher-karl.png';
         if($('karlos').getAttribute('src')!==image)$('karlos').src=image;
         selection=ground||!live?dep:arr;
-        const actions=!live?(l||s.liveError?['refresh','devices']:['briefing','roster','devices']):
+        const actions=!live?(l||s.liveError?['refresh','devices']:['briefing','devices']):
             landed?['progress','telex']:phase==='PREFLIGHT'?['briefing','map']:
             ground?['map','wx']:inbound?['arrival','map']:['progress','map','arrival'];
         updateActions(actions);
@@ -94,8 +94,8 @@ const flightDeck=(()=>{
             else if(topic!=='brief')text='Start tracking in ACARS and I’ll follow your flight here. Pair your desktop for live fuel readings.';
             else if(s.release)text='I’ve got the release for '+s.release.briefing.Flight+', Captain. Let’s review it in Dispatch.';
             else if(dep&&arr)text='Planning '+dep+' to '+arr+'? Import the SimBrief plan in ACARS to bring it into Dispatch.';
-            else text='Welcome aboard, Captain. Have a look at your roster or import a SimBrief plan in ACARS.';
-            target=dep&&arr?'briefing':'roster';
+            else text='Welcome aboard, Captain. Import a SimBrief plan in ACARS.';
+            target='briefing';
         }else if(topic==='fuel'||topic==='brief'&&low){
             if(!Number.isFinite(fuel?.kg)){text='No current fuel reading. Check your desktop pairing and simulator connection.';target='devices';}
             else{

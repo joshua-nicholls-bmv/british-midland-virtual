@@ -18,7 +18,7 @@ const dispatchDesk=(()=>{
  $('deskRefresh').onclick=()=>sync(true);
  $('deskArchive').onchange=()=>draw(current);
  $('deskCancel').onclick=()=>{form.hidden=true;current.replyId=null};
- $('deskBroadcast').onclick=()=>crewMail.open('*');
+
  $('deskToolsPad').onclick=()=>$('notesButton').click();
  function arrival(s,r){
    const display=r&&!s.live&&!s.release;
@@ -50,7 +50,7 @@ const dispatchDesk=(()=>{
    const count=d.requests.filter(q=>!q.closed).length;
    write('deskKey','Dispatch desk · '+count+' open');
    write('deskStamp','Updated '+clock(s.opsTime));
-   $('deskBroadcast').disabled=!s.crewData?.manager;
+
    const filtered=watchBoard.summary(s);write('deskFleet',filtered.flights.length?'':d.flights.length?'No matching flights.':'No active flights.');
    for(const f of filtered.flights){
       const card=add('deskFleet','article','');watchBoard.flight(card,f);
@@ -80,12 +80,12 @@ const dispatchDesk=(()=>{
  }
  input.oninput=()=>{(current.opsDrafts??={})[current.replyId]=input.value};
  form.onsubmit=e=>{e.preventDefault();if(input.value.trim()&&current.replyId)sync(true,{p_action:'reply',p_id:current.replyId,p_body:input.value.trim()})};
- async function sync(force=false,params={}){
+ async function sync(force=false,params={}){if(!params.p_action)return;
    const s=current;if(!s||s.opsWrite||(!params.p_action&&(s.opsReading||document.hidden||!force&&Date.now()-s.opsTime<30000)))return;
    const seq=s.opsSeq=(s.opsSeq||0)+1;s.opsReading=true;
    if(params.p_action){input.readOnly=true;s.opsWrite=true;$('deskSend').disabled=true}
    try{
-      const d=await call(s,params);if(d.manager&&s===current&&!params.p_action)await watchBoard.load(s);
+      const d=await call(s,params);
       if(s!==current||seq!==s.opsSeq)return;
       if(d.state!=='ok'){
         if(['denied','offline'].includes(d.state)){clear();s.opsDesk=null}

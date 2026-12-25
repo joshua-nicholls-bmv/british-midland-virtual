@@ -8,13 +8,9 @@ function companyBrief(row){
     if(!row)return;
     const b=row.briefing;
     const clean=v=>v!=null&&!/^(?:unavailable|unknown|n\/a|—|-|not provided)/i.test(String(v).trim())?String(v).trim():'';
-    const executive=/executive/i.test(b.Purpose)||/^G-BME[XJABC]$/i.test(b.Registration);
-    const photo=new Image();
-    photo.alt='';
-    photo.src=executive?'executive-karlos.png':'dispatcher-karl.png';
     const intro=add('kBrief','div','');
     intro.className='companyIntro';
-    intro.append(photo);
+    
     const node=(parent,tag,value)=>{
         const n=document.createElement(tag);
         n.textContent=value;
@@ -22,14 +18,14 @@ function companyBrief(row){
         return n;
     };
     const issued=new Date(row.issued_at).toISOString().slice(0,16).replace('T',' ')+' UTC';
-    node(intro,'small','Dispatcher Karlos · Company briefing');
+    node(intro,'small','British Midland Group · Flight briefing');
     node(intro,'h2',b.Flight+' · '+b.Departure+' → '+b.Arrival);
     const wx=Array.isArray(b.Weather)?b.Weather:[];
     const station=icao=>wx.find(w=>w.Icao===icao);
     const name=icao=>clean(station(icao)?.Name)||icao;
     const aircraft=[clean(b.Aircraft),clean(b.Registration)].filter(Boolean).join(' · ');
     const details=[clean(b.Block)&&'a block time of '+b.Block,clean(b.Distance)&&'a distance of '+b.Distance].filter(Boolean);
-    node(intro,'p','Captain, we’re taking '+(aircraft||'today’s flight')+' from '+name(b.Departure)+' to '+name(b.Arrival)+'. '+(details.length?'SimBrief gives us '+details.join(' and ')+'.':''));
+    node(intro,'p',[aircraft,name(b.Departure)+' → '+name(b.Arrival),...details].filter(Boolean).join(' · '));
     const metrics=add('kBrief','div','');
     metrics.className='companyMetrics';
     for(const [key,value] of [['Callsign',b.AtcCallsign],['Network',b.AtcProvider],['Cruise',b.Cruise],['Passengers',b.Passengers]]){
@@ -72,6 +68,6 @@ function companyBrief(row){
     const ops=section('Company notes',b.NotamsOmitted?'The NOTAM list is too large for Connect. Review it in desktop ACARS.':notices?'Review the '+notices+' imported NOTAM'+(notices===1?'':'s')+' below and check for updates before departure.':'No NOTAMs included. Check current notices before departure.');
     if(clean(b.CharterDetails))node(ops,'p',b.CharterDetails);
     if(current?.noticeText)node(ops,'p',current.noticeText);
-    node(ops,'p',executive?'I’ll leave the VIP welcome to you, Captain.':parseInt(b.Block,10)>=4?'A longer sector today, Captain. I’d make that coffee a large one.':'Have a good sector, Captain. I’ll be here if you need me.');
+
 }
 

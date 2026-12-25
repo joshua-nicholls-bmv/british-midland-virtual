@@ -71,8 +71,7 @@ const unified38=(()=>{
   write('pilot38',[s.firstName,s.pilot].filter(Boolean).join(' · '));write('avatar38',(s.firstName||s.pilot||'P').slice(0,1).toUpperCase());
   const stamp=JSON.stringify([state,l?.id,l?.last_heartbeat,s.release?.revision,s.release?.accepted_at,r?.id,s.nextDuty,s.liveError,!!l,s.loaded]);
   if(state==='rest'){
-   write('openDuty',s.nextDuty?'View roster →':'Plan my week →');$('openDuty').onclick=()=>view('roster');
-   if(s.loaded&&!s.nextDuty&&!s.rosterIssue)write('nextInfo','Choose your flying days and let Karlos suggest a route.');
+   write('openDuty','Pilot resources');
   }else{
    const from=state==='air'?l.departure:state==='prep'?b.Departure:r.departure;
    const to=state==='air'?l.arrival:state==='prep'?b.Arrival:r.arrival;
@@ -105,9 +104,9 @@ const unified38=(()=>{
    const stats=part(spot,'Flight performance');
    metrics(stats,[['Score',r.flight_score==null?'—':r.flight_score+'/100'],['Grade',r.flight_grade],['Touchdown',r.landing_rate_fpm==null?'—':r.landing_rate_fpm+' fpm'],['Block time',r.block_minutes==null?'—':Math.floor(r.block_minutes/60)+'h '+r.block_minutes%60+'m']]);
    node(stats,'p',[r.requires_review?'Review requested':r.status,r.landing_assessment].filter(Boolean).join(' · '));
-   const next=part(spot,'Next duty'),leg=s.nextDuty;
-   node(next,'strong',leg?leg.Departure+' → '+leg.Arrival:'No upcoming duty');
-   node(next,'p',leg?[leg.Flight,leg.Day,leg.Time+' UK'].join(' · '):s.rosterIssue||'Plan another flight with Karlos.')
+   const next=part(spot,'After landing'),leg=null;
+   node(next,'strong',leg?leg.Departure+' → '+leg.Arrival:'Flight complete');
+   node(next,'p',leg?[leg.Flight,leg.Day,leg.Time+' UK'].join(' · '):s.rosterIssue||'Review your flight in My Logbook.')
   }
  }
  function clear(){collapse();signature='';last=back='lounge';spot.replaceChildren();write('avatar38','');write('pilot38','');$('signal38').hidden=true;duty.hidden=true}

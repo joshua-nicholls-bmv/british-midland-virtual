@@ -17,7 +17,7 @@ const resourceDesk=(()=>{
  function reset(){search.value='';type.value='';special.setAttribute('aria-pressed','false')}
  function choose(name){close();tab=name;reset();render()}
  for(const name of ['Liveries','Documents','Guides','Support','Saved'])button($('rdTabs'),name,()=>choose(name));
- for(const [name,hint,page] of [['Download ACARS ↗','Latest Windows installer'],['Fleet liveries','Browse by aircraft','Liveries'],['Flight documents','Manuals and checklists','Documents'],['Pilot guides','Setup and first flight','Guides']]){
+ for(const [name,hint,page] of [['Download ACARS ↗','Latest Windows installer'],['Fleet liveries','Browse by aircraft','Liveries'],['SOPs & manuals','SOPs and checklists','Documents'],['Pilot guides','Setup and first flight','Guides']]){
   const root=$('quickResources'),a=page?button(root,'',()=>{choose(page);view('resources')}):link(root,'',installer);
   node(a,'strong',name);node(a,'span',hint)
  }
@@ -68,13 +68,13 @@ const resourceDesk=(()=>{
    }
    for(const b of root.querySelectorAll('[data-pilot-download]')){
     const file=b.dataset.pilotDownload;
-    if(/^manuals\/[\w.-]+\.pdf$/i.test(file))rows.push({id:file,file,name:b.querySelector('span').textContent,group:'Flight documents',tab:'Documents'})
+    if(/^manuals\/[\w.-]+\.pdf$/i.test(file))rows.push({id:file,file,name:(b.querySelector('span')||b).textContent.trim(),group:'Flight documents',tab:'Documents'})
    }
    for(const [id,name] of Object.entries(guides)){
     const source=root.querySelector('[data-hub-page="'+id+'"]'),support=['team','support'].includes(id);
     if(source)rows.push({id,name,source,group:support?'Crew support':'Pilot guides',tab:support?'Support':'Guides'})
    }
-   if(!rows.some(i=>i.file)||!rows.some(i=>i.href))throw Error();
+   if(!rows.length)throw Error();
    rows.push({id:'installer',name:'ACARS for Windows',href:installer,tab:'Guides',group:'Software'});
    const old=type.value;type.replaceChildren(new Option('All aircraft',''));
    for(const g of [...new Set(rows.filter(i=>i.tab==='Liveries').map(i=>i.group))].sort())type.add(new Option(g,g));
@@ -138,5 +138,5 @@ const resourceDesk=(()=>{
   request?.abort();request=null;close();reset();items=[];pins=[];loaded=0;originButton=null;tab='Liveries';
   list.replaceChildren();type.replaceChildren();status.replaceChildren()
  }
- return {enter,clear,support:()=>{choose('Support');view('resources')}}
+ return {enter,clear,choose,support:()=>{choose('Support');view('resources')}}
 })();

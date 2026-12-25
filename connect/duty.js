@@ -61,7 +61,7 @@ const duty = (() => {
         if(plan)return prompt('Last filed plan','Check the route and aircraft before departure.','Dispatch','briefing');
         if(next)return prompt('Next sector · '+next.Departure+' → '+next.Arrival,next.Day===day?countdown(next):next.Day+' at '+next.Time+' UK','My roster','roster');
         if(today.length&&today.every(l=>l.Status==='Flown'))return prompt('Duty complete','All scheduled sectors flown today.','Crew Room','crew');
-        prompt('My roster',issue||'No upcoming sectors. Plan your next flight in BMAcars.','View roster','roster');
+        prompt('Flight preparation','Import a SimBrief flight in ACARS to begin.','Briefing','briefing');
     }
     return {render,reset};
 })();

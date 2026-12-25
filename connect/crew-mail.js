@@ -57,7 +57,7 @@ const crewMail=(()=>{
  function directory(s,target){
    const d=s.crewData;
    to.replaceChildren(new Option('Choose a pilot',''));
-   if(d?.manager&&d.online.length)to.add(new Option('Broadcast · All online pilots ('+d.online.length+')','*'));
+
    for(const p of d?.online||[])to.add(new Option(p.pilot+' · '+p.name,p.pilot));
    for(const m of d?.messages||[])if(!m.out&&![...to.options].some(o=>o.value===m.sender))to.add(new Option(m.sender+' · Recent sender',m.sender));
    to.value=target||'';label()
@@ -70,7 +70,7 @@ const crewMail=(()=>{
  }
  to.onchange=()=>{if(to.value)current.crewTarget=null;body.value=current.crewDrafts?.get(to.value)||'';label();write('crewStatus','')};
  body.oninput=()=>{(current.crewDrafts??=new Map()).set(to.value,body.value)};
- function open(id){
+ function open(id){if(id==='*')return;
     if(!current||current.crewWrite)return;write('crewReceipt','')
     view('telex');datalink.compose(true);
     for(const key of ['airForm','mgmtForm','wxPanel'])$(key).hidden=true;
@@ -95,7 +95,7 @@ const crewMail=(()=>{
         const msg=({slow:'Wait five seconds between messages.',unavailable:'Recipient no longer available.',invalid:'Check your recipient and message.'})[d.state]||'Crew mail unavailable.';
         write(payload.p_ack?'crewReceipt':'crewStatus',msg);return
       }
-      const changed=JSON.stringify(d.messages)!==JSON.stringify(s.crewData?.messages);
+      d.messages=d.messages.filter(m=>!m.broadcast);const changed=JSON.stringify(d.messages)!==JSON.stringify(s.crewData?.messages);
       const refreshList=!s.crewData||changed||d.manager!==s.crewData.manager||JSON.stringify(d.online)!==JSON.stringify(s.crewData.online);
       crewAlerts.notify(s,'crewSoundIds',d.messages);s.crewData=d;
       const target=to.value||s.crewTarget||'';
@@ -114,11 +114,10 @@ const crewMail=(()=>{
  }
  form.onsubmit=e=>{
    e.preventDefault();if(!to.value||!body.value.trim())return;
-   const urgent=to.value==='*'&&$('priorityCheck').checked;
-   if(to.value==='*'&&!confirm((urgent?'PRIORITY · ':'')+'Send this broadcast to every online ACARS pilot except yourself?'))return;
-   sync(true,{p_to:to.value,p_body:body.value.trim(),...(urgent?{p_priority:true}:{})})
+   if(to.value==='*')return;
+   sync(true,{p_to:to.value,p_body:body.value.trim()})
  };
- function card(node,m){
+ function card(node,m){if(m.broadcast)return;
    const line=(tag,t)=>{const el=document.createElement(tag);el.textContent=t;node.append(el);return el};
    const label=m.broadcast?(m.out?'TO ALL ONLINE PILOTS':'MANAGEMENT BROADCAST / '+m.sender):m.out?'TO '+m.recipient:'FROM '+m.sender;
    if(m.priority)node.classList.add('urgent');

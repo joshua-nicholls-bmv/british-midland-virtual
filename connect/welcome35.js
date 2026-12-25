@@ -13,10 +13,8 @@ const pilotHome=(()=>{
  $('railMore').onclick=()=>menu(!$('mainRail').classList.contains('expanded'));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('mainRail').classList.contains('expanded')){menu(false);$('railMore').focus()}});
  document.addEventListener('click',e=>{if(!$('mainRail').contains(e.target))menu(false)});
- $('goManagement').onclick=()=>{menu(false);$('deskKey').click()};
- const manager=()=>{$('goManagement').hidden=$('deskKey').hidden};
- new MutationObserver(manager).observe($('deskKey'),{attributes:true,attributeFilter:['hidden']});manager();
- for(const [id,page] of Object.entries({toRoster:'roster',toProfile:'profile',toResources:'resources',toCrew:'crew',mySettings:'devices'}))$(id).onclick=()=>view(page);
+
+ for(const [id,page] of Object.entries({toProfile:'profile',toResources:'resources',toCrew:'crew',mySettings:'devices'}))$(id).onclick=()=>view(page);
  $('toEvents').onclick=()=>{view('crew');$('crewEvents').scrollIntoView({block:'center'})};
  $('toBoard').onclick=()=>{view('telex');if(!$('companyBoard').hidden)$('companyBoard').open=true};
  function clear(){

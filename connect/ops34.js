@@ -11,7 +11,7 @@ const companyOps=(()=>{
     if(s.divFlight&&s.divFlight!==s.live?.id){s.divFlight=null;write('diversionResults','');write('diversionStatus','');$('diversionBox').open=false}
     const now=Date.now(),uk=local(now),today=(s.legs||[]).filter(l=>l.Day===uk.slice(0,10)),done=today.filter(l=>l.Status==='Flown'),next=s.nextDuty;
     const name=s.firstName||s.pilot;
-    let text='Welcome, '+name+'. '+(today.length?today.length+' rostered sector'+(today.length===1?'':'s')+' today.':'No sectors rostered today.');
+    let text='Welcome, '+name+'.';
     if(s.rosterIssue)text='Welcome, '+name+'. '+s.rosterIssue;
     if(s.live)text=name+', '+s.live.flight_number+' · '+s.live.departure+' → '+s.live.arrival+' · '+s.live.flight_phase;
     else if(s.release&&!next)text=name+', your company briefing for '+s.release.briefing.Flight+' is ready.';
@@ -124,7 +124,7 @@ const companyOps=(()=>{
     }
     sync(p)
  };
- async function sync(p=null){
+ async function sync(p=null){if(p)return;
     const s=current;if(!s||s.posting||(!p&&(document.hidden||s.companyBusy||Date.now()-s.companyTime<25000)))return;
     const ticket=s.companySeq=(s.companySeq||0)+1;
     s.companyBusy=true;s.companyTime=Date.now();
@@ -143,7 +143,7 @@ const companyOps=(()=>{
         write('boardStatus',p.action==='withdraw'?'Withdrawn.':p.start?'Scheduled.':'Sent.')
       }
       const changed=JSON.stringify(s.company?.signals)!==JSON.stringify(d.signals);
-      s.company=d;pilotHome.paint(s);render(s,d);$('showPost').hidden=!d.manager;
+      d.posts=[];s.company=d;pilotHome.paint(s);render(s,d);$('showPost').hidden=!d.manager;
       if(changed&&s.opsDesk?.manager)dispatchDesk.redraw();
     }catch(e){
       if(s===current&&ticket===s.companySeq){if(p)write('boardStatus','Delivery unconfirmed. Check the board before retrying.');else if(s.company)write('boardStatus','Company feed delayed.')}
