@@ -16,7 +16,7 @@ const resourceDesk=(()=>{
  }
  function reset(){search.value='';type.value='';special.setAttribute('aria-pressed','false')}
  function choose(name){close();tab=name;reset();render()}
- for(const name of ['Liveries','Documents','Guides','Support','Saved'])button($('rdTabs'),name,()=>choose(name));
+ for(const name of ['Liveries','Documents','Guides','Support','Saved','Recent'])button($('rdTabs'),name,()=>choose(name));
  for(const [name,hint,page] of [['Download ACARS ↗','Latest Windows installer'],['Fleet liveries','Browse by aircraft','Liveries'],['SOPs & manuals','SOPs and checklists','Documents'],['Pilot guides','Setup and first flight','Guides']]){
   const root=$('quickResources'),a=page?button(root,'',()=>{choose(page);view('resources')}):link(root,'',installer);
   node(a,'strong',name);node(a,'span',hint)
@@ -31,12 +31,12 @@ const resourceDesk=(()=>{
   type.hidden=special.hidden=tab!=='Liveries';
   search.placeholder=tab==='Liveries'?'Search aircraft, registration or name':'Search '+tab.toLowerCase();
   if(!items.length)return;
-  const q=search.value.trim().toLowerCase();
-  const results=items.filter(i=>(tab==='Saved'?pins.includes(i.id):i.tab===tab)&&(!type.value||i.group===type.value)&&(special.getAttribute('aria-pressed')==='false'||i.special)&&(i.group+' '+i.name+' '+(i.source?.textContent||'')).toLowerCase().includes(q));
-  list.replaceChildren();status.textContent=results.length+' of '+items.filter(i=>tab==='Saved'?pins.includes(i.id):i.tab===tab).length+' resources';
+  const recent=read('recent53'); const q=search.value.trim().toLowerCase();
+  const results=items.filter(i=>(tab==='Saved'?pins.includes(i.id):tab==='Recent'?recent.includes(i.id):i.tab===tab)&&(!type.value||i.group===type.value)&&(special.getAttribute('aria-pressed')==='false'||i.special)&&(i.group+' '+i.name+' '+(i.source?.textContent||'')).toLowerCase().includes(q));
+  list.replaceChildren();status.textContent=results.length+' of '+items.filter(i=>tab==='Saved'?pins.includes(i.id):tab==='Recent'?recent.includes(i.id):i.tab===tab).length+' resources';
   if(!results.length){node(list,'p',tab==='Saved'&&!pins.length?'Use the star beside a resource to save it on this device.':'No matches. Try another search.');button(list,'Clear filters',()=>choose(tab));return}
-  for(const group of [...new Set(results.map(i=>i.group))].sort()){
-   const rows=results.filter(i=>i.group===group);
+  if(tab==='Recent')results.sort((a,b)=>recent.indexOf(a.id)-recent.indexOf(b.id));for(const group of tab==='Recent'?['Recently opened']:[...new Set(results.map(i=>i.group))].sort()){
+   const rows=tab==='Recent'?results:results.filter(i=>i.group===group);
    node(list,'h3',group+' · '+rows.length);
    const block=node(list,'div');block.className='rdBlock';
    for(const i of rows){
@@ -44,7 +44,7 @@ const resourceDesk=(()=>{
     node(title,'strong',i.name);if(i.special)node(title,'small','Special livery');
     if(i.href)link(row,i.id==='installer'?'Download ↗':'Flightsim.to ↗',i.href);
     else button(row,i.file?'Read PDF':'Open →',e=>{originButton=e.currentTarget;open(i)});
-    const star=button(row,'',()=>{pins=pins.includes(i.id)?pins.filter(k=>k!==i.id):[i.id,...pins];save('pins',pins);if(tab==='Saved')render();else paint()});
+    row.children[1].addEventListener('click',()=>save('recent53',[i.id,...read('recent53').filter(x=>x!==i.id)].slice(0,12)));const star=button(row,'',()=>{pins=pins.includes(i.id)?pins.filter(k=>k!==i.id):[i.id,...pins];save('pins',pins);if(tab==='Saved')render();else paint()});
     function paint(){const on=pins.includes(i.id);star.textContent=on?'★':'☆';star.setAttribute('aria-label','Save '+i.name);star.setAttribute('aria-pressed',String(on))}
     paint()
    }
@@ -57,7 +57,7 @@ const resourceDesk=(()=>{
   close();items=[];list.replaceChildren();status.textContent='Loading pilot resources…';
   const controller=request=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   try{
-   const response=await fetch('/pilot-hub/',{credentials:'omit',cache:'no-cache',signal:controller.signal});
+   const response=await fetch('/connect/catalog53.html?v=53',{credentials:'omit',cache:'no-cache',signal:controller.signal});
    if(!response.ok)throw Error();
    const html=await response.text();if(request!==controller)return;
    const template=document.createElement('template');template.innerHTML=html;
@@ -76,11 +76,21 @@ const resourceDesk=(()=>{
    }
    if(!rows.length)throw Error();
    rows.push({id:'installer',name:'ACARS for Windows',href:installer,tab:'Guides',group:'Software'});
+   let overrides=[];
+   try{overrides=await (await api('/rest/v1/mc_library?select=*',current.token)).json()}catch{}
+   if(request!==controller)return;
+   for(const r of overrides){
+    const i=rows.findIndex(x=>x.id===r.resource_key);
+    const pdf=/^manuals\/(connect\/)?[a-zA-Z0-9_.-]+\.pdf$/.test(r.destination);
+    if(!pdf&&!/^https:\/\/flightsim\.to\/addon\/\d+\/[A-Za-z0-9_-]+\/?$/.test(r.destination))continue;
+    if(i>=0)rows.splice(i,1);
+    if(!r.archived)rows.push({id:r.resource_key,name:r.title,group:r.category,special:r.special,...(pdf?{file:r.destination,tab:'Documents'}:{href:r.destination,tab:'Liveries'})})
+   }
    const old=type.value;type.replaceChildren(new Option('All aircraft',''));
    for(const g of [...new Set(rows.filter(i=>i.tab==='Liveries').map(i=>i.group))].sort())type.add(new Option(g,g));
    type.value=old;items=rows;loaded=Date.now();render()
   }catch{
-   if(request===controller){status.textContent='The resource library is unavailable. ';button(status,'Retry',enter);link(status,' Pilot Portal ↗','/pilot-hub/')}
+   if(request===controller){status.textContent='The resource library is unavailable. ';button(status,'Retry',enter)}
   }finally{clearTimeout(timer);if(request===controller)request=null}
  }
  // Rebuild guide content without importing Portal scripts, styles or event handlers.
@@ -138,5 +148,5 @@ const resourceDesk=(()=>{
   request?.abort();request=null;close();reset();items=[];pins=[];loaded=0;originButton=null;tab='Liveries';
   list.replaceChildren();type.replaceChildren();status.replaceChildren()
  }
- return {enter,clear,choose,support:()=>{choose('Support');view('resources')}}
+ return {catalogue:()=>items.slice(),enter,clear,choose,support:()=>{choose('Support');view('resources')}}
 })();

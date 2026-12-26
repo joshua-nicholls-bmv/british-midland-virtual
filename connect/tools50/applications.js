@@ -23,7 +23,7 @@ ctx50.local.innerHTML="<main class=\"applications-main\"><div hidden><span id=\"
    const feedback=node('p','');feedback.setAttribute('role','status');
    form.append(label,confirm,approve,reject,feedback);form.addEventListener('submit',async e=>{
     e.preventDefault();const action=e.submitter.value;if(action==='approve'&&!checkbox.checked){feedback.textContent='Confirm the applicant and Discord recipient first.';return;}
-    approve.disabled=reject.disabled=true;feedback.textContent='Recording decision…';try{await api({id:a.id,action,reason:reason.value,identity_confirmed:checkbox.checked});await load(false);}catch(error){feedback.textContent=error.message;approve.disabled=reject.disabled=false;}
+    if(!await crew53.ask(action+' application for '+a.nickname+'?\n'+reason.value)||!ctx50.valid())return;approve.disabled=reject.disabled=true;feedback.textContent='Recording decision…';try{await api({id:a.id,action,reason:reason.value,identity_confirmed:checkbox.checked});await load(false);}catch(error){feedback.textContent=error.message;approve.disabled=reject.disabled=false;}
    });article.append(form);
   }return article;
  }

@@ -379,7 +379,7 @@ function enrich51(id,code,rows){
  }
  form.onsubmit=async e=>{
  e.preventDefault();if(save.disabled||!note.value.trim())return;
- save.disabled=kind.disabled=note.disabled=true;
+ if(!await crew53.ask('Save this permanent '+kind.value.toLowerCase()+' for '+code+'?')||!ctx50.valid())return;save.disabled=kind.disabled=note.disabled=true;
  try{
  const {error}=await ctx50.db.from('connect_pilot_entries').insert({pilot_id:id,kind:kind.value,detail:note.value.trim()});
  if(error)throw error;

@@ -154,7 +154,7 @@ ctx50.local.innerHTML="<div id=\"authGate\" class=\"auth-gate\"><div class=\"aut
                 }
                 args = {...args,p_location:location,p_reason:reason,p_pirep_id:pirep || null,p_grounded_by:actor.display_name || actor.userId};
             } else args.p_released_by = actor.display_name || actor.userId;
-            const {error} = await client.rpc(hold ? 'place_aircraft_on_tech_hold' : 'return_aircraft_to_service',args);
+            if(!await crew53.ask((hold?'Place on technical hold: ':'Release to service: ')+selected.registration+'?')||!ctx50.valid())return;const {error} = await client.rpc(hold ? 'place_aircraft_on_tech_hold' : 'return_aircraft_to_service',args);
             if (error) throw error;
             saved = true;
             $('actionDialog').close();

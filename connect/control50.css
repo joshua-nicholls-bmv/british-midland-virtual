@@ -130,3 +130,5 @@ img,svg{max-width:100%}pre{white-space:pre-wrap}
 .children52.tabs button[aria-current]{background:var(--tint);color:var(--link);border-color:var(--link);box-shadow:none}
 @container(max-width:760px){.groups52.tabs{display:none}.children52.tabs{margin-top:0}.children52.tabs button{flex:1 1 85px;padding:6px;white-space:normal}}
 @container(min-width:761px){.tools~select{display:none}}
+
+.admin53 label{display:block;margin:12px 0}.admin53 :is(textarea,input:not([type=checkbox])){display:block;width:100%;margin-top:6px}.admin53 textarea{min-height:140px}.admin53 input[type=checkbox]{min-height:0;margin:0 10px}.admin53 button{margin:4px}.admin53 .line51{flex-wrap:wrap}.admin53 .line51 strong{flex:1 1 180px}.jump51 [aria-pressed=true]{background:#10476f;color:white}.tools{flex-wrap:wrap}

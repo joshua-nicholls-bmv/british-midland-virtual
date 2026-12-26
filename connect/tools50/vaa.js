@@ -577,7 +577,7 @@ el("reviewForm").addEventListener("submit", async event => {
         el("reviewStatus").textContent = "Enter independent evidence, the confirmed CID/callsign and the evidenced completion time in UTC.";
         return;
     }
-    reviewSaving = true;
+    if(!await crew53.ask('Record VATSIM review: '+action+'?')||!ctx50.valid())return;reviewSaving = true;
     el("reviewInputs").disabled = true;
     el("reviewFlight").disabled = true;
     try {

@@ -50,7 +50,7 @@ ctx50.startEngineering=function(client,jobsNow){
   if(busy)return;
   if(note.value.trim().length<3){notice.textContent='Add a note of at least three characters.';note.focus();return}
   busy=true;dialog.querySelectorAll('button').forEach(b=>b.disabled=true);notice.textContent='Saving…';
-  try{await rpc(action,{...payload,note:note.value.trim()});dialog.close();await load(true)}
+  try{if(!await crew53.ask('Confirm '+action+' for '+(payload.reg||'this engineering record')+'?')||!ctx50.valid())return;await rpc(action,{...payload,note:note.value.trim()});dialog.close();await load(true)}
   catch(e){notice.textContent=e.message||'Save unconfirmed. Refresh before retrying.'}
   finally{busy=false;dialog.querySelectorAll('button').forEach(b=>b.disabled=false)}
  }
@@ -187,7 +187,7 @@ ctx50.startEngineering=function(client,jobsNow){
   const id=serial;busy=true;notice.textContent='Checking current aircraft status…';
   const buttons=dialog.querySelectorAll('button,select');buttons.forEach(b=>b.disabled=true);
   try{
-   const result=await timed46(action,payload);
+   if(!await crew53.ask(action+' timed inspection for '+payload.reg+'?')||!ctx50.valid())return;const result=await timed46(action,payload);
    if(id===serial){
     open(result.reg+' · '+(action==='start'?'Inspection started':'Timer stopped'));
     el(body,'p',action==='start'?'Grounded for '+(result.kind==='Routine'?'a line check':'extended service')+' at '+result.station+'. Expected release '+fmt(result.release_at)+'. You can close this page.':'Automatic release cancelled. Fleet status and counters are unchanged. Review the aircraft in Fleet.');
@@ -277,7 +277,7 @@ ctx50.startEngineering=function(client,jobsNow){
     if(!payload)return;
     if(note.value.trim().length<3){notice.textContent='Enter at least three characters.';note.focus();return}
     const id=serial;busy=true;save.disabled=true;
-    try{await request(action,{...payload,note:note.value.trim()});if(id===serial)dialog.close();await load(true)}
+    try{if(!await crew53.ask('Confirm inspection change: '+action+'?')||!ctx50.valid())return;await request(action,{...payload,note:note.value.trim()});if(id===serial)dialog.close();await load(true)}
     catch(e){if(id===serial)notice.textContent=e.message||'Unable to save. Please refresh.'}
     finally{busy=false;save.disabled=false}
    })
@@ -369,7 +369,7 @@ ctx50.startEngineering=function(client,jobsNow){
   if(busy)return;
   const id=serial;busy=true;notice.textContent='Saving…';
   try{
-   await moves44(action,values);
+   if(!await crew53.ask('Confirm assignment change: '+action+'?')||!ctx50.valid())return;await moves44(action,values);
    if(serial===id)dialog.close();
    change('dispatch')
   }catch(e){if(serial===id)notice.textContent=e.message||'Could not save. Refresh and try again.'}
@@ -705,10 +705,10 @@ ctx50.startEngineering=function(client,jobsNow){
  }
  async function run(action){if(busy)return;busy=true;ctx50.local.querySelectorAll('#jobs41 button,#refresh,#signOutButton').forEach(b=>b.disabled=true);try{await action();}catch(e){tell(e.message||'Request failed. Refresh to check the latest job state.');}finally{busy=false;ctx50.local.querySelectorAll('#jobs41 button,#refresh,#signOutButton').forEach(b=>b.disabled=false);}}
  $('support').addEventListener('change',()=>{const r=fleet.find(r=>r.registration===$('support').value);$('departure').value=r?.current_location||'';});
- $('createForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{await rpc('tech_ops_create_job',{p_grounded_registration:$('grounded').value,p_support_registration:$('support').value,p_departure:$('departure').value,p_briefing:$('briefing').value});$('createForm').reset();tell('Job available in ACARS under Flight purpose → Tech Ops.');await load();});});
+ $('createForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!await crew53.ask('Create this mobile engineering job?')||!ctx50.valid())return;await rpc('tech_ops_create_job',{p_grounded_registration:$('grounded').value,p_support_registration:$('support').value,p_departure:$('departure').value,p_briefing:$('briefing').value});$('createForm').reset();tell('Job available in ACARS under Flight purpose → Tech Ops.');await load();});});
  $('jobs').addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;run(async()=>{
-  if(['publish','sync'].includes(b.dataset.action)){await edge(b.dataset.action,b.dataset.id);tell('Discord message updated.');}
-  else{const notes=window.prompt('Enter completion/cancellation notes. The grounded aircraft will remain on hold.');if(!notes?.trim())return;await rpc('tech_ops_close_job',{p_job_id:b.dataset.id,p_status:b.dataset.action,p_notes:notes});tell('Job closed. Aircraft release remains a separate action.');try{await edge('sync',b.dataset.id);}catch{tell('Job closed, but Discord could not be updated. Use Sync Discord after checking the connection.');}}
+  if(['publish','sync'].includes(b.dataset.action)){if(!await crew53.ask('Update this job on Discord?')||!ctx50.valid())return;await edge(b.dataset.action,b.dataset.id);tell('Discord message updated.');}
+  else{const notes=window.prompt('Enter completion/cancellation notes. The grounded aircraft will remain on hold.');if(!notes?.trim())return;if(!await crew53.ask('Close the job and retain the aircraft hold?')||!ctx50.valid())return;await rpc('tech_ops_close_job',{p_job_id:b.dataset.id,p_status:b.dataset.action,p_notes:notes});tell('Job closed. Aircraft release remains a separate action.');try{await edge('sync',b.dataset.id);}catch{tell('Job closed, but Discord could not be updated. Use Sync Discord after checking the connection.');}}
   await load();
  });});
  $('refresh').addEventListener('click',()=>run(load));

@@ -2111,7 +2111,7 @@ const form=$('fr-action').querySelector('form');
 form.onsubmit=async e=>{
  e.preventDefault();const choice=form.elements.choice.value,note=form.elements.note.value.trim(),message=form.elements.feedback.value.trim(),status=form.querySelector('p[role]'),btn=form.querySelector('button');
  if(!message&&choice!=='cleared'){status.textContent='Enter feedback for the pilot.';return}
- if(btn.disabled||!confirm(labels[choice]+' · '+f.flight_number+'\n'+(message?'Pilot will see:\n'+message:'No pilot message.')+'\n\nRecord permanently?'))return;
+ if(btn.disabled||!await crew53.ask(labels[choice]+' · '+f.flight_number+'\n'+(message?'Pilot will see:\n'+message:'No pilot message.')+'\n\nRecord permanently?'))return;
  btn.disabled=true;status.textContent='Saving review…';
  try{const {error}=await supabaseClient.rpc('bmv_review_update',{report:f.id,previous:last?.id??0,choice,note,message});if(error)throw error;ctx50.reload()}
  catch{status.textContent='Decision not confirmed. Reload to check the latest history before retrying.';btn.disabled=false}

@@ -1,7 +1,7 @@
 'use strict';
 const control50=(()=>{
- const pages={dashboard:'Dashboard',applications:'Applications',pilots:'Pilot directory',badges:'Awards',pireps:'Flight reports',reviews:'Review centre','live-operations':'Live operations',fleet:'Fleet',engineering:'Engineering',dispatch:'Inspection dispatch',vaa:'VATSIM Activity',pilot:'Pilot record',pirep:'Flight report',report:'Flight review'};
- const parentPage={pilot:'pilots',pirep:'pireps',report:'reviews'};
+ const pages={admin:'Company tools',dashboard:'Dashboard',applications:'Applications',pilots:'Pilot directory',badges:'Awards',pireps:'Flight reports',reviews:'Review centre','live-operations':'Live operations',fleet:'Fleet',engineering:'Engineering',dispatch:'Inspection dispatch',vaa:'VATSIM Activity',pilot:'Pilot record',pirep:'Flight report',report:'Flight review'};
+ const parentPage={admin:'dashboard',pilot:'pilots',pirep:'pireps',report:'reviews'};
  const node=(root,tag,text,cl)=>{const n=document.createElement(tag);if(cl)n.className=cl;if(text)n.textContent=text;root.append(n);return n};
  let sdk;
  function clientLibrary(){
@@ -13,11 +13,11 @@ const control50=(()=>{
  }
  function create(host){
   const root=host.attachShadow({mode:'open'});
-  const css=node(root,'link');css.rel='stylesheet';css.href='/connect/control50.css?v=52';
+  const css=node(root,'link');css.rel='stylesheet';css.href='/connect/control50.css?v=53';
   const top=node(root,'div','','tools');
   const title=node(top,'div');node(title,'small','British Midland Group');const heading=node(title,'h1','Management');
   function button(to,label,action){const b=node(to,'button',label);b.type='button';b.onclick=action;return b}
-  button(top,'Pilot TELEX',()=>{view('telex');if($('crewForm').hidden)$('crewKey').click()});
+  button(top,'Company tools',()=>show('admin'));button(top,'Pilot TELEX',()=>{view('telex');if($('crewForm').hidden)$('crewKey').click()});
   const reload=button(top,'Refresh data',()=>show(path));
   const groups=[["Dashboard",["dashboard"]],["Fleet and Engineering",["fleet","engineering","dispatch"]],["Flight Operations",["live-operations","pireps","reviews"]],["Pilots",["pilots","applications","badges"]],["VATSIM Activity",["vaa"]]];
   const rail=node(root,'nav','','groups52 tabs');rail.setAttribute('aria-label','Management sections');
@@ -52,6 +52,7 @@ const control50=(()=>{
     options[id].textContent=label+(n?' ('+n+')':'')
    }
   }
+  function link53(){if(owner===current&&owner)history.replaceState(null,'','#manage/'+path)}
   const surface=node(root,'div','','workspace');
   let path='dashboard',owner=null,dispose=()=>{},ticket=0;
   const clear=()=>{ticket++;for(const b of Object.values(buttons))b.querySelector("i")?.remove();counts52();dispose();dispose=()=>{};owner=null;surface.replaceChildren();path='dashboard'};
@@ -62,7 +63,7 @@ const control50=(()=>{
    if(!Object.hasOwn(pages,key))return;
    if(key==='dispatch'){key='engineering';url.searchParams.set('tab','dispatch')}
    const tab=key==='engineering'&&url.searchParams.get('tab')==='dispatch'?'dispatch':key;
-   path=key+url.search;
+   path=key+url.search;link53();
    sync52(parentPage[tab]||tab);
    if(host.getBoundingClientRect().top<0)host.scrollIntoView({block:'start'});
    const id=++ticket;dispose();
@@ -78,7 +79,7 @@ const control50=(()=>{
    waiting.role='status';reload.disabled=true;
    function deny(){if(valid()){surface.replaceChildren();node(surface,'p','Management access could not be confirmed. Refresh or sign in again.','notice');reload.disabled=false}}
    try{
-    const [lib,module,access]=await Promise.all([clientLibrary(),import('./tools50/'+key+'.js?v=52'),api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token).then(r=>r.json())]);
+    const [lib,module,access]=await Promise.all([clientLibrary(),import('./tools50/'+key+'.js?v=53'),api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token).then(r=>r.json())]);
     if(!valid())return;
     if(access[0]?.active!==true)return deny();
     const authKey='connect-control-'+crypto.randomUUID();
@@ -112,13 +113,16 @@ const control50=(()=>{
     const context={badge(key,n){if(!valid())return;const b=buttons[key];b.querySelector('i')?.remove();if(parseInt(n)>0){const chip=node(b,'i',String(n),'count51');chip.setAttribute('aria-hidden','true')}counts52()},db,local,valid,navigate,deny,signal:off.signal,query:url.search,
      interval(fn,ms){if(!valid())return;const t=setInterval(()=>{if(valid()&&!host.hidden&&!document.hidden)fn()},ms);timers.add(t);return t},
      dispose:f=>valid()?cleanups.push(f):f(),reload:()=>valid()&&show(path),
-     tab(t){if(!valid())return;path='engineering'+t;const dispatch=t==='?tab=dispatch';sync52(dispatch?'dispatch':'engineering');heading.textContent=pages[dispatch?'dispatch':'engineering']},
+     tab(t){if(!valid())return;path='engineering'+t;link53();const dispatch=t==='?tab=dispatch';sync52(dispatch?'dispatch':'engineering');heading.textContent=pages[dispatch?'dispatch':'engineering']},
      byId:id=>local.querySelector('#'+CSS.escape(id)),pilot:s.pilot,firstName:s.firstName,show:key=>valid()&&show(key)};
     reload.disabled=false;
-    await module.mount(context);decorate()
+    await module.mount(context);decorate();
+    if(valid()&&['pilot','pirep','report'].includes(key)){
+     const copy=button(local,'Copy record link',async()=>{try{await navigator.clipboard.writeText(location.href);copy.textContent='Link copied'}catch{copy.textContent='Copy the address from your browser'}});local.prepend(copy)
+    }
    }catch(e){if(valid()){surface.replaceChildren();node(surface,'p','Could not load this tool. Check your connection and try again.','notice');reload.disabled=false;console.error('Management tool',key,e.message)}}
   }
-  return {open(s){if(!s)return;if(s!==owner){clear();owner=s;show('dashboard')}},clear}
+  return {goto53:show,open(s){if(!s)return;if(s!==owner){clear();owner=s;show('dashboard')}},clear}
  }
  return {create}
 })();

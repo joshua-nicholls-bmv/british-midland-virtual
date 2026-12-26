@@ -53,13 +53,19 @@ const shell49=(()=>{
  management.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18L12 3zM5 10v8m7-8v8m7-8v8M3 21h18"/></svg> Management';management.onclick=()=>view('manage');
  const mg=el($('app'),'section','management49');mg.hidden=true;
  const control=control50.create(mg);
+ function route53(target){
+   if(!current||session!==current||!target)return;
+   view('manage');control.goto53(target)
+ }
+ addEventListener('hashchange',()=>{if(location.hash.startsWith('#manage/'))route53(location.hash.slice(8))});
  async function signIn(s){
+  crew53.load(s);
   try{
    const rows=await (await api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token)).json();
-   if(current===s&&rows[0]?.active===true){session=s;management.hidden=false}
+   if(current===s&&rows[0]?.active===true){session=s;management.hidden=false;s.manager53=true;if(location.hash.startsWith('#manage/'))route53(location.hash.slice(8))}
   }catch{management.hidden=true}
  }
- function open(p){
+ function open(p){if(p!=='manage'&&session&&location.hash.startsWith('#manage/'))history.replaceState(null,'',location.pathname);
   mg.hidden=p!=='manage'||!session||session!==current;
   if(!mg.hidden){
    control.open(session);
@@ -67,7 +73,7 @@ const shell49=(()=>{
   }else management.removeAttribute('aria-current');
   if(p==='lounge'&&current)paint(current,state);rail.classList.remove('expanded');$('railMore').setAttribute('aria-expanded','false')
  }
- function reset(){key51='';time51=0;wx51.replaceChildren();cards51.forEach(n=>n.textContent='—');status51.hidden=true;session=null;manual=null;state='rest';management.hidden=true;mg.hidden=true;control.clear();caption.textContent=title.textContent=info.textContent=''}
+ function reset(){crew53.reset();if(location.hash.startsWith('#manage/'))history.replaceState(null,'',location.pathname);key51='';time51=0;wx51.replaceChildren();cards51.forEach(n=>n.textContent='—');status51.hidden=true;session=null;manual=null;state='rest';management.hidden=true;mg.hidden=true;control.clear();caption.textContent=title.textContent=info.textContent=''}
  function paint(s,next){
   if(!s||s!==current)return;
   state=next;
@@ -86,5 +92,5 @@ const shell49=(()=>{
   main.onclick=()=>view(!on||state==='post'?'ledger':l?'flight':'briefing');
   second.textContent=on?'Messages':'Crew Room';second.onclick=()=>view(on?'telex':'crew')
  }
- return {paint,open,signIn,reset}
+ return {paint,open,signIn,reset,route53}
 })();
