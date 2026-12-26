@@ -39,14 +39,14 @@ export async function mount(ctx){
  if(error){status.textContent='Audit log unavailable. Check database installation and access.';return}
  rows.push(...data);cursor=rows.at(-1)?.id;more.hidden=data.length<50;more.disabled=false;draw()
  });
- status.textContent='Recorded since installation. Open Engineering for the technical history.';
+ status.textContent='Activity since setup. See Engineering for technical records.';
  btn(box,'Engineering history',()=>ctx.show('engineering?tab=audit'));more.click();return
  }
  status.textContent='Loading catalogue…';
  await resourceDesk.enter();
  if(!valid())return;
  const {data,error}=await db.from('mc_library').select('*');
- if(error){status.textContent='Resource editing requires the Connect database update and management access.';return}
+ if(error){status.textContent='Editing unavailable. Check management access and the library setup.';return}
  const entries=new Map(resourceDesk.catalogue().filter(i=>i.file||i.tab==='Liveries').map(i=>[i.id,{resource_key:i.id,title:i.name,category:i.group,destination:i.file||i.href,special:!!i.special}]));
  for(const row of data)entries.set(row.resource_key,row);
  if(!entries.size){status.textContent='Catalogue unavailable. Refresh to retry.';return}

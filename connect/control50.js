@@ -70,6 +70,7 @@ const control50=(()=>{
    const off=new AbortController(),timers=new Set(),cleanups=[];
    const valid=()=>ticket===id&&s===current&&s===owner;
    dispose=()=>{off.abort();for(const timer of timers)clearInterval(timer);for(const f of cleanups)f()};
+   reload.hidden=false;
    heading.textContent=key==='dashboard'?'Management':pages[tab];
    for(const [name,b] of Object.entries(buttons)){
     if(name===(parentPage[tab]||tab))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')
@@ -79,7 +80,7 @@ const control50=(()=>{
    waiting.role='status';reload.disabled=true;
    function deny(){if(valid()){surface.replaceChildren();node(surface,'p','Management access could not be confirmed. Refresh or sign in again.','notice');reload.disabled=false}}
    try{
-    const [lib,module,access]=await Promise.all([clientLibrary(),import('./tools50/'+key+'.js?v=53'),api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token).then(r=>r.json())]);
+    const [lib,module,access]=await Promise.all([clientLibrary(),import('./tools50/'+key+'.js?v=54'),api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token).then(r=>r.json())]);
     if(!valid())return;
     if(access[0]?.active!==true)return deny();
     const authKey='connect-control-'+crypto.randomUUID();
@@ -117,10 +118,11 @@ const control50=(()=>{
      byId:id=>local.querySelector('#'+CSS.escape(id)),pilot:s.pilot,firstName:s.firstName,show:key=>valid()&&show(key)};
     reload.disabled=false;
     await module.mount(context);decorate();
+    if(valid())reload.hidden=[...local.querySelectorAll('button')].some(b=>/^refresh( |$)/i.test(b.textContent.trim())&&b.getClientRects().length);
     if(valid()&&['pilot','pirep','report'].includes(key)){
      const copy=button(local,'Copy record link',async()=>{try{await navigator.clipboard.writeText(location.href);copy.textContent='Link copied'}catch{copy.textContent='Copy the address from your browser'}});local.prepend(copy)
     }
-   }catch(e){if(valid()){surface.replaceChildren();node(surface,'p','Could not load this tool. Check your connection and try again.','notice');reload.disabled=false;console.error('Management tool',key,e.message)}}
+   }catch(e){if(valid()){surface.replaceChildren();node(surface,'p','Unable to load this page. Check your connection and select Refresh data.','notice');reload.disabled=false;console.error('Management tool',key,e.message)}}
   }
   return {goto53:show,open(s){if(!s)return;if(s!==owner){clear();owner=s;show('dashboard')}},clear}
  }

@@ -75,9 +75,8 @@ const flightDeck=(()=>{
         const projected=fuel&&!ground&&!landed?d.projected:null;
         const low=Number.isFinite(projected)&&Number.isFinite(d.minimum)&&projected<d.minimum;
         const eta=d.eta?d.eta+' UTC':'—';
-        metrics(!live?[]:ground||landed?
-            [['Callsign',l.atc_callsign||l.flight_number],['Aircraft',l.registration],['Ground speed',number(l.ground_speed,'kt')],['On board',kg(fuel?.kg)]]:
-            [['Remaining',remaining],['ETA',eta],['On board',kg(fuel?.kg)],['Est. landing',kg(projected)]]);
+        // Progress and aircraft details are already in the duty summary.
+        metrics(live&&!ground&&!landed&&Number.isFinite(projected)?[['Estimated landing fuel',kg(projected)]]:[]);
         const station=selection;
         const raw=station===arr&&t?.report?t.report:report&&report.id===station?report.raw:null;
         const wx=weather(station,raw)||weather(station,report?.id===station?report?.raw:null);

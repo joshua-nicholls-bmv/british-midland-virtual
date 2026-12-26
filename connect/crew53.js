@@ -5,9 +5,9 @@ const crew53=(()=>{
  const time=t=>new Date(t).toLocaleString('en-GB',{timeZone:'UTC',dateStyle:'medium',timeStyle:'short'})+' UTC';
  const dlg=el(document.body,'dialog','','mc53'),head=el(dlg,'div','','head53'),title=el(head,'h2','Notifications'),body=el(dlg,'div');
  dlg.setAttribute('aria-label','Pilot centre');btn(head,'Close',()=>dlg.close());
- const trigger=btn($('app'),'Alerts',()=>open());trigger.id='alerts53';$('notesButton').before(trigger);
+ const trigger=btn($('app'),'Alerts',()=>open());trigger.id='alerts53';$('refresh').before(trigger);
  const quick=el($('lounge'),'div','','quick53');$('lounge').querySelector('.hero49').after(quick);
- btn(quick,'My reviews',()=>open('reviews'));btn(quick,'Notifications',()=>open());btn(quick,'Preferences',()=>open('prefs'));
+ btn(quick,'My reviews',()=>open('reviews'));btn(quick,'Preferences',()=>open('prefs'));
  const tab=btn($('ledger'),'My reviews',()=>open('reviews'));$('ledger').prepend(tab);
  const ask=async(text,action='Confirm')=>{
  const d=el(document.body,'dialog','','mc53 confirm53');d.setAttribute('aria-label','Confirm action');
@@ -52,12 +52,12 @@ const crew53=(()=>{
  for(const t of ['Saved','Recent'])btn(body,t+' resources',()=>{dlg.close();view('resources');resourceDesk.choose(t)});
  btn(body,'Clear saved preferences',async()=>{
  if(!await ask('Clear saved resources, recent items, first flight progress and read flags on this device? Your flight records and scratchpad will stay intact.','Clear preferences')||current!==s)return;
- try{for(const k of ['pins','recent','recent53','firstFlight','read','seen53','pinned'])localStorage.removeItem('crew.'+s.uid+'.'+k);resourceDesk.clear();if(!$('resources').hidden)resourceDesk.enter();count(s);el(body,'p','Preferences cleared.')}catch{el(body,'p','Browser storage unavailable.')}
+ try{for(const k of ['pins','recent','recent53','firstFlight','read','seen53','pinned'])localStorage.removeItem('crew.'+s.uid+'.'+k);resourceDesk.clear();if(!$('resources').hidden)resourceDesk.enter();count(s);el(body,'p','Saved preferences cleared.')}catch{el(body,'p','Browser storage unavailable.')}
  });return
  }
  const status=el(body,'p','Checking for updates…');await load(s);
  if(id!==serial||s!==current||!dlg.open)return;
- status.textContent=s.review53?waiting(s).length+' awaiting your reply':'Review history unavailable. Try again shortly.';
+ status.textContent=s.review53?!waiting(s).length?'No replies needed.':waiting(s).length===1?'1 review needs your reply':waiting(s).length+' reviews need your reply':'Reviews unavailable. Reopen My reviews to retry.';
  if(mode==='alerts'){
  btn(body,$('mail37').textContent||'TELEX',()=>{dlg.close();view('telex')});
  if(!s.awards53)el(body,'p','Awards unavailable.');
@@ -68,7 +68,7 @@ const crew53=(()=>{
  get(s,'fleet?select=registration&lifecycle_status=eq.CURRENT&operational_status=in.(TECH_HOLD,MAINTENANCE,AWAITING_RELEASE)').then(rows=>eng.textContent='Engineering · '+rows.length+' grounded'+(rows.length?' · '+rows.map(a=>a.registration).join(', '):'')).catch(()=>eng.textContent='Engineering · Review holds')
  }
  const rows=events(s);
- if(rows.length)btn(body,'Mark updates as read',()=>{try{localStorage.setItem('crew.'+s.uid+'.seen53',JSON.stringify(rows.map(x=>x.id)));count(s);open()}catch{status.textContent='Browser storage unavailable.'}});
+ if(rows.length)btn(body,'Mark these updates as read',()=>{try{localStorage.setItem('crew.'+s.uid+'.seen53',JSON.stringify(rows.map(x=>x.id)));count(s);open()}catch{status.textContent='Browser storage unavailable.'}});
  for(const x of rows)btn(body,(x.unread?'● ':'')+x.label+' · '+time(x.date),x.go).className='item53';
  return
  }

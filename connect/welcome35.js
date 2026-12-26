@@ -51,9 +51,9 @@ const pilotHome=(()=>{
       const total=months.reduce((n,m)=>n+Number(m.block_minutes),0);
       const flights=months.reduce((n,m)=>n+Number(m.flights),0);
       s.minutes37=total;centre37.rank(s);write('totalHours',duration(total));write('monthly',months.find(m=>m.label===uk.format(new Date()).slice(0,7))?.flights??0);
-      write('profileTotals',flights+' eligible flights · '+duration(total)+' block time');
+      write('profileTotals',flights+(flights===1?' eligible flight · ':' eligible flights · ')+duration(total)+' block time');
       write('monthList',months.length?'':'No eligible flights yet.');
-      for(const m of months)add('monthList','p',m.label+' · '+m.flights+' flights · '+duration(Number(m.block_minutes)));
+      for(const m of months)add('monthList','p',(/^\d{4}-\d{2}$/.test(m.label)?new Date(m.label+'-01T12:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}):m.label)+' · '+m.flights+(Number(m.flights)===1?' flight · ':' flights · ')+duration(Number(m.block_minutes)));
       s.statTime=Date.now()
    }catch{if(current===s){for(const id of ['monthly','totalHours'])write(id,'—');write('monthList','');write('profileTotals','Activity unavailable. Tap Refresh to retry.')}}
    finally{s.statPending=false}

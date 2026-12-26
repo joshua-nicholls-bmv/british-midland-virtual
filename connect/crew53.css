@@ -1,3 +1,12 @@
+@media(min-width:741px){#app .pad54,#app #deskToolsPad{display:none!important}}
+#app .flight49{grid-template-columns:repeat(3,minmax(0,1fr))}
+#app .wx51[hidden],#app #deckData[hidden]{display:none!important}
+#app #deckData:not([hidden]){grid-template-columns:1fr}
+#app #lounge[data-duty=on] .wx51{margin-block:14px}
+#app #lounge>.quick53{display:flex;flex-wrap:wrap}
+#app #alerts53{white-space:nowrap}
+#app #library53{color:var(--link)}
+@media(max-width:740px){#app .flight49{grid-template-columns:1fr 1fr}#app .flight49 button{min-height:46px}#app #alerts53{font-size:.78rem;padding:6px 9px}}
 .mc53{width:min(620px,94vw);max-height:86dvh;padding:clamp(16px,3vw,26px);border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);box-shadow:0 24px 90px #00163255;overflow:auto;overscroll-behavior:contain}
 .mc53::backdrop{background:#00152db3}
 .mc53 p{white-space:pre-wrap;overflow-wrap:anywhere}.mc53 .item53{display:block;width:100%;box-sizing:border-box;padding:16px;text-align:left;margin:10px 0;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}

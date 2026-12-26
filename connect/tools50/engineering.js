@@ -212,7 +212,7 @@ ctx50.startEngineering=function(client,jobsNow){
   el(box,'h3',(j.kind==='Routine'?'Line check':'Extended service')+' · '+j.station);
   el(box,'p','Started '+fmt(j.started)+' · Expected release '+fmt(j.release_at));
   clock51(box,j);if(j.problem)el(box,'p',j.problem);
-  el(box,'p','Engineering checks release conditions every minute. Refresh to see the latest status.');
+  el(box,'p','Release checks run every minute. Refresh for the latest status.');
   btn(body,'Stop timer for manual review',()=>{
    open('Stop automatic release for '+j.reg+'?');
    el(body,'p','This stops the timer without releasing the aircraft or resetting its inspection interval. Management must review its status manually.');
@@ -584,7 +584,7 @@ ctx50.startEngineering=function(client,jobsNow){
   }
   const jump=div(root,'jump51');for(const [label,tab] of [['Available flights','dispatch'],['Upcoming inspections','scheduled'],['Maintenance history','audit'],['Aircraft availability','records']])btn(jump,label,()=>change(tab));
   const bar=div(root,'engHead');el(bar,'h3','Requires attention');btn(bar,'Engineering insights',()=>change('intelligence')).dataset.view='intelligence';
-  el(root,'p','Mobile engineering pilots online · '+(available??'—')+'   |   Only started inspections affect availability.','muted');
+  el(root,'p','Mobile engineering pilots online · '+(available??'—')+'','muted');
   if(!s.moves||!s.plan)el(root,'p','Some planning data is unavailable. Check Dispatch and refresh before scheduling.','summary42');
   const queue=aircraft.map(f=>next45(f,s)).filter(a=>a.rank<9).sort((a,b)=>a.rank-b.rank||(b.p?.percent_used||0)-(a.p?.percent_used||0)||a.f.reg.localeCompare(b.f.reg));
   if(!queue.length)el(root,'p',s.moves&&s.plan?'No outstanding engineering actions.':'No further actions in available records.');
@@ -650,7 +650,7 @@ ctx50.startEngineering=function(client,jobsNow){
    const result=await rpc('board');if(id!==loadId)return;
    data=result;data.cases??=[];data.fleet??=[];const s=data.settings;
    mode.textContent=s.enabled?'Engineering active':'Disabled';
-   info.textContent=(saved?'Saved. ':'')+'Last check '+fmt(s.last_run)+(Date.now()-Date.parse(s.last_run)>300000?' · Check scheduled worker':'')+' · Defects are advisory. Local inspections can ground aircraft.';
+   info.textContent=(saved?'Saved. ':'')+'Last check '+fmt(s.last_run)+(Date.now()-Date.parse(s.last_run)>300000?' · Check scheduled worker':'')+' · Defects are advisory. Starting a local inspection grounds the aircraft.';
    if(page==='audit'){page='settings';history()}
    render();
    if(first){

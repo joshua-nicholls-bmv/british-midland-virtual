@@ -4,7 +4,7 @@ function companyBrief(row){
     const box=$('kBrief');
     box.replaceChildren();
     box.hidden=!row;
-    $('dispatchReady').hidden=!row;$('releaseFold').hidden=!row;$('releaseFold').open=false;write('releaseOrigin',row?'ACARS import · '+new Date(row.issued_at).toISOString().slice(0,16).replace('T',' ')+' UTC · Reimport any SimBrief revision in ACARS and EFBx separately.':'');
+    $('dispatchReady').hidden=!row;$('releaseFold').hidden=!row;$('releaseFold').open=false;write('releaseOrigin',row?'ACARS import · '+new Date(row.issued_at).toISOString().slice(0,16).replace('T',' ')+' UTC':'');
     if(!row)return;
     const b=row.briefing;
     const clean=v=>v!=null&&!/^(?:unavailable|unknown|n\/a|—|-|not provided)/i.test(String(v).trim())?String(v).trim():'';
@@ -24,7 +24,7 @@ function companyBrief(row){
     const station=icao=>wx.find(w=>w.Icao===icao);
     const name=icao=>clean(station(icao)?.Name)||icao;
     const aircraft=[clean(b.Aircraft),clean(b.Registration)].filter(Boolean).join(' · ');
-    const details=[clean(b.Block)&&'a block time of '+b.Block,clean(b.Distance)&&'a distance of '+b.Distance].filter(Boolean);
+    const details=[clean(b.Block)&&b.Block+' block',clean(b.Distance)&&b.Distance].filter(Boolean);
     node(intro,'p',[aircraft,name(b.Departure)+' → '+name(b.Arrival),...details].filter(Boolean).join(' · '));
     const metrics=add('kBrief','div','');
     metrics.className='companyMetrics';
@@ -65,7 +65,7 @@ function companyBrief(row){
         if(!decoded)node(weather,'p',raw||'No METAR supplied.');
     }
     const notices=b.Notams?.length;
-    const ops=section('Company notes',b.NotamsOmitted?'The NOTAM list is too large for Connect. Review it in desktop ACARS.':notices?'Review the '+notices+' imported NOTAM'+(notices===1?'':'s')+' below and check for updates before departure.':'No NOTAMs included. Check current notices before departure.');
+    const ops=section('Company notes',b.NotamsOmitted?'Open ACARS for the full NOTAM list.':notices?notices+' NOTAM'+(notices===1?'':'s')+' imported. Check for updates before departure.':'No NOTAMs included. Check current notices before departure.');
     if(clean(b.CharterDetails))node(ops,'p',b.CharterDetails);
     if(current?.noticeText)node(ops,'p',current.noticeText);
 

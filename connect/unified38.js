@@ -21,7 +21,7 @@ const unified38=(()=>{
  dispatch.append(document.querySelector('[data-page="wx"]'),document.querySelector('[data-page="library"]'));
  dispatch.append($('deskToolsPad'));
  jump(section('weather38','telex'),'Station weather','wx');
- btn($('weather38'),'Scratchpad',()=>$('notesButton').click());
+ btn($('weather38'),'Scratchpad',()=>$('notesButton').click()).className='pad54';
  $('resourceTools').remove();$('tools').remove();
  const calendar=nav('home').querySelector('svg');
  nav('roster').prepend(calendar);nav('home').remove();nav('tools').remove();
@@ -48,7 +48,7 @@ const unified38=(()=>{
    else b.removeAttribute('aria-current')
   }
   const row=$('dBack');row.hidden=!parent;
-  row.firstElementChild.textContent='← '+({lounge:'Home',crew:'Company',briefing:'Dispatch',profile:'My profile',telex:'Messages',resources:'Pilot resources'})[back];
+  row.firstElementChild.textContent='← '+({lounge:'Home',crew:'Crew Room',briefing:'Briefing',profile:'My profile',telex:'Messages',resources:'Pilot resources'})[back];
   row.firstElementChild.onclick=()=>view(back)
  }
  const metrics=(root,data)=>{
@@ -84,9 +84,9 @@ const unified38=(()=>{
   if(signature===stamp)return;if(state==='rest'){if(start.lastElementChild!==duty)start.append(duty)}else if(spot.nextElementSibling!==duty)spot.after(duty);signature=stamp;
   spot.replaceChildren();spot.hidden=state==='rest';
   if(state==='prep'){
-   const release=part(spot,'Dispatch release');
+   const release=part(spot,'Flight plan');
    metrics(release,[['Block time',b.Block],['Distance',b.Distance],['Cruise',b.Cruise],['Alternate',b.NotamAlternate]]);
-   node(release,'p',b.Route||'See Dispatch for route details.').className='route38';
+   node(release,'p',b.Route||'Open Briefing for the route.').className='route38';
    const prep=part(spot,'Before departure');
    node(prep,'strong',s.release.accepted_at?'Briefing accepted':b.NotamsOmitted?'Review full NOTAMs in ACARS':'Briefing awaiting review');
    node(prep,'p',[b.AtcProvider,b.AtcCallsign].filter(Boolean).join(' · '));
@@ -96,7 +96,7 @@ const unified38=(()=>{
    const panel=part(spot,'Flight progress');
    const progress=node(panel,'progress');progress.id='track38';progress.max=100;progress.setAttribute('aria-label','Route completion');
    node(panel,'div').id='eta38';node(panel,'p').id='hint38';
-   const data=part(spot,'Live aircraft');
+   const data=part(spot,'Aircraft');
    const unit=(n,u)=>Number.isFinite(n)?Math.round(n).toLocaleString('en-GB')+' '+u:'—';
    metrics(data,[['Altitude',unit(l.altitude,'ft')],['Ground speed',unit(l.ground_speed,'kt')],['Vertical speed',unit(l.vertical_speed,'ft/min')],['Heading',unit(l.heading,'°')]]);
    node(data,'p',[l.registration,l.atc_callsign].filter(Boolean).join(' · '));trip()
