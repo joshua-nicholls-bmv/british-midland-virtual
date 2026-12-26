@@ -124,3 +124,9 @@ img,svg{max-width:100%}pre{white-space:pre-wrap}
 .content nav[aria-label="Report sections"] [aria-pressed=true]{background:#10395e;color:white}
 :focus-visible{outline:3px solid var(--link);outline-offset:3px}
 @container(max-width:700px){.jump51{display:grid;grid-template-columns:1fr 1fr}.content :is(input,select,textarea){font-size:16px}.content form :is(input:not([type=checkbox],[type=radio]),select,textarea){width:100%}.profile51 .feeds{grid-template-columns:1fr}}
+.groups52.tabs{display:grid;grid-template-columns:1fr 1.5fr 1.3fr 1fr 1.2fr}
+.children52.tabs{display:flex;flex-wrap:wrap;gap:6px;background:transparent;border:0;border-radius:0;padding:0;margin:-6px 0 18px}
+.children52.tabs button{padding:9px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+.children52.tabs button[aria-current]{background:var(--tint);color:var(--link);border-color:var(--link);box-shadow:none}
+@container(max-width:760px){.groups52.tabs{display:none}.children52.tabs{margin-top:0}.children52.tabs button{flex:1 1 85px;padding:6px;white-space:normal}}
+@container(min-width:761px){.tools~select{display:none}}
