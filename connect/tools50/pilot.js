@@ -336,6 +336,59 @@ async function getPilotDatabaseRecord(pilotId) {
 // LOAD PIREPS
 // ============================================================
 
+function enrich51(id,code,rows){
+ const panel=document.createElement('section');panel.className='panel profile51';
+ ctx50.local.querySelector('.pilot-profile-hero').after(panel);
+ function add(p,t,v,c){const n=document.createElement(t);if(c)n.className=c;n.textContent=v;p.append(n);return n}
+ const bar=add(panel,'div','','split');add(bar,'h3','Crew record');
+ const msg=add(bar,'button','TELEX '+code);msg.onclick=()=>{
+ if(!ctx50.valid())return;
+ crewMail.open(code);
+ if(!$('crewTo').value&&current.crewData)write('crewStatus',code+' is not in the current TELEX directory. Only online pilots and recent senders can be contacted.')
+ };
+ const scores=rows.filter(r=>r.flight_score!=null).slice(0,10);
+ add(panel,'p',scores.length?'Last '+scores.length+' scored flights · '+(scores.reduce((s,r)=>s+Number(r.flight_score),0)/scores.length).toFixed(1)+' / 100 average':'No scored flights yet.');
+ const grid=add(panel,'div','','feeds'),left=add(grid,'div',''),right=add(grid,'div','');
+ add(left,'h3','Achievements');const awards=add(left,'div','Checking awards…');
+ ctx50.db.from('pilot_event_awards').select('event_name,awarded_at').eq('pilot_id',id).order('awarded_at',{ascending:false}).then(({data,error})=>{
+ awards.textContent=error?'Awards unavailable.':data.length?'':'No event awards recorded.';
+ for(const a of data||[])add(awards,'p',a.event_name+' · '+new Date(a.awarded_at).toLocaleDateString('en-GB'))
+ });
+ add(left,'h3','Qualifications');const quals=add(left,'div','Checking…');
+ add(right,'h3','Management log');const status=add(right,'p','Checking access…');status.role='status';
+ const form=add(right,'form','');form.hidden=true;
+ const kind=add(form,'select','');kind.setAttribute('aria-label','Entry type');
+ for(const k of ['Note','Qualification','Withdrawal'])kind.add(new Option(k,k));
+ const note=add(form,'textarea','');note.required=true;note.maxLength=500;note.placeholder='Internal management note';note.setAttribute('aria-label','Entry details');
+ kind.onchange=()=>{note.placeholder=kind.value==='Note'?'Internal management note':'Qualification name';note.value=''};
+ const save=add(form,'button','Save entry'),log=add(right,'div','','log51');
+ async function load(){
+ const {data,error}=await ctx50.db.from('connect_pilot_entries').select('created_at,kind,detail,author_id').eq('pilot_id',id).order('created_at',{ascending:false});
+ if(!ctx50.valid())return;
+ if(error){status.textContent='Shared records unavailable. Check management permissions and database setup.';quals.textContent='Unavailable';form.hidden=true;return}
+ form.hidden=false;log.replaceChildren();quals.replaceChildren();
+ status.textContent='Managers only · Entries are permanent. Withdraw a qualification using its exact name.';
+ const seen=new Set();
+ for(const e of data){
+ const key=e.detail.trim().toLowerCase();
+ if(e.kind!=='Note'&&!seen.has(key)){seen.add(key);if(e.kind==='Qualification')add(quals,'p',e.detail)}
+ add(log,'small',e.kind+' · '+new Date(e.created_at).toLocaleString('en-GB',{timeZone:'UTC'})+' UTC'+(e.author_id===current.uid?' · You':''));
+ add(log,'p',e.detail)
+ }
+ if(!quals.children.length)quals.textContent='No active qualifications recorded.'
+ }
+ form.onsubmit=async e=>{
+ e.preventDefault();if(save.disabled||!note.value.trim())return;
+ save.disabled=kind.disabled=note.disabled=true;
+ try{
+ const {error}=await ctx50.db.from('connect_pilot_entries').insert({pilot_id:id,kind:kind.value,detail:note.value.trim()});
+ if(error)throw error;
+ note.value='';await load()
+ }catch{status.textContent='Save unconfirmed. Refresh the record before retrying.'}
+ finally{save.disabled=kind.disabled=note.disabled=false}
+ };
+ load()
+}
 async function getPilotPireps(pilotUuid) {
 
     const {
@@ -800,6 +853,7 @@ async function initialisePilotProfile() {
         );
 
 
+        if(ctx50.valid())enrich51(pilotRecord.id,requestedPilot,pireps);
         renderPireps(
             pireps
         );

@@ -64,3 +64,14 @@ body header{background:#051b31;border-bottom:1px solid #274560}
 #app .links49 button:focus-visible,#app .switch49 button:focus-visible{outline:3px solid #598fd9}
 
 #app:has(.management49:not([hidden])) #refresh{display:none!important} .management49{scroll-margin-top:88px}
+
+#app #lounge :is(.strip51,.wx51):not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+#app #lounge .wx51:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+#app #lounge :is(.strip51,.wx51) button{background:var(--panel);color:var(--ink);border:1px solid var(--line);text-align:left;padding:16px;display:grid;gap:8px;min-width:0;overflow-wrap:anywhere;border-radius:14px}
+#app .strip51 strong{font-size:clamp(1.1rem,2vw,1.55rem);font-variant-numeric:tabular-nums}
+#app .strip51 span,#app .wx51 small{color:var(--muted);font-size:.82rem;font-weight:600}
+#app .wx51 span{font: .88rem/1.55 Consolas,monospace}
+#app #lounge .status51:not([hidden]){width:100%;background:#10395e;color:white;border-left:4px solid #ed394e;margin-bottom:10px}
+#app #lounge [hidden]{display:none!important}
+#app #lounge[data-duty=on]>.homeLower{display:none!important}
+@media(max-width:740px){#app #lounge .strip51:not([hidden]){grid-template-columns:1fr 1fr}#app #lounge .wx51:not([hidden]){grid-template-columns:1fr}#app :is(button,select){min-height:44px}#app :is(input,select,textarea){font-size:16px}}

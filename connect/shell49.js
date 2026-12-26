@@ -16,6 +16,33 @@ const shell49=(()=>{
  banner.after(shortcut);
  const desk=el(home,'div','flight49');shortcut.after(desk);
  for(const [label,p] of [['Briefing','briefing'],['Weather','wx'],['TELEX','telex'],['Checklists','library'],['Live map','flight'],['Scratchpad',null]])button(desk,label,()=>p?view(p):$('notesButton').click());
+ const strip51=el(home,'div','strip51'),wx51=el(home,'div','wx51');
+ banner.after(strip51,wx51);
+ const cards51=['Altitude','Ground speed','Vertical speed','Unread TELEX'].map((label,i)=>{
+ const c=button(strip51,'',()=>{if(i===3)view('telex');else{view('flight');$('progressTab').click()}});
+ el(c,'span','',label);return el(c,'strong','','—')
+ });
+ let key51='',time51=0;
+ function draw51(s,l,b,on){
+ const stations=[l?.departure||b?.Departure,l?.arrival||b?.Arrival].filter(v=>/^[A-Z]{4}$/.test(v||''));
+ strip51.hidden=!on;wx51.hidden=!on||!stations.length;
+ for(const [i,value] of [l?.altitude,l?.ground_speed,l?.vertical_speed].entries())cards51[i].textContent=value==null?'—':Math.round(value).toLocaleString('en-GB')+' '+['ft','kt','ft/min'][i];
+ cards51[3].textContent=$('unread').hidden?'0':$('unread').textContent;
+ const k=on&&stations.length?[l?.id||s.release?.issued_at,...stations].join('/'):'';
+ if(k!==key51){key51=k;time51=0;wx51.replaceChildren()}
+ if(!k||home.hidden||document.hidden||Date.now()-time51<300000)return;
+ time51=Date.now();wx51.replaceChildren();
+ for(const code of new Set(stations)){
+ const btn=button(wx51,'',()=>{view('wx');$('station').value=code;$('station').dataset.manual='1';requestWeather(false)});
+ el(btn,'small','',code+' · METAR');const report=el(btn,'span','','Checking weather…');
+ fetchWx(s,code,'metar').then(r=>{if(s===current&&key51===k)report.textContent=r?.raw||'Report unavailable · Try weather'}).catch(()=>report.textContent='Report unavailable · Try weather')
+ }
+ }
+ new MutationObserver(()=>{cards51[3].textContent=$('unread').hidden?'0':$('unread').textContent}).observe($('unread'),{attributes:true,childList:true,subtree:true});
+ const homeNews=home.querySelector('.homeLower');shortcut.after(homeNews);
+ $('toCrew').textContent='Crew Room →';
+ const status51=el(home,'button','status51');banner.before(status51);
+ status51.onclick=()=>{manual=null;paint(current,state)};
  const library=nav('resources');rail.insertBefore(library,nav('briefing'));
  nav('briefing').firstChild.textContent='Briefing';nav('crew').lastChild.textContent='Crew Room';
  nav('roster').remove();$('toRoster').hidden=true;
@@ -38,9 +65,9 @@ const shell49=(()=>{
    control.open(session);
    queueMicrotask(()=>management.setAttribute('aria-current','page'))
   }else management.removeAttribute('aria-current');
-  rail.classList.remove('expanded');$('railMore').setAttribute('aria-expanded','false')
+  if(p==='lounge'&&current)paint(current,state);rail.classList.remove('expanded');$('railMore').setAttribute('aria-expanded','false')
  }
- function reset(){session=null;manual=null;state='rest';management.hidden=true;mg.hidden=true;control.clear();caption.textContent=title.textContent=info.textContent=''}
+ function reset(){key51='';time51=0;wx51.replaceChildren();cards51.forEach(n=>n.textContent='—');status51.hidden=true;session=null;manual=null;state='rest';management.hidden=true;mg.hidden=true;control.clear();caption.textContent=title.textContent=info.textContent=''}
  function paint(s,next){
   if(!s||s!==current)return;
   state=next;
@@ -51,6 +78,8 @@ const shell49=(()=>{
   modeText.textContent=on?'Flight deck':'Crew home';
   caption.textContent='BRITISH MIDLAND GROUP   /   '+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).toUpperCase();
   const l=state==='air'?s.live:null,b=state==='prep'?s.release?.briefing:null;
+  draw51(s,l,b,on);
+  status51.hidden=on||!l;status51.textContent=l&&!on?'Tracking '+l.flight_number+' · Return to flight deck →':'';
   title.textContent=!on?'Welcome, '+(s.firstName||s.pilot):l?l.departure+' → '+l.arrival:b?b.Departure+' → '+b.Arrival:state==='post'?'Flight complete':'Ready for departure?';
   info.textContent=!on?[s.pilot,l?'Tracking '+l.flight_number:b?'Briefing ready':'Off duty'].join('  ·  '):l?[l.flight_number,l.registration,l.flight_phase].filter(Boolean).join(' · '):b?[b.Flight,b.Registration,b.Block].filter(Boolean).join(' · '):state==='post'?'Your flight report is ready to review.':'Import a SimBrief plan in ACARS to see your briefing here.';
   main.textContent=!on?'My logbook →':l?'Live operations →':state==='post'?'Flight report →':'Open briefing →';

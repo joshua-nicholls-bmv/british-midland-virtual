@@ -13,7 +13,7 @@ const control50=(()=>{
  }
  function create(host){
   const root=host.attachShadow({mode:'open'});
-  const css=node(root,'link');css.rel='stylesheet';css.href='/connect/control50.css?v=50';
+  const css=node(root,'link');css.rel='stylesheet';css.href='/connect/control50.css?v=51';
   const top=node(root,'div','','tools');
   const title=node(top,'div');node(title,'small','British Midland Group');const heading=node(title,'h1','Management');
   function button(to,label,action){const b=node(to,'button',label);b.type='button';b.onclick=action;return b}
@@ -27,7 +27,7 @@ const control50=(()=>{
   picker.onchange=()=>show(picker.value);
   const surface=node(root,'div','','workspace');
   let path='dashboard',owner=null,dispose=()=>{},ticket=0;
-  const clear=()=>{ticket++;dispose();dispose=()=>{};owner=null;surface.replaceChildren();path='dashboard'};
+  const clear=()=>{ticket++;for(const b of Object.values(buttons))b.querySelector("i")?.remove();for(const o of picker.options)o.textContent=pages[o.value];dispose();dispose=()=>{};owner=null;surface.replaceChildren();path='dashboard'};
   async function show(target){
    const s=current;if(!s||s!==owner)return;
    const url=new URL(target,'https://connect.invalid/');
@@ -51,7 +51,7 @@ const control50=(()=>{
    waiting.role='status';reload.disabled=true;
    function deny(){if(valid()){surface.replaceChildren();node(surface,'p','Management access could not be confirmed. Refresh or sign in again.','notice');reload.disabled=false}}
    try{
-    const [lib,module,access]=await Promise.all([clientLibrary(),import('./tools50/'+key+'.js?v=50'),api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token).then(r=>r.json())]);
+    const [lib,module,access]=await Promise.all([clientLibrary(),import('./tools50/'+key+'.js?v=51'),api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token).then(r=>r.json())]);
     if(!valid())return;
     if(access[0]?.active!==true)return deny();
     const authKey='connect-control-'+crypto.randomUUID();
@@ -82,7 +82,7 @@ const control50=(()=>{
      if(a.pathname.startsWith('/connect/manage/')){e.preventDefault();navigate(a.href)}
      if(a.pathname.startsWith('/pilot-hub/')){e.preventDefault();view('resources')}
     });
-    const context={db,local,valid,navigate,deny,signal:off.signal,query:url.search,
+    const context={badge(key,n){if(!valid())return;const b=buttons[key];b.querySelector('i')?.remove();if(parseInt(n)>0){const chip=node(b,'i',String(n),'count51');chip.setAttribute('aria-hidden','true')}picker.querySelector('option[value="'+key+'"]').textContent=pages[key]+(parseInt(n)>0?' ('+n+')':'')},db,local,valid,navigate,deny,signal:off.signal,query:url.search,
      interval(fn,ms){if(!valid())return;const t=setInterval(()=>{if(valid()&&!host.hidden&&!document.hidden)fn()},ms);timers.add(t);return t},
      dispose:f=>valid()?cleanups.push(f):f(),reload:()=>valid()&&show(path),
      tab(t){if(!valid())return;path='engineering'+t;const dispatch=t==='?tab=dispatch';picker.value=dispatch?'dispatch':'engineering';for(const k of ['engineering','dispatch']){if(k===(dispatch?'dispatch':'engineering'))buttons[k].setAttribute('aria-current','page');else buttons[k].removeAttribute('aria-current')}heading.textContent=pages[dispatch?'dispatch':'engineering']},

@@ -197,12 +197,21 @@ ctx50.startEngineering=function(client,jobsNow){
   }catch(e){if(id===serial)notice.textContent=e.message||'Update not confirmed. Refresh the aircraft record.'}
   finally{buttons.forEach(b=>b.disabled=false);busy=false}
  }
+ function clock51(root,j){
+ const n=el(root,'strong','','clock51');n.dataset.end=j.release_at;n.dataset.problem=j.problem||'';tick51(n)
+ }
+ function tick51(n){
+ const ms=Date.parse(n.dataset.end)-Date.now(),m=Math.ceil(ms/60000);
+ const text=n.dataset.problem?'Release delayed':!Number.isFinite(ms)?'Time unavailable':ms<=0?'Awaiting release check':Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m remaining';
+ if(n.textContent!==text)n.textContent=text
+ }
+ ctx50.interval(()=>ctx50.local.querySelectorAll('.clock51').forEach(tick51),15000);
  function showTimer46(j){
   const box=div(body,'summary42');
   el(box,'small',j.problem?'RELEASE DELAYED':'TIMED INSPECTION');
   el(box,'h3',(j.kind==='Routine'?'Line check':'Extended service')+' · '+j.station);
   el(box,'p','Started '+fmt(j.started)+' · Expected release '+fmt(j.release_at));
-  if(j.problem)el(box,'p',j.problem);
+  clock51(box,j);if(j.problem)el(box,'p',j.problem);
   el(box,'p','Engineering checks release conditions every minute. Refresh to see the latest status.');
   btn(body,'Stop timer for manual review',()=>{
    open('Stop automatic release for '+j.reg+'?');
@@ -573,6 +582,7 @@ ctx50.startEngineering=function(client,jobsNow){
    const b=btn(cards,'',()=>{if(target==='records'||target==='maintenance'){filter=target==='records'?'available':'grounded';offset=0;search='';change('records');return}if(target==='scheduled')dueOnly45=true;change(target==='dispatch'&&activeJobs.length&&!s.moves?.jobs.length?'mobile':target)});
    el(b,'span',label);el(b,'strong',total??'—')
   }
+  const jump=div(root,'jump51');for(const [label,tab] of [['Available flights','dispatch'],['Upcoming inspections','scheduled'],['Maintenance history','audit'],['Aircraft availability','records']])btn(jump,label,()=>change(tab));
   const bar=div(root,'engHead');el(bar,'h3','Requires attention');btn(bar,'Engineering insights',()=>change('intelligence')).dataset.view='intelligence';
   el(root,'p','Mobile engineering pilots online · '+(available??'—')+'   |   Only started inspections affect availability.','muted');
   if(!s.moves||!s.plan)el(root,'p','Some planning data is unavailable. Check Dispatch and refresh before scheduling.','summary42');
@@ -584,7 +594,7 @@ ctx50.startEngineering=function(client,jobsNow){
    for(const a of queue.slice(0,limit)){
     const r=div(list,'task45');r.dataset.rank=a.rank;
     const ac=div(r);btn(ac,a.f.reg,()=>record(a.f),'reg45');el(ac,'span',(a.f.model||'Unassigned')+' · '+(a.f.station||'Unknown'));
-    const task=div(r);el(task,'strong',a.headline);el(task,'span',a.reason);action45(r,a)
+    const task=div(r);el(task,'strong',a.headline);el(task,'span',a.reason);const t=s.timers?.active.find(v=>v.reg===a.f.reg);if(t)clock51(task,t);action45(r,a)
    }
    if(limit<queue.length)btn(list,'Show all '+queue.length+' aircraft',()=>draw(queue.length))
   }

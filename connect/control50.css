@@ -112,3 +112,15 @@ img,svg{max-width:100%}pre{white-space:pre-wrap}
  .content [data-labelled]>:first-child{font-weight:700;color:var(--link)}
 }
 @container(max-width:450px){.content .application-review dl{grid-template-columns:1fr}.content .application-review dd{margin-bottom:8px}.content .stat-card{padding:10px}.content .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.line51{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:12px 4px;font-variant-numeric:tabular-nums}
+.line51 span{color:var(--muted);font-size:.84rem;text-align:right}
+.feeds>.panel{max-height:390px;overflow:auto;overscroll-behavior:contain}
+.count51,.clock51{display:inline-block;border-radius:12px;background:var(--tint);color:var(--link);padding:4px 9px;margin:5px 0;font-size:.8rem;font-style:normal;font-variant-numeric:tabular-nums}
+.tabs .count51{margin:0 0 0 6px;background:#b42038;color:white}
+.jump51{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.profile51 form:not([hidden]){display:grid;gap:10px}.profile51 textarea{min-height:88px;resize:vertical}.profile51 form button,.content #fr-action button[type=submit]{background:#10395e;color:white}
+.log51 p{margin:3px 0 12px;white-space:pre-wrap}.log51 small{display:block;margin-top:12px}
+.content nav[aria-label="Report sections"] [aria-pressed=true]{background:#10395e;color:white}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+@container(max-width:700px){.jump51{display:grid;grid-template-columns:1fr 1fr}.content :is(input,select,textarea){font-size:16px}.content form :is(input:not([type=checkbox],[type=radio]),select,textarea){width:100%}.profile51 .feeds{grid-template-columns:1fr}}

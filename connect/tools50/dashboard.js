@@ -56,6 +56,60 @@ more.ontoggle=async()=>{
  }
  ctx50.byId('flightHours').textContent=formatFlightTime(total)
 };
+// Queue counts and operational feeds use the signed-in manager's existing permissions.
+const hub51=create(page,'section','','hub51');
+banner.after(hub51);
+tiles(hub51,[['Pending applications','pending51','applications'],['Online pilots','online51','pilots'],['Active flights','flights51','live-operations'],['Inspections due','due51','engineering?tab=scheduled']]);
+const activity51=create(page,'div','','feeds');
+feed.after(activity51);
+function box51(name){
+ const panel=create(activity51,'section','','panel');
+ create(panel,'h3',name);return create(panel,'div','Checking…')
+}
+const todo51=box51('Action required'),history51=box51('Recent management activity'),crew51=box51('Online crew'),air51=box51('Tracking now');
+function line51(box,title,detail,go){
+ const row=create(box,go?'button':'div','','line51');
+ create(row,'strong',title);create(row,'span',detail);if(go)row.onclick=go;return row
+}
+function total51(id,n,key){
+ ctx50.byId(id).textContent=n??'—';if(key)ctx50.badge(key,n)
+}
+const rpc51=async(name,args)=>{const r=await supabaseClient.rpc(name,args);if(r.error)throw r.error;return r.data};
+async function refresh51(){if(!ctx50.valid())return;
+ const [apps,people,flights,plan,audit,awards,timers]=await Promise.allSettled([
+ (async()=>{
+ let cursor=null,n=0,seen=new Set();
+ do{
+ if(!ctx50.valid())return;const res=await api('/functions/v1/bmv-website-management'+(cursor?'?before='+encodeURIComponent(cursor):''),current.token);
+ const d=await res.json();n+=d.applications.filter(a=>a.state==='pending').length;
+ cursor=d.next;if(cursor&&seen.has(cursor))throw Error();seen.add(cursor)
+ }while(cursor&&ctx50.valid()&&seen.size<10);
+ return cursor?n+'+':n
+ })(),
+ api('/rest/v1/rpc/connect_online_pilots',current.token).then(r=>r.json()),
+ supabaseClient.from('live_operations').select('flight_number,departure,arrival,last_heartbeat').gte('last_heartbeat',new Date(Date.now()-120000).toISOString()).then(r=>r.data),
+ rpc51('bmg_engineering_planning',{p_action:'read',p_data:{}}),
+ rpc51('bmg_engineering_console',{p_action:'audit',p_data:{offset:0}}),
+ supabaseClient.from('pilot_event_awards').select('event_name,awarded_at').order('awarded_at',{ascending:false}).limit(4).then(r=>r.data),
+ rpc51('bmg_local_inspection',{p_action:'read',p_data:{}})
+ ]).then(a=>a.map(x=>x.value));
+ if(!ctx50.valid())return;
+ const due=plan?.plans?.filter(p=>p.availability==='AVAILABLE'&&['Due','Overdue'].includes(p.stage)&&!timers?.active?.some(t=>t.reg===p.reg));
+ ctx50.byId('online51').parentElement.onclick=()=>crew51.scrollIntoView({block:'center'});total51('pending51',apps,'applications');total51('online51',people?.length);total51('flights51',flights?.length);total51('due51',due?.length,'engineering');
+ const review=ctx50.byId('reviewCount').textContent;ctx50.badge('reviews',Number(review));
+ todo51.replaceChildren();
+ for(const [name,n,key] of [['Applications',apps,'applications'],['Flight reviews',review,'reviews'],['Grounded aircraft',ctx50.byId('grounded').textContent,'engineering'],['Inspections due',due?.length,'engineering?tab=scheduled']]){
+ if(String(n)!=='0')line51(todo51,name,n==null||n==='—'?'Check manually':String(n)+' →',()=>ctx50.show(key))
+ }
+ if(!todo51.children.length)todo51.textContent='No outstanding items.';
+ const events=[...(Array.isArray(audit)?audit:[]).map(r=>[r.at_time,[r.action,r.reg,r.actor].filter(Boolean).join(' · '),'engineering?tab=audit']),...(awards||[]).map(a=>[a.awarded_at,'Award · '+a.event_name,'badges'])].sort((a,b)=>Date.parse(b[0])-Date.parse(a[0]));
+ history51.textContent=events.length?'':Array.isArray(audit)&&awards?'No recent changes.':'Activity unavailable.';
+ for(const [time,name,key] of events.slice(0,5))line51(history51,name,new Date(time).toLocaleString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' UTC',()=>ctx50.show(key));
+ crew51.textContent=people?.length?'':people?'No pilots online.':'Presence unavailable.';
+ for(const p of people||[])line51(crew51,p.pilot_name||p.pilot_id,p.pilot_id+' →',()=>ctx50.show('pilot/?id='+encodeURIComponent(p.pilot_id)));
+ air51.textContent=flights?.length?'':flights?'No active flights.':'Live data unavailable.';
+ for(const f of flights||[])line51(air51,f.flight_number,f.departure+' → '+f.arrival,()=>ctx50.show('live-operations'))
+}
 await Promise.allSettled([reports(flagged,true),reports(recent,false),loadDailyActivity(),
  count('reviewCount','pireps',q=>q.eq('requires_review',true)),count('totalFlights','pireps'),
  count('activePilots','pilots',q=>q.eq('status','Active')),
@@ -80,6 +134,8 @@ async function dailyRows(table, columns, field, bounds) {
         if(data.length<500)return rows;
     }
 }
+refresh51().catch(()=>{todo51.textContent='Refresh to retry.'});
+ctx50.interval(async()=>{await Promise.allSettled([reports(flagged,true),reports(recent,false),count('reviewCount','pireps',q=>q.eq('requires_review',true)),count('grounded','fleet',q=>q.eq('lifecycle_status','CURRENT').in('operational_status',['TECH_HOLD','MAINTENANCE','AWAITING_RELEASE']))]);if(ctx50.valid())await refresh51()},180000);
 async function loadDailyActivity(){
     const bounds=londonDayBounds();
     ctx50.byId('dailyPeriod').textContent='Today · '+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',dateStyle:'full'}).format(new Date())+' · UK time';
