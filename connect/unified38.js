@@ -44,7 +44,7 @@ const unified38=(()=>{
   for(const id of pages)$(id).hidden=page!==id;
   duty.hidden=page!=='lounge';
   for(const b of document.querySelectorAll('[data-page]')){
-   if(b.dataset.page===page||b.dataset.page===(parent?(back==='telex'?'telex':back==='resources'?'crew':parent):null))b.setAttribute('aria-current','page');
+   if(b.dataset.page===page||page!=='resources'&&b.dataset.page===(parent?(back==='telex'?'telex':back==='resources'?'resources':parent):null))b.setAttribute('aria-current','page');
    else b.removeAttribute('aria-current')
   }
   const row=$('dBack');row.hidden=!parent;

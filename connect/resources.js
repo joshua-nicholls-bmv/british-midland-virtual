@@ -15,14 +15,35 @@ const resourceDesk=(()=>{
   reader.hidden=true;list.hidden=filter.hidden=status.hidden=false;
  }
  function reset(){search.value='';type.value='';special.setAttribute('aria-pressed','false')}
+ function team55(parent,source){
+  const hero=node(parent,'div');hero.className='teamHero55';
+  node(hero,'small','BRITISH MIDLAND GROUP');node(hero,'h2','Management team');node(hero,'p','Find the right person for your question.');
+  const support=button(hero,'Crew support →',()=>{const item=items.find(i=>i.id==='support');if(item)open(item)});
+  support.className='help55';
+  for(const h of source.querySelectorAll('h3')){
+   const group=node(parent,'section');group.className='teamSection55';
+   node(group,'h3',h.textContent);
+   const cards=node(group,'div');cards.className='people55';
+   for(const person of h.nextElementSibling.querySelectorAll('article')){
+    const card=node(cards,'article');card.id='rd-'+person.id;card.className='person55';
+    const badge=node(card,'span',person.querySelector('.crew-avatar').textContent.trim());badge.className='avatar55';badge.setAttribute('aria-hidden','true');
+    const about=node(card,'div');
+    node(about,'h4',person.querySelector('h4').textContent);
+    node(about,'strong',person.querySelector('strong').textContent);
+    node(about,'p',person.querySelector('p:last-child').textContent)
+   }
+  }
+ }
+
+
  function choose(name){close();tab=name;reset();render()}
- for(const name of ['Liveries','Documents','Guides','Support','Saved','Recent'])button($('rdTabs'),name,()=>choose(name));
+ for(const name of ['Liveries','Documents','Guides','Management team','Support','Saved','Recent'])button($('rdTabs'),name,()=>choose(name));
  for(const [name,hint,page] of [['Download ACARS ↗','Latest Windows installer'],['Fleet liveries','Browse by aircraft','Liveries'],['SOPs & manuals','SOPs and checklists','Documents'],['Pilot guides','Setup and first flight','Guides']]){
   const root=$('quickResources'),a=page?button(root,'',()=>{choose(page);view('resources')}):link(root,'',installer);
   node(a,'strong',name);node(a,'span',hint)
  }
  $('rdChecks').onclick=()=>view('library');
- $('rdBack').onclick=()=>{close();originButton?.focus()};
+ $('rdBack').onclick=()=>{close();if(tab==='Management team'){filter.hidden=status.hidden=true}else originButton?.focus()};
  $('resourceTools').onclick=()=>view('resources');
  search.oninput=type.onchange=()=>render();
  special.onclick=()=>{special.setAttribute('aria-pressed',String(special.getAttribute('aria-pressed')!=='true'));render()};
@@ -31,6 +52,8 @@ const resourceDesk=(()=>{
   type.hidden=special.hidden=tab!=='Liveries';
   search.placeholder=tab==='Liveries'?'Search aircraft, registration or name':'Search '+tab.toLowerCase();
   if(!items.length)return;
+  if(tab==='Management team'){list.replaceChildren();filter.hidden=status.hidden=true;const team=items.find(x=>x.id==='team');if(team)team55(list,team.source);else node(list,'p','Directory unavailable.');return}
+  filter.hidden=status.hidden=false;
   const recent=read('recent53'); const q=search.value.trim().toLowerCase();
   const results=items.filter(i=>(tab==='Saved'?pins.includes(i.id):tab==='Recent'?recent.includes(i.id):i.tab===tab)&&(!type.value||i.group===type.value)&&(special.getAttribute('aria-pressed')==='false'||i.special)&&(i.group+' '+i.name+' '+(i.source?.textContent||'')).toLowerCase().includes(q));
   list.replaceChildren();status.textContent=results.length+' of '+items.filter(i=>tab==='Saved'?pins.includes(i.id):tab==='Recent'?recent.includes(i.id):i.tab===tab).length+' resources';
@@ -103,8 +126,8 @@ const resourceDesk=(()=>{
     const href=n.getAttribute('href')||'',id=n.dataset.hubLink,hash=href.split('#')[1];
     if(href.startsWith('#')||items.some(i=>i.source&&i.id===id)){
      el=button(parent,'',()=>{
-      if(id)open(items.find(i=>i.id===id));
-      if(hash)document.getElementById('rd-'+hash)?.scrollIntoView({block:'center'})
+      if(id){const target=items.find(i=>i.id===id);if(target)open(target)}
+      if(hash){const person=content.querySelector('#'+CSS.escape('rd-'+hash));person?.scrollIntoView({block:'center'});person?.classList.add('highlight55')}
      })
     }else{
      const dest=new URL(href,location.href);
@@ -122,7 +145,7 @@ const resourceDesk=(()=>{
  async function open(i){
   close();reader.hidden=false;list.hidden=status.hidden=filter.hidden=true;
   $('rdBack').focus();$('rdBack').scrollIntoView({block:'center'});
-  if(i.source){
+  if(i.id==='team'){team55(content,i.source);return}if(i.source){
    if(i.id==='firstFlight'){
     const steps=read('firstFlight');
     const box=node(content,'details');node(box,'summary','First flight checklist');
