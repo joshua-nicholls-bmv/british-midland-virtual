@@ -188,7 +188,16 @@ ctx50.startEngineering=function(client,jobsNow){
   const id=serial;busy=true;notice.textContent='Checking current aircraft status…';
   const buttons=dialog.querySelectorAll('button,select');buttons.forEach(b=>b.disabled=true);
   try{
-   if(!await crew53.ask(action+' timed inspection for '+payload.reg+'?')||!ctx50.valid())return;const result=await timed46(action,payload);
+   let warning=''
+   if(action==='start'){
+    try{
+     const r=await client.rpc('bmg_capacity60',{p_enabled:null})
+     const q=r.data?.queue?.find(f=>f.reg===payload.reg)
+     if(!q)warning='Availability limits could not be checked. '
+     else warning=(q.reason?q.reason+'. ':'')+q.ready+' of '+q.total+' in this class currently available. '
+    }catch{warning='Availability limits could not be checked. '}
+   }
+   if(id!==serial||!ctx50.valid()||!await crew53.ask(warning+(action==='start'?'Manually start':'Stop')+' timed inspection for '+payload.reg+'?')||!ctx50.valid()||id!==serial)return;const result=await timed46(action,payload);
    if(id===serial){
     open(result.reg+' · '+(action==='start'?'Inspection started':'Timer stopped'));
     el(body,'p',action==='start'?'Grounded for '+(result.kind==='Routine'?'a line check':'extended service')+' at '+result.station+'. Expected release '+fmt(result.release_at)+'. You can close this page.':'Automatic release cancelled. Fleet status and counters are unchanged. Review the aircraft in Fleet.');
@@ -385,7 +394,7 @@ ctx50.startEngineering=function(client,jobsNow){
    if(serial!==id)return;
    notice.textContent='';
    const job=b.jobs.find(v=>v.reg===reg),opts=b.options.filter(v=>v.reg===reg);
-   if(job||!opts.length||opts[0].blocked){
+   if(job||!opts.length||opts.every(o=>o.blocked)){
     el(body,'p',job?job.number+' · '+job.state:opts[0]?.blocked||'Refresh the inspection schedule.');
     btn(body,'View Dispatch',()=>change(job?'dispatch':'mobile'));return
    }
@@ -413,7 +422,7 @@ ctx50.startEngineering=function(client,jobsNow){
    day.onchange=()=>{
     route.replaceChildren();
     const first=day.value<b.today?b.today:day.value,last=[limit,addDays48(day.value,6)].sort()[0];
-    const valid=opts.filter(o=>(!o.effective_from||o.effective_from<=last)&&(!o.effective_to||o.effective_to>=first));
+    const valid=opts.filter(o=>!o.blocked&&(!o.effective_from||o.effective_from<=last)&&(!o.effective_to||o.effective_to>=first));
     valid.sort((a,b)=>Number(!!b.number)-Number(!!a.number)||Number(b.preferred)-Number(a.preferred));
     for(const o of valid)route.add(new Option(o.dest+' · '+o.station_name+' · '+(o.number||'Empty ferry'),String(opts.indexOf(o))));
     route.onchange()
@@ -455,7 +464,7 @@ ctx50.startEngineering=function(client,jobsNow){
  const jobsPanel=ctx50.byId('jobs41');
  const names={overview:'Overview',scheduled:'Maintenance',dispatch:'Dispatch',settings:'Settings'};
  const subgroups={
-  scheduled:{scheduled:'Inspections',defects:'Reported defects',maintenance:'Workshop',records:'Aircraft records',intelligence:'Engineering insights'},
+  scheduled:{scheduled:'Inspections',calendar:'Maintenance calendar',defects:'Reported defects',maintenance:'Workshop',records:'Aircraft records',intelligence:'Engineering insights'},
   dispatch:{dispatch:'Aircraft positioning',mobile:'Mobile engineering',support:'Support aircraft'}
  };
  const secondary=div(host,'engRow sub45');host.insertBefore(secondary,overview);
@@ -463,12 +472,96 @@ ctx50.startEngineering=function(client,jobsNow){
  let available=null,first=true;
  const initialTab=params.get('tab');
  page=params.has('aircraft')?'records':params.has('incident')?'defects':
-  [...Object.keys(names),'records','intelligence','maintenance','mobile','support','defects','audit'].includes(initialTab)?initialTab:'overview';
+  [...Object.keys(names),'calendar','records','intelligence','maintenance','mobile','support','defects','audit'].includes(initialTab)?initialTab:'overview';
  const change=n=>{
   if(dialog.open)dialog.close();
   if(n==='audit'){history();return}
   page=n;ctx50.tab('?tab='+n);render()
  };
+ let week60=0;
+ async function calendar60(){
+  const root=div(main,'calendar60')
+  root.textContent='Checking fleet availability…'
+  const [snapshot,policy]=await Promise.all([snapshot45(),client.rpc('bmg_capacity60',{p_enabled:null}).then(r=>r.data).catch(()=>null)])
+  if(!root.isConnected||!ctx50.valid())return
+  root.replaceChildren()
+  const {plan,moves,timers}=snapshot
+  if(!plan){el(root,'p','Inspection schedule unavailable. Refresh to try again.');return}
+  const now=new Date().toISOString().slice(0,10),start=addDays48(monday48(now),week60*7),end=addDays48(start,6)
+  const pretty=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})
+  const rail=div(root,'engRow')
+  el(rail,'h3','Maintenance calendar')
+  const go=n=>{week60=n;render()}
+  btn(rail,'This week',()=>go(0));btn(rail,'Previous',()=>go(week60-1)).disabled=week60<=0
+  btn(rail,'Next week',()=>go(week60+1)).disabled=week60>=12
+  el(root,'p',pretty(start)+' – '+pretty(end)+' · UTC. Forecasts follow recent utilisation and can move as aircraft fly.')
+  if(!moves||timers.error)el(root,'p','Some assignments or timers are unavailable. Refresh before scheduling.','summary42')
+  const days=div(root)
+  days.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px;margin:14px 0'
+  const dates=new Map()
+  for(let i=0;i<7;i++){
+   const day=addDays48(start,i),cell=div(days)
+   cell.style.cssText='padding:10px;min-width:0;overflow-wrap:anywhere;border:1px solid #9bb2c780;border-radius:10px;border-top:3px solid '+(day===now?'#cf1637':'#4381ac')
+   el(cell,'strong',day===now?'Today · '+pretty(day):pretty(day));dates.set(day,cell)
+  }
+  const card=(day,reg,label,action)=>{
+   const target=dates.get(day);if(!target)return
+   const b=btn(target,'',action)
+   b.style.cssText='display:block;width:100%;height:auto;white-space:normal;text-align:left;margin-top:8px;padding:9px'
+   el(b,'strong',reg);el(b,'div',label)
+  }
+  const scheduled=moves?.jobs||[],active=new Set(timers.active.map(t=>t.reg))
+  for(const t of timers.active){
+   const release=t.release_at.slice(0,10)
+   for(const day of dates.keys())if(day>=t.started.slice(0,10)&&day<=(release<now?now:release))
+    card(day,t.reg,t.problem||release<now?'Review release':day===release?'Release '+new Date(t.release_at).toISOString().slice(11,16):t.kind+' · '+t.station,()=>{open('Inspection · '+t.reg);showTimer46(t)})
+  }
+  const queue=policy?.queue||[],limits=new Map(queue.map(q=>[q.reg,q]))
+  const drafts=[],unplanned=[]
+  for(const p of plan.plans){
+   if(active.has(p.reg)||p.availability!=='AVAILABLE'||p.paused)continue
+   const due=['Due','Overdue'].includes(p.stage),q=limits.get(p.reg)
+   if(!due&&!scheduled.some(j=>j.reg===p.reg)&&p.forecast_days!=null&&p.forecast_days>=0&&p.forecast_days<92)
+    card(addDays48(now,p.forecast_days),p.reg,'Forecast · '+p.station,()=>planning42(p.reg))
+   if(week60!==0||!due||scheduled.some(j=>j.reg===p.reg))continue
+   const option=!p.local_base&&moves?.options?.filter(o=>o.reg===p.reg&&!o.blocked&&o.dep===p.station&&o.dep!==o.dest&&(!o.effective_from||o.effective_from<=addDays48(monday48(now),6))&&(!o.effective_to||o.effective_to>=now))
+    .sort((a,b)=>Number(!!b.number)-Number(!!a.number)||Number(b.preferred)-Number(a.preferred))[0]
+   if(option)drafts.push(option)
+   else unplanned.push({p,q})
+  }
+  for(const cell of dates.values())if(cell.children.length===1)el(cell,'div','—')
+  const flights=scheduled.filter(j=>j.planned&&monday48(j.planned)===start)
+  if(flights.length)el(root,'h3','Positioning this week')
+  for(const j of flights)row(root,[['Aircraft',j.reg,j.number],['Route',j.dep+' → '+j.dest,j.state]],()=>change('dispatch'),'Dispatch')
+  if(policy?.settings){
+   const enabled=policy.settings.enabled
+   const panel=div(root,'summary42')
+   el(panel,'strong','Automatic inspections · '+(enabled&&policy.master?'On':'Paused'))
+   el(panel,'p','Due aircraft at an eligible base only. One new start every five minutes at most. Keep 75% of each class available and at least one aircraft of each family. Manual starts remain available.')
+   if(policy.settings.last_issue)el(panel,'p',policy.settings.last_issue)
+   if(!policy.master)el(panel,'p','Engineering is disabled in Settings.')
+   if(policy.settings.last_tick)el(panel,'small','Last check · '+fmt(policy.settings.last_tick))
+   const toggle=btn(panel,enabled?'Pause automatic starts':'Enable automatic starts',async()=>{
+    if(!await crew53.ask(enabled?'Pause new starts? Existing inspections will continue.':'Enable automatic grounding for eligible due aircraft?')||!ctx50.valid()||!root.isConnected)return
+    toggle.disabled=true
+    try{
+     const r=await client.rpc('bmg_capacity60',{p_enabled:!enabled})
+     if(r.error)throw r.error
+     if(root.isConnected&&ctx50.valid())render()
+    }catch{el(panel,'p','Could not confirm the change. Refresh to check.');toggle.disabled=false}
+   })
+   toggle.disabled=!policy.master&&!enabled
+  }else el(root,'p','Automatic start controls unavailable. Check the Engineering update and refresh.','summary42')
+  if(week60===0&&!drafts.length&&!unplanned.length)el(root,'p','No unscheduled inspections due.');if(drafts.length){
+   el(root,'h3','Positioning drafts · this week')
+   el(root,'p','Review each suggested route before offering it to pilots.')
+   for(const o of drafts)row(root,[['Aircraft',o.reg,o.model],['Proposed route',o.dep+' → '+o.dest,o.number||'Empty ferry']],()=>schedule44(o.reg),'Review draft')
+  }
+  if(unplanned.length)el(root,'h3','Due now')
+  for(const {p,q} of unplanned)row(root,[['Aircraft',p.reg,p.station],['Inspection',p.stage,p.target?(p.unit==='hours'?hours(p.used)+' / '+hours(p.target):p.used+' / '+p.target+' cycles'):''],['Automatic start',q?.reason||(q&&policy.master&&policy.settings.enabled?'Eligible':'Manual review'),q?q.ready+' of '+q.total+' available · '+q.class_name:'']],()=>planning42(p.reg),'Review')
+ }
+
+
  function navigation45(){
   const section=Object.keys(subgroups).find(k=>Object.hasOwn(subgroups[k],page))||(page==='intelligence'?'overview':page);
   tabs.replaceChildren();secondary.replaceChildren();overview.replaceChildren();main.replaceChildren();
@@ -595,7 +688,7 @@ ctx50.startEngineering=function(client,jobsNow){
   const s=await snapshot45();if(!root.isConnected||!ctx50.valid())return;
   root.replaceChildren();
   const due=s.plan?due58(s.plan.plans):null;
-  const cards=div(overview,'cards45');
+  const cards=div(overview,'cards45');btn(overview,'Maintenance calendar',()=>change('calendar'));
   const totals=[['Serviceable',aircraft.filter(f=>f.availability==='AVAILABLE').length,'records'],
    ['Grounded',aircraft.filter(f=>['TECH_HOLD','AWAITING_RELEASE'].includes(f.availability)).length,'held'],
    ['Inspection due',due?.length,'scheduled'],
@@ -672,7 +765,7 @@ ctx50.startEngineering=function(client,jobsNow){
   if(badge){badge.hidden=false;badge.textContent=data.cases.length;badge.title=data.cases.length+' open engineering advisories'}
   navigation45();
   if(page==='mobile')return;
-  if(page==='settings')return config45();
+  if(page==='calendar')return calendar60();if(page==='settings')return config45();
   if(page==='overview')return home45(aircraft,activeJobs);
   if(page==='dispatch')return dispatch44();
   if(['intelligence','scheduled'].includes(page))return planning42();
