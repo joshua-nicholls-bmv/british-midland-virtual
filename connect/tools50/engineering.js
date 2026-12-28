@@ -264,6 +264,7 @@ ctx50.startEngineering=function(client,jobsNow){
   if(!root.isConnected||direct&&(requestId!==serial||!dialog.open))return;
   root.replaceChildren();
   const {plans,rules,bases,stats:s,workload:w}=displayPlan48(result,timers);
+  due58(plans);
   const due=p=>['Due','Overdue'].includes(p.stage),near=p=>p.stage==='Approaching';
   const upcoming=plans.filter(p=>!p.timer&&p.availability==='AVAILABLE'&&!p.paused&&p.forecast_days!=null&&p.forecast_days<=7);
   const heading=div(root,'engHead');
@@ -421,6 +422,16 @@ ctx50.startEngineering=function(client,jobsNow){
    el(body,'p','Advisory only. Approval lists this movement for all active pilots in ACARS. Claims open during the selected week on eligible service dates. It does not reserve the aircraft or start a flight. Dismissal records this decision and leaves the inspection due.')
   }catch(e){if(serial===id)notice.textContent=e.code==='PGRST202'?'Install the Engineering Movements SQL first.':'Could not check movements. Refresh and try again.'}
  }
+ function assignment58(j){
+     open(j.reg+' · '+j.number);el(body,'p',j.dep+' → '+j.dest+' · '+week48(j.planned)+' UTC · '+j.state);
+     el(body,'p',j.notes);
+     if(j.state==='Awaiting inspection')btn(body,'Review inspection',()=>{dialog.close();focus44=j.reg;change('scheduled')});
+     if(j.state==='Verify arrival')el(body,'p','Matching report received. Check the fleet location, eligibility and open support jobs before sign-off.');
+     if(j.state==='Review required')el(body,'p','Recheck location, availability, inspection status and schedule. Wait for any pending report before replacing this movement.');
+     if(!['In transit','Aircraft in use'].includes(j.state))btn(body,'Cancel movement',()=>{
+      open('Cancel '+j.number+'?');el(body,'p','This removes the assignment only. It leaves aircraft status and inspection counters unchanged.');btn(body,'Confirm cancellation',()=>save44('cancel',{id:j.id}))
+     })
+ }
  async function dispatch44(){
   const root=div(main,'plan42'),bar=div(root,'engHead');
   el(bar,'h2','Positioning assignments');
@@ -432,14 +443,7 @@ ctx50.startEngineering=function(client,jobsNow){
    if(!b.jobs.length)el(root,'p','No open assignments. Select Schedule inspection to plan a return.');
    for(const j of b.jobs){
     row(root,[['Movement',j.number,j.purpose==='SCHEDULED'?'Scheduled return':'Empty ferry'],['Aircraft',j.reg,j.dep+' → '+j.dest],['Planned week (UTC)',week48(j.planned),j.pilot_id||'Unassigned'],['Status',j.state,j.notes]],()=>{
-     open(j.reg+' · '+j.number);el(body,'p',j.dep+' → '+j.dest+' · '+week48(j.planned)+' UTC · '+j.state);
-     el(body,'p',j.notes);
-     if(j.state==='Awaiting inspection')btn(body,'Review inspection',()=>{dialog.close();focus44=j.reg;change('scheduled')});
-     if(j.state==='Verify arrival')el(body,'p','Matching report received. Check the fleet location, eligibility and open support jobs before sign-off.');
-     if(j.state==='Review required')el(body,'p','Recheck location, availability, inspection status and schedule. Wait for any pending report before replacing this movement.');
-     if(!['In transit','Aircraft in use'].includes(j.state))btn(body,'Cancel movement',()=>{
-      open('Cancel '+j.number+'?');el(body,'p','This removes the assignment only. It leaves aircraft status and inspection counters unchanged.');btn(body,'Confirm cancellation',()=>save44('cancel',{id:j.id}))
-     })
+     assignment58(j)
     },'Review')
    }
    const recent=el(root,'details');el(recent,'summary','Recent decisions · '+b.recent.length);
@@ -484,6 +488,11 @@ ctx50.startEngineering=function(client,jobsNow){
  function fleetUrl(f){return '/connect/manage/fleet/?aircraft='+encodeURIComponent(f.reg)}
  function grounded48(f){
   return f.lifecycle==='CURRENT'&&['TECH_HOLD','MAINTENANCE','AWAITING_RELEASE'].includes(f.availability)
+ }
+ function due58(plans){
+  const due=plans.filter(p=>p.availability==='AVAILABLE'&&['Due','Overdue'].includes(p.stage));
+  ctx50.badge('engineering',due.length);
+  return due
  }
  function displayPlan48(plan,timers){
   if(!plan)return plan;
@@ -585,10 +594,11 @@ ctx50.startEngineering=function(client,jobsNow){
   const root=div(main,'home45');root.textContent='Checking inspections and assignments…';
   const s=await snapshot45();if(!root.isConnected||!ctx50.valid())return;
   root.replaceChildren();
+  const due=s.plan?due58(s.plan.plans):null;
   const cards=div(overview,'cards45');
   const totals=[['Serviceable',aircraft.filter(f=>f.availability==='AVAILABLE').length,'records'],
    ['Grounded',aircraft.filter(f=>['TECH_HOLD','AWAITING_RELEASE'].includes(f.availability)).length,'held'],
-   ['Inspection due',s.plan?.plans.filter(p=>['Due','Overdue'].includes(p.stage)).length,'scheduled'],
+   ['Inspection due',due?.length,'scheduled'],
    ['In maintenance',aircraft.filter(f=>f.availability==='MAINTENANCE').length,'maintenance']];
   for(const [label,total,target] of totals){
    const b=btn(cards,'',()=>{if(target==='records'||target==='held'){filter=target==='records'?'available':'held';offset=0;search='';change('records');return}if(target==='scheduled')dueOnly45=true;change(target==='dispatch'&&activeJobs.length&&!s.moves?.jobs.length?'mobile':target)});
@@ -597,23 +607,48 @@ ctx50.startEngineering=function(client,jobsNow){
   if(!s.moves||!s.plan)el(root,'p','Some planning data is unavailable. Check Dispatch and refresh before scheduling.','summary42');
   const queue=aircraft.map(f=>next45(f,s)).filter(a=>a.rank<9).sort((a,b)=>a.rank-b.rank||(b.p?.percent_used||0)-(a.p?.percent_used||0)||a.f.reg.localeCompare(b.f.reg));
   const timers=new Map((s.timers?.active||[]).map(j=>[j.reg,j]));
+  const dueRegs=new Set(due?.map(p=>p.reg));
+  const alerts=queue.filter(a=>dueRegs.has(a.f.reg));
   const running=a=>timers.has(a.f.reg)&&!timers.get(a.f.reg).problem;
-  function group(title,items,progress){
-  const header=div(root,'split');el(header,'h3',title);el(header,'span',items.length,'engBadge');
+  function group(title,items,progress,alert=false){
+  const section=div(root,alert?'inspectionAlerts58':'section58');
+  if(alert){section.tabIndex=-1;section.setAttribute('role','region');section.setAttribute('aria-label',title)}
+  if(!items.length&&!progress&&alerts.length){section.remove();return}
+  const header=div(section,'split');el(header,'h3',title);el(header,'span',items.length,alert?'count51':'engBadge');
   if(!items.length){el(root,'p',progress?(s.timers.error||'No timed inspections underway.'):'No outstanding actions in the available records.','muted');return}
-  const list=div(root);
+  const list=div(section);
   function draw(limit){
    list.replaceChildren();
-   for(const a of items.slice(0,limit)){
+   for(let a of items.slice(0,limit)){
     const r=div(list,'task45');r.dataset.rank=a.rank;
     r.dataset.kind=progress?'timer':a.rank===0?'urgent':a.rank<=4?'due':'info';const ac=div(r);btn(ac,a.f.reg,()=>record(a.f),'reg45');el(ac,'span',(a.f.model||'Unassigned') );el(r,'span',a.f.station||'Unknown','station57');
-    const task=div(r);el(task,'strong',progress?a.headline.replace('Grounded - ',''):a.headline);el(task,'span',a.reason);const t=s.timers?.active.find(v=>v.reg===a.f.reg);if(t)clock51(task,t);action45(r,a)
+    const task=div(r);
+    if(alert){
+     const reason=a.p.stage==='Overdue'?'Inspection overdue':'Inspection due';
+     el(task,'strong',reason);
+     r.dataset.kind=a.p.stage==='Overdue'?'urgent':'due';
+     const job=a.job;
+     const inUse=job&&['Aircraft in use','In transit'].includes(job.state);
+     const details=job?[job.state,job.number,job.dep+' → '+job.dest].filter(Boolean).join(' · '):a.reason;
+     el(task,'span',details);
+     if(inUse)el(task,'span','Recheck after arrival at '+job.dest+'.');
+     else if(job&&a.reason&&a.reason!==job.number+' · '+job.dep+' → '+job.dest+' · '+job.state)el(task,'span',a.reason);
+     if(job&&a.label==='View assignment')a={...a,run:()=>assignment58(job),label:'View assignment'};
+    }else{el(task,'strong',progress?a.headline.replace('Grounded - ',''):a.headline);el(task,'span',a.reason)}
+    const t=s.timers?.active.find(v=>v.reg===a.f.reg);if(t)clock51(task,t);action45(r,a)
    }
    if(limit<items.length)btn(list,'Show all '+items.length+' aircraft',()=>draw(items.length))
   }
   draw(8)
   }
-  group('Requires attention',queue.filter(a=>!running(a)),false);
+  if(alerts.length){
+   group('Inspections due',alerts,false,true);
+   if(params.get('focus')==='due'){
+    params.delete('focus');const target=root.querySelector('.inspectionAlerts58');
+    target.scrollIntoView({block:'center'});target.focus({preventScroll:true})
+   }
+  }
+  group(alerts.length?'Other actions':'Requires attention',queue.filter(a=>!running(a)&&!dueRegs.has(a.f.reg)),false);
   group('Maintenance in progress',queue.filter(running),true);
   const footer=div(root,'engRow foot57');btn(footer,'Engineering insights',()=>change('intelligence'));
   el(footer,'span','Mobile engineering pilots online · '+(available??'—'),'online57')

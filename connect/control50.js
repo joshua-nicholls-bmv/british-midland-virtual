@@ -13,7 +13,7 @@ const control50=(()=>{
  }
  function create(host){
   const root=host.attachShadow({mode:'open'});
-  const css=node(root,'link');css.rel='stylesheet';css.href='/connect/control50.css?v=57';
+  const css=node(root,'link');css.rel='stylesheet';css.href='/connect/control50.css?v=58';
   const top=node(root,'div','','tools');
   const title=node(top,'div');node(title,'small','British Midland Group');const heading=node(title,'h1','Management');
   function button(to,label,action){const b=node(to,'button',label);b.type='button';b.onclick=action;return b}
@@ -30,9 +30,15 @@ const control50=(()=>{
   const buttons={},heads={},options={};
   for(const [label,keys] of groups){
    const id=keys[0];
-   heads[id]=button(rail,label,()=>{if(path!==id)show(id)});
+   heads[id]=button(rail,label,e=>{
+    if(id==='fleet'&&e.target.closest('.count51')){openDue();return}
+    if(path!==id)show(id)
+   });
    options[id]=new Option(label,id);chooser.add(options[id]);
-   for(const key of keys)buttons[key]=button(nav,pages[key],()=>{if(path!==key)show(key)})
+   for(const key of keys)buttons[key]=button(nav,pages[key],e=>{
+    if(key==='engineering'&&e.target.closest('.count51')){openDue();return}
+    if(path!==key)show(key)
+   })
   }
   chooser.onchange=()=>show(chooser.value);
   function sync52(key){
@@ -47,13 +53,28 @@ const control50=(()=>{
     if(name===key)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')
    }
   }
+  function openDue(){
+   const list=surface.querySelector('.inspectionAlerts58');
+   if(list){list.scrollIntoView({block:'center'});list.focus({preventScroll:true})}
+   else show('engineering?tab=overview&focus=due')
+  }
   function counts52(){
    for(const [label,keys] of groups){
     const id=keys[0],h=heads[id];
     h.querySelector('i')?.remove();
     const n=keys.map(k=>buttons[k].querySelector('i')?.textContent).find(Boolean);
     if(n)node(h,'i',n,'count51').setAttribute('aria-hidden','true');
-    options[id].textContent=label+(n?' ('+n+')':'')
+    if(id==='fleet'){
+     for(const b of [h,buttons.engineering]){
+      const chip=b.querySelector('i.count51');
+      if(chip){
+       chip.textContent=parseInt(n)+' due';
+       chip.removeAttribute('aria-hidden');
+       chip.title='Show aircraft due or overdue for inspection';
+      }
+     }
+    }
+    options[id].textContent=label+(n?' ('+parseInt(n)+(id==='fleet'?(parseInt(n)===1?' inspection due':' inspections due'):'')+')':'')
    }
   }
   function link53(){if(owner===current&&owner)history.replaceState(null,'','#manage/'+path)}
@@ -87,7 +108,7 @@ const control50=(()=>{
    waiting.role='status';reload.disabled=true;
    function deny(){if(valid()){surface.replaceChildren();node(surface,'p','Management access could not be confirmed. Refresh or sign in again.','notice');reload.disabled=false}}
    try{
-    const [lib,module,access]=await Promise.all([clientLibrary(),import('./tools50/'+key+'.js?v=57'),api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token).then(r=>r.json())]);
+    const [lib,module,access]=await Promise.all([clientLibrary(),import('./tools50/'+key+'.js?v=58'),api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token).then(r=>r.json())]);
     if(!valid())return;
     if(access[0]?.active!==true)return deny();
     const authKey='connect-control-'+crypto.randomUUID();

@@ -343,3 +343,10 @@ dialog.record57 :is(.report-data-grid,.pilot-detail-grid,.fr-metrics){grid-templ
  .workspace .content .home45 .task45>div:first-child{gap:8px}
  .workspace .content .engTabs button{min-height:44px}
 }
+
+.inspectionAlerts58{margin:12px 0 18px;border:1px solid var(--line);border-inline-start:4px solid #d22c42;background:var(--bg);padding:12px 16px;border-radius:10px;scroll-margin:80px}
+.content .home45 .inspectionAlerts58>.split{margin:0;gap:10px}
+.inspectionAlerts58 .count51{background:#b42038;color:white;font-weight:700}
+.workspace .content .inspectionAlerts58 .task45:last-child{border-bottom:0;padding-bottom:4px}
+.tabs .count51{white-space:nowrap}
+@container(max-width:760px){.inspectionAlerts58{padding:10px}.inspectionAlerts58 .engPrimary{width:100%}}
