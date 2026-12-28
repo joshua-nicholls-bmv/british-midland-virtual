@@ -5,7 +5,7 @@ const page=ctx50.local;
 const banner=create(page,'div','','hero');
 create(banner,'small','Operations control');
 create(banner,'h2','Welcome, '+(ctx50.firstName||ctx50.pilot));
-create(banner,'div','Today · UK time').id='dailyPeriod';
+create(banner,'div',new Intl.DateTimeFormat('en-GB',{dateStyle:'full',timeZone:'Europe/London'}).format(new Date())).id='dailyPeriod';
 function tiles(parent,items){
  const grid=create(parent,'div','','tiles');
  for(const [name,key,link,detail] of items){
@@ -14,7 +14,7 @@ function tiles(parent,items){
   if(detail)create(b,'div','').id=key+'Detail';
  }
 }
-tiles(page,[['Awaiting review','reviewCount','reviews'],['Grounded','grounded','engineering'],['Active pilots','activePilots','pilots'],['Reports today','dailyFlights','pireps']]);
+const more=create(page,'details','','panel insights57');create(more,'summary','Activity and flying insights');
 const feed=create(page,'div','','feeds');
 function queue(name,link){
  const box=create(feed,'section','','panel'),h=create(box,'div','','split');
@@ -22,9 +22,9 @@ function queue(name,link){
  return create(box,'div','Loading…')
 }
 const flagged=queue('Review queue','reviews'),recent=queue('Latest flights','pireps');
-create(page,'h3','Today’s activity');
-tiles(page,[['Pilots flown','dailyPilots','pilots'],['New applications','dailyRecruitment','applications'],['Technical changes','dailyTech','fleet',true],['All flight reports','totalFlights','pireps']]);
-const more=create(page,'details','','panel');create(more,'summary','Flying insights');
+create(more,'h3','Today’s activity');
+tiles(more,[['Pilots flown','dailyPilots','pilots'],['New applications','dailyRecruitment','applications'],['Technical changes','dailyTech','fleet',true],['All flight reports','totalFlights','pireps']]);
+
 tiles(more,[['Favourite route','favouriteRoute','pireps',true],['Busiest aircraft','busiestAircraft','fleet',true],['Most active pilot','mostActivePilot','pilots',true],['Average duration','averageFlightDuration','pireps',true]]);
 const duration=create(more,'p','Total block time · ');create(duration,'strong','…').id='flightHours';
 function formatFlightTime(m){return Math.floor(m/60)+'h '+Math.round(m%60)+'m'}
@@ -47,6 +47,7 @@ async function reports(box,review){
 more.ontoggle=async()=>{
  if(!more.open||more.dataset.loaded)return;more.dataset.loaded='1';
  loadFlyingInsights();
+ Promise.allSettled([reports(flagged,true),reports(recent,false),loadDailyActivity(),count('totalFlights','pireps'),count('activePilots','pilots',q=>q.eq('status','Active'))]);
  let total=0;
  for(let offset=0;ctx50.valid();offset+=500){
   const {data,error}=await supabaseClient.from('pireps').select('block_minutes').order('id').range(offset,offset+499);
@@ -59,15 +60,20 @@ more.ontoggle=async()=>{
 // Queue counts and operational feeds use the signed-in manager's existing permissions.
 const hub51=create(page,'section','','hub51');
 banner.after(hub51);
-tiles(hub51,[['Pending applications','pending51','applications'],['Online pilots','online51','pilots'],['Active flights','flights51','live-operations'],['Inspections due','due51','engineering?tab=scheduled']]);
+tiles(hub51,[['Applications','pending51','applications'],['Flight reviews','reviewCount','reviews'],['Grounded incl. maintenance','grounded','engineering'],['Inspections due','due51','engineering?tab=scheduled']])
+ tiles(more,[['Online pilots','online51','pilots'],['Active flights','flights51','live-operations'],['Active pilots','activePilots','pilots'],['Reports today','dailyFlights','pireps']]);
 const activity51=create(page,'div','','feeds');
-feed.after(activity51);
+hub51.after(activity51);more.append(feed);page.append(more);
 function box51(name){
  const panel=create(activity51,'section','','panel');
  create(panel,'h3',name);return create(panel,'div','Checking…')
 }
 const todo51=box51('Action required'),history51=box51('Recent management activity'),crew51=box51('Online crew'),air51=box51('Tracking now');
-function line51(box,title,detail,go){
+const live=create(activity51,'section','','panel live57');
+ create(live,'h3','Live airline activity');
+ live.append(air51.parentElement,crew51.parentElement);
+ activity51.append(history51.parentElement);
+ function line51(box,title,detail,go){
  const row=create(box,go?'button':'div','','line51');
  create(row,'strong',title);create(row,'span',detail);if(go)row.onclick=go;return row
 }
@@ -75,7 +81,7 @@ function total51(id,n,key){
  ctx50.byId(id).textContent=n??'—';if(key)ctx50.badge(key,n)
 }
 const rpc51=async(name,args)=>{const r=await supabaseClient.rpc(name,args);if(r.error)throw r.error;return r.data};
-async function refresh51(){if(!ctx50.valid())return;
+async function refresh51(counts){if(!ctx50.valid())return;
  const [apps,people,flights,plan,audit,awards,timers]=await Promise.allSettled([
  (async()=>{
  let cursor=null,n=0,seen=new Set();
@@ -96,9 +102,10 @@ async function refresh51(){if(!ctx50.valid())return;
  if(!ctx50.valid())return;
  const due=plan?.plans?.filter(p=>p.availability==='AVAILABLE'&&['Due','Overdue'].includes(p.stage)&&!timers?.active?.some(t=>t.reg===p.reg));
  ctx50.byId('online51').parentElement.onclick=()=>crew51.scrollIntoView({block:'center'});total51('pending51',apps,'applications');total51('online51',people?.length);total51('flights51',flights?.length);total51('due51',due?.length,'engineering');
+ await counts;if(!ctx50.valid())return;
  const review=ctx50.byId('reviewCount').textContent;ctx50.badge('reviews',Number(review));
  todo51.replaceChildren();
- for(const [name,n,key] of [['Applications',apps,'applications'],['Flight reviews',review,'reviews'],['Grounded aircraft',ctx50.byId('grounded').textContent,'engineering'],['Inspections due',due?.length,'engineering?tab=scheduled']]){
+ for(const [name,n,key] of [['Applications',apps,'applications'],['Flight reviews',review,'reviews'],['Grounded incl. maintenance',ctx50.byId('grounded').textContent,'engineering'],['Inspections due',due?.length,'engineering?tab=scheduled']]){
  if(String(n)!=='0')line51(todo51,name,n==null||n==='—'?'Check manually':String(n)+' →',()=>ctx50.show(key))
  }
  if(!todo51.children.length)todo51.textContent='No outstanding items.';
@@ -110,11 +117,6 @@ async function refresh51(){if(!ctx50.valid())return;
  air51.textContent=flights?.length?'':flights?'No active flights.':'Live data unavailable.';
  for(const f of flights||[])line51(air51,f.flight_number,f.departure+' → '+f.arrival,()=>ctx50.show('live-operations'))
 }
-await Promise.allSettled([reports(flagged,true),reports(recent,false),loadDailyActivity(),
- count('reviewCount','pireps',q=>q.eq('requires_review',true)),count('totalFlights','pireps'),
- count('activePilots','pilots',q=>q.eq('status','Active')),
- count('grounded','fleet',q=>q.eq('lifecycle_status','CURRENT').in('operational_status',['TECH_HOLD','MAINTENANCE','AWAITING_RELEASE']))]);
-
 function londonDayBounds(now = new Date()) {
     const dateKey = date => new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
     const today = dateKey(now);
@@ -134,8 +136,12 @@ async function dailyRows(table, columns, field, bounds) {
         if(data.length<500)return rows;
     }
 }
-refresh51().catch(()=>{todo51.textContent='Refresh to retry.'});
-ctx50.interval(async()=>{await Promise.allSettled([reports(flagged,true),reports(recent,false),count('reviewCount','pireps',q=>q.eq('requires_review',true)),count('grounded','fleet',q=>q.eq('lifecycle_status','CURRENT').in('operational_status',['TECH_HOLD','MAINTENANCE','AWAITING_RELEASE']))]);if(ctx50.valid())await refresh51()},180000);
+async function refreshDashboard(){
+  const counts=Promise.allSettled([count('reviewCount','pireps',q=>q.eq('requires_review',true)),count('grounded','fleet',q=>q.eq('lifecycle_status','CURRENT').in('operational_status',['TECH_HOLD','MAINTENANCE','AWAITING_RELEASE']))]);
+  if(more.open)Promise.allSettled([reports(flagged,true),reports(recent,false)]);
+  await refresh51(counts).catch(()=>{todo51.textContent='Refresh to retry.'})
+ }
+ refreshDashboard();ctx50.interval(refreshDashboard,180000);
 async function loadDailyActivity(){
     const bounds=londonDayBounds();
     ctx50.byId('dailyPeriod').textContent='Today · '+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',dateStyle:'full'}).format(new Date())+' · UK time';

@@ -13,22 +13,26 @@ const control50=(()=>{
  }
  function create(host){
   const root=host.attachShadow({mode:'open'});
-  const css=node(root,'link');css.rel='stylesheet';css.href='/connect/control50.css?v=53';
+  const css=node(root,'link');css.rel='stylesheet';css.href='/connect/control50.css?v=57';
   const top=node(root,'div','','tools');
   const title=node(top,'div');node(title,'small','British Midland Group');const heading=node(title,'h1','Management');
   function button(to,label,action){const b=node(to,'button',label);b.type='button';b.onclick=action;return b}
   button(top,'Company tools',()=>show('admin'));button(top,'Pilot TELEX',()=>{view('telex');if($('crewForm').hidden)$('crewKey').click()});
-  const reload=button(top,'Refresh data',()=>show(path));
-  const groups=[["Dashboard",["dashboard"]],["Fleet and Engineering",["fleet","engineering","dispatch"]],["Flight Operations",["live-operations","pireps","reviews"]],["Pilots",["pilots","applications","badges"]],["VATSIM Activity",["vaa"]]];
+  let refreshTarget;
+  const reload=button(top,'Refresh',()=>{
+   if(refreshTarget?.isConnected){if(!refreshTarget.disabled)refreshTarget.click();return}
+   show(path)
+  });
+  const groups=[["Dashboard",["dashboard"]],["Fleet and Engineering",["fleet","engineering"]],["Flight Operations",["live-operations","pireps","reviews"]],["Pilots",["pilots","applications","badges"]],["VATSIM Activity",["vaa"]]];
   const rail=node(root,'nav','','groups52 tabs');rail.setAttribute('aria-label','Management sections');
   const chooser=node(root,'select');chooser.setAttribute('aria-label','Management section');
   const nav=node(root,'nav','','children52 tabs');nav.setAttribute('aria-label','Management tools');
   const buttons={},heads={},options={};
   for(const [label,keys] of groups){
    const id=keys[0];
-   heads[id]=button(rail,label,()=>show(id));
+   heads[id]=button(rail,label,()=>{if(path!==id)show(id)});
    options[id]=new Option(label,id);chooser.add(options[id]);
-   for(const key of keys)buttons[key]=button(nav,pages[key],()=>show(key))
+   for(const key of keys)buttons[key]=button(nav,pages[key],()=>{if(path!==key)show(key)})
   }
   chooser.onchange=()=>show(chooser.value);
   function sync52(key){
@@ -62,7 +66,7 @@ const control50=(()=>{
    let key=url.pathname.split('/').filter(Boolean).pop()||'dashboard';
    if(!Object.hasOwn(pages,key))return;
    if(key==='dispatch'){key='engineering';url.searchParams.set('tab','dispatch')}
-   const tab=key==='engineering'&&url.searchParams.get('tab')==='dispatch'?'dispatch':key;
+   const tab=key;
    path=key+url.search;link53();
    sync52(parentPage[tab]||tab);
    if(host.getBoundingClientRect().top<0)host.scrollIntoView({block:'start'});
@@ -70,17 +74,20 @@ const control50=(()=>{
    const off=new AbortController(),timers=new Set(),cleanups=[];
    const valid=()=>ticket===id&&s===current&&s===owner;
    dispose=()=>{off.abort();for(const timer of timers)clearInterval(timer);for(const f of cleanups)f()};
-   reload.hidden=false;
+   refreshTarget=null;reload.hidden=false;
    heading.textContent=key==='dashboard'?'Management':pages[tab];
    for(const [name,b] of Object.entries(buttons)){
     if(name===(parentPage[tab]||tab))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')
    }
-   surface.replaceChildren();
+   const detail=['pilot','report','pirep'].includes(key);
+   const backdrop=detail?surface.querySelector(':scope > .module'):null;
+   if(backdrop)backdrop.inert=true;
+   else surface.replaceChildren();
    const waiting=node(surface,'p','Loading '+pages[tab].toLowerCase()+'…','loading');
    waiting.role='status';reload.disabled=true;
    function deny(){if(valid()){surface.replaceChildren();node(surface,'p','Management access could not be confirmed. Refresh or sign in again.','notice');reload.disabled=false}}
    try{
-    const [lib,module,access]=await Promise.all([clientLibrary(),import('./tools50/'+key+'.js?v=54'),api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token).then(r=>r.json())]);
+    const [lib,module,access]=await Promise.all([clientLibrary(),import('./tools50/'+key+'.js?v=57'),api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token).then(r=>r.json())]);
     if(!valid())return;
     if(access[0]?.active!==true)return deny();
     const authKey='connect-control-'+crypto.randomUUID();
@@ -88,12 +95,33 @@ const control50=(()=>{
      getItem:k=>valid()&&k===authKey?JSON.stringify(s.session49):null,setItem(){},removeItem(){}
     }},global:{fetch:(...args)=>valid()?fetch(...args):Promise.reject(Error('Management view closed'))}});
     cleanups.push(()=>{db.removeAllChannels();db.auth.stopAutoRefresh()});
-    surface.replaceChildren();
-    const panel=node(surface,'div','','module '+key);
+    waiting.remove();
+    let targetRoot=surface;
+    if(['pilot','report','pirep'].includes(key)){
+     const drawer=node(surface,'dialog','','record57');
+     drawer.setAttribute('aria-label',pages[key]);
+     const strip=node(drawer,'div','','drawerTop');
+     node(strip,'h2',pages[key]);
+     const back=()=>show(parentPage[key]);
+     button(strip,'Close',back);
+     drawer.oncancel=e=>{e.preventDefault();back()};
+     cleanups.push(()=>drawer.close());
+     drawer.showModal();targetRoot=drawer
+    }
+    const panel=node(targetRoot,'div','','module '+key);
     if(key==='live-operations'){const l=node(panel,'link');l.rel='stylesheet';l.href='/connect/leaflet.css'}
     const local=node(panel,'div','','content');
     // Keep the header associated with each cell when rows stack on tablets.
     const decorate=()=>{
+     for(const table of local.querySelectorAll('.vaa-table table')){
+      const columns=[...table.querySelectorAll('thead th')].map(h=>h.textContent.trim());
+      if(!columns.length)continue;
+      for(const row of table.querySelectorAll('tbody tr:not([data-vlabels])')){
+       if(row.cells.length!==columns.length)continue;
+       [...row.cells].forEach((cell,i)=>cell.dataset.label=columns[i]);
+       row.dataset.vlabels='1'
+      }
+     }
      for(const list of local.querySelectorAll('[class$="-table-wrap"]')){
       const headers=[...list.querySelector('[class$="-table-header"]')?.children||[]].map(c=>c.textContent.trim());
       if(!headers.length)continue;
@@ -103,7 +131,16 @@ const control50=(()=>{
       }
      }
     };
-    const observer=new MutationObserver(decorate);
+    const observer=new MutationObserver(changes=>{
+     // Ignore map tiles, clocks and unrelated updates. Label only refreshed tables.
+     for(const change of changes){
+      if(change.target.closest?.('#liveMap'))continue;
+      if(change.target.closest?.('[class$="-table-wrap"],.vaa-table')||
+         [...change.addedNodes].some(n=>n.nodeType===1&&(n.matches('[class$="-table-wrap"],.vaa-table')||n.querySelector('[class$="-table-wrap"],.vaa-table')))){
+       decorate();break
+      }
+     }
+    });
     observer.observe(local,{childList:true,subtree:true});cleanups.push(()=>observer.disconnect());
     const navigate=link=>{if(!valid())return;const u=new URL(link,location.origin);if(u.pathname==='/connect/manage/')return deny();if(u.origin===location.origin&&u.pathname.startsWith('/connect/manage/'))show(u.pathname+u.search)};
     local.addEventListener('click',e=>{
@@ -112,15 +149,25 @@ const control50=(()=>{
      if(a.pathname.startsWith('/pilot-hub/')){e.preventDefault();view('resources')}
     });
     const context={badge(key,n){if(!valid())return;const b=buttons[key];b.querySelector('i')?.remove();if(parseInt(n)>0){const chip=node(b,'i',String(n),'count51');chip.setAttribute('aria-hidden','true')}counts52()},db,local,valid,navigate,deny,signal:off.signal,query:url.search,
-     interval(fn,ms){if(!valid())return;const t=setInterval(()=>{if(valid()&&!host.hidden&&!document.hidden)fn()},ms);timers.add(t);return t},
+     interval(fn,ms){if(!valid())return;let running=false;const t=setInterval(async()=>{
+      if(running||!valid()||document.hidden||!host.getClientRects().length)return;
+      running=true;try{await fn()}catch(e){if(valid())console.warn('Management refresh failed',key)}finally{running=false}
+     },ms);timers.add(t);return t},
      dispose:f=>valid()?cleanups.push(f):f(),reload:()=>valid()&&show(path),
-     tab(t){if(!valid())return;path='engineering'+t;link53();const dispatch=t==='?tab=dispatch';sync52(dispatch?'dispatch':'engineering');heading.textContent=pages[dispatch?'dispatch':'engineering']},
+     tab(t){if(!valid())return;path='engineering'+t;link53();sync52('engineering');heading.textContent=pages.engineering},
      byId:id=>local.querySelector('#'+CSS.escape(id)),pilot:s.pilot,firstName:s.firstName,show:key=>valid()&&show(key)};
     reload.disabled=false;
     await module.mount(context);decorate();
-    if(valid())reload.hidden=[...local.querySelectorAll('button')].some(b=>/^refresh( |$)/i.test(b.textContent.trim())&&b.getClientRects().length);
+    if(valid()&&!detail){
+     refreshTarget=[...local.querySelectorAll('button')].find(b=>!b.closest('dialog')&&/^refresh( |$)/i.test(b.textContent.trim())&&(!b.closest('[hidden]')||b.id==='refresh'));
+     if(refreshTarget){
+      refreshTarget.hidden=true;
+      const update=()=>{if(valid())reload.disabled=refreshTarget.disabled};
+      const state=new MutationObserver(update);state.observe(refreshTarget,{attributes:true,attributeFilter:['disabled']});cleanups.push(()=>state.disconnect());update()
+     }
+    }
     if(valid()&&['pilot','pirep','report'].includes(key)){
-     const copy=button(local,'Copy record link',async()=>{try{await navigator.clipboard.writeText(location.href);copy.textContent='Link copied'}catch{copy.textContent='Copy the address from your browser'}});local.prepend(copy)
+     const copy=button(local,'Copy record link',async()=>{try{await navigator.clipboard.writeText(location.href);copy.textContent='Link copied'}catch{copy.textContent='Copy the address from your browser'}});targetRoot.querySelector('.drawerTop').insertBefore(copy,targetRoot.querySelector('.drawerTop button'))
     }
    }catch(e){if(valid()){surface.replaceChildren();node(surface,'p','Unable to load this page. Check your connection and select Refresh data.','notice');reload.disabled=false;console.error('Management tool',key,e.message)}}
   }

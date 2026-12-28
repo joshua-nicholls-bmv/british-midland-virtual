@@ -1,5 +1,5 @@
 export async function mount(ctx50){
-ctx50.local.innerHTML="<div id=\"authGate\" class=\"auth-gate\"><div class=\"auth-gate-inner\">\n<div class=\"auth-mark\">BM</div><span>OPERATIONS CONTROL</span>\n<small id=\"authMessage\">AUTHENTICATING MANAGEMENT SESSION</small>\n<a href=\"./\" class=\"gate-link\">Return to sign in</a>\n</div></div>\n<div id=\"dashboardApp\" class=\"app hidden\">\n<main class=\"main\">\n<div hidden><span id=\"managementName\"></span><span id=\"managerName\"></span><span id=\"managementRole\"></span><button id=\"signOutButton\"></button></div>\n<a class=\"mobile-back\" href=\"/connect/manage/dashboard/\">← Operations dashboard</a>\n<section class=\"welcome\"><div><span class=\"eyebrow\">AIRCRAFT SERVICEABILITY</span><h2>Fleet Control</h2><p>Review the fleet, record technical holds and authorise return to service.</p></div><button id=\"refreshButton\" class=\"fleet-button\">REFRESH FLEET</button></section>\n<div id=\"pageMessage\" role=\"status\" aria-live=\"polite\"></div>\n<section class=\"stats-grid\" aria-label=\"Current fleet summary\">\n<article class=\"stat-card\"><span class=\"stat-label\">CURRENT AIRCRAFT</span><strong id=\"currentCount\">—</strong><small>In-service fleet</small></article>\n<article class=\"stat-card\"><span class=\"stat-label\">AVAILABLE</span><strong id=\"availableCount\">—</strong><small>In service</small></article>\n<article class=\"stat-card attention\"><span class=\"stat-label\">TECH HOLD / AWAITING RELEASE</span><strong id=\"holdCount\">—</strong><small>Awaiting technical release</small></article>\n<article class=\"stat-card\"><span class=\"stat-label\">OTHER UNAVAILABLE</span><strong id=\"otherCount\">—</strong><small>Other fleet statuses</small></article>\n</section>\n<section class=\"panel\">\n<div class=\"panel-header\"><div><span class=\"panel-kicker\">BRITISH MIDLAND ENGINEERING</span><h3>Aircraft register</h3></div><span id=\"updatedAt\" class=\"panel-note\">NOT YET LOADED</span></div>\n<div class=\"fleet-filters\">\n<label>Search aircraft<input id=\"searchInput\" type=\"search\" placeholder=\"Registration, type, name or location\"></label>\n<label>Lifecycle<select id=\"lifecycleFilter\"><option value=\"CURRENT\">Current fleet</option><option value=\"\">All aircraft</option><option value=\"PLANNED\">Planned</option><option value=\"RETIRED\">Retired</option></select></label>\n<label>Operational status<select id=\"statusFilter\"><option value=\"\">All statuses</option><option value=\"AVAILABLE\">Available</option><option value=\"TECH_HOLD\">Tech hold</option><option value=\"AWAITING_RELEASE\">Awaiting release</option><option value=\"MAINTENANCE\">Maintenance</option><option value=\"NOT_IN_SERVICE\">Not in service</option></select></label>\n</div>\n<p id=\"resultCount\" class=\"result-count\" aria-live=\"polite\"></p>\n<div id=\"fleetList\" class=\"fleet-list\" aria-busy=\"true\"><p class=\"empty-state\">Loading fleet…</p></div>\n</section>\n</main>\n</div>\n<dialog id=\"actionDialog\" aria-labelledby=\"actionTitle\">\n<form id=\"actionForm\">\n<span class=\"eyebrow\">TECHNICAL OPERATIONS</span><h2 id=\"actionTitle\"></h2><p id=\"actionAircraft\"></p>\n<fieldset id=\"holdFields\"><legend>Technical hold details</legend>\n<label>Location (IATA or ICAO)<input id=\"holdLocation\" maxlength=\"4\" pattern=\"[A-Za-z]{3,4}\" autocomplete=\"off\" required=\"\"></label>\n<label>Reason<textarea id=\"holdReason\" rows=\"4\" maxlength=\"2000\" required=\"\"></textarea></label>\n<label>Associated PIREP ID (optional)<input id=\"holdPirep\" type=\"text\" maxlength=\"36\" autocomplete=\"off\" spellcheck=\"false\" aria-describedby=\"pirepHint\"></label>\n<small id=\"pirepHint\">Paste the full PIREP ID from its page URL (the value after id=), or leave blank.</small>\n</fieldset>\n<p id=\"releaseNote\" hidden=\"\">Confirm that the required checks are complete and this aircraft may return to service. Its current location will be retained.</p>\n<p id=\"actorNote\" class=\"muted\"></p><p id=\"actionError\" role=\"alert\"></p>\n<div class=\"dialog-actions\"><button type=\"button\" id=\"cancelAction\" class=\"fleet-button\">CANCEL</button><button type=\"submit\" id=\"confirmAction\" class=\"fleet-button primary\"></button></div>\n</form>\n</dialog>\n<dialog id=\"historyDialog\" aria-labelledby=\"historyTitle\"><h2 id=\"historyTitle\">Technical hold history</h2><div id=\"historyContent\"></div><div class=\"dialog-actions\"><button id=\"closeHistory\" class=\"fleet-button\">CLOSE</button></div></dialog>";
+ctx50.local.innerHTML="<div id=\"authGate\" class=\"auth-gate\"><div class=\"auth-gate-inner\">\n<div class=\"auth-mark\">BM</div><span>OPERATIONS CONTROL</span>\n<small id=\"authMessage\">AUTHENTICATING MANAGEMENT SESSION</small>\n<a href=\"./\" class=\"gate-link\">Return to sign in</a>\n</div></div>\n<div id=\"dashboardApp\" class=\"app hidden\">\n<main class=\"main\">\n<div hidden><span id=\"managementName\"></span><span id=\"managerName\"></span><span id=\"managementRole\"></span><button id=\"signOutButton\"></button></div>\n<a class=\"mobile-back\" href=\"/connect/manage/dashboard/\">← Operations dashboard</a>\n<section class=\"welcome\"><div><span class=\"eyebrow\">AIRCRAFT SERVICEABILITY</span><h2>Fleet Control</h2><p>Review the fleet, record technical holds and authorise return to service.</p></div><button id=\"refreshButton\" class=\"fleet-button\">REFRESH FLEET</button></section>\n<div id=\"pageMessage\" role=\"status\" aria-live=\"polite\"></div>\n<section class=\"stats-grid\" aria-label=\"Current fleet summary\">\n<article class=\"stat-card\"><span class=\"stat-label\">CURRENT AIRCRAFT</span><strong id=\"currentCount\">—</strong><small>In-service fleet</small></article>\n<article class=\"stat-card\"><span class=\"stat-label\">AVAILABLE</span><strong id=\"availableCount\">—</strong><small>In service</small></article>\n<article class=\"stat-card attention\"><span class=\"stat-label\">TECH HOLD / AWAITING RELEASE</span><strong id=\"holdCount\">—</strong><small>Awaiting technical release</small></article>\n<article class=\"stat-card\"><span class=\"stat-label\">OTHER UNAVAILABLE</span><strong id=\"otherCount\">—</strong><small>Other fleet statuses</small></article>\n</section>\n<section class=\"panel\">\n<div class=\"panel-header\"><div><span class=\"panel-kicker\">BRITISH MIDLAND ENGINEERING</span><h3>Aircraft register</h3></div><span id=\"updatedAt\" class=\"panel-note\">NOT YET LOADED</span></div>\n<div class=\"fleet-filters\">\n<label>Search aircraft<input id=\"searchInput\" type=\"search\" placeholder=\"Reg, name or airport\"></label>\n<label>Lifecycle<select id=\"lifecycleFilter\"><option value=\"CURRENT\">Current fleet</option><option value=\"\">All aircraft</option><option value=\"PLANNED\">Planned</option><option value=\"RETIRED\">Retired</option></select></label>\n<label>Operational status<select id=\"statusFilter\"><option value=\"\">All statuses</option><option value=\"AVAILABLE\">Available</option><option value=\"TECH_HOLD\">Tech hold</option><option value=\"AWAITING_RELEASE\">Awaiting release</option><option value=\"MAINTENANCE\">Maintenance</option><option value=\"NOT_IN_SERVICE\">Not in service</option></select></label>\n</div>\n<p id=\"resultCount\" class=\"result-count\" aria-live=\"polite\"></p>\n<div id=\"fleetList\" class=\"fleet-list\" aria-busy=\"true\"><p class=\"empty-state\">Loading fleet…</p></div>\n</section>\n</main>\n</div>\n<dialog id=\"actionDialog\" aria-labelledby=\"actionTitle\">\n<form id=\"actionForm\">\n<span class=\"eyebrow\">TECHNICAL OPERATIONS</span><h2 id=\"actionTitle\"></h2><p id=\"actionAircraft\"></p>\n<fieldset id=\"holdFields\"><legend>Technical hold details</legend>\n<label>Location (IATA or ICAO)<input id=\"holdLocation\" maxlength=\"4\" pattern=\"[A-Za-z]{3,4}\" autocomplete=\"off\" required=\"\"></label>\n<label>Reason<textarea id=\"holdReason\" rows=\"4\" maxlength=\"2000\" required=\"\"></textarea></label>\n<label>Associated PIREP ID (optional)<input id=\"holdPirep\" type=\"text\" maxlength=\"36\" autocomplete=\"off\" spellcheck=\"false\" aria-describedby=\"pirepHint\"></label>\n<small id=\"pirepHint\">Paste the full PIREP ID from its page URL (the value after id=), or leave blank.</small>\n</fieldset>\n<p id=\"releaseNote\" hidden=\"\">Confirm that the required checks are complete and this aircraft may return to service. Its current location will be retained.</p>\n<p id=\"actorNote\" class=\"muted\"></p><p id=\"actionError\" role=\"alert\"></p>\n<div class=\"dialog-actions\"><button type=\"button\" id=\"cancelAction\" class=\"fleet-button\">CANCEL</button><button type=\"submit\" id=\"confirmAction\" class=\"fleet-button primary\"></button></div>\n</form>\n</dialog>\n<dialog id=\"historyDialog\" aria-labelledby=\"historyTitle\"><h2 id=\"historyTitle\">Technical hold history</h2><div id=\"historyContent\"></div><div class=\"dialog-actions\"><button id=\"closeHistory\" class=\"fleet-button\">CLOSE</button></div></dialog>";
 // BMV Phase 1: manual technical operations using the existing Supabase RPCs.
 // Database authorisation is required; browser checks are only a UX gate.
 (() => {
@@ -7,7 +7,7 @@ ctx50.local.innerHTML="<div id=\"authGate\" class=\"auth-gate\"><div class=\"aut
     const client = ctx50.db;
     const $ = id => ctx50.byId(id);
     const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const label = value => String(value || 'Unknown').replaceAll('_', ' ');
+    const label = value => ({TECH_OPS:'British Midland Engineering',BEATING_HEART:'Beating Heart',FOUNDRY:'Foundry',PIONEER:'Pioneer',EUROPEAN_CARGO:'European Cargo',TECH_HOLD:'Technical hold',AWAITING_RELEASE:'Awaiting release',AVAILABLE:'Available',MAINTENANCE:'Maintenance',CURRENT:'Current',PLANNED:'Planned',RETIRED:'Retired'})[value]||String(value || 'Unknown').replaceAll('_',' ');
     const date = value => value && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString('en-GB', {timeZone:'UTC'}) + ' UTC' : '—';
     const canHold = row => row.lifecycle_status === 'CURRENT' && row.operational_status === 'AVAILABLE';
     const canRelease = row => row.lifecycle_status === 'CURRENT' && ['TECH_HOLD','AWAITING_RELEASE'].includes(row.operational_status);
@@ -43,6 +43,25 @@ ctx50.local.innerHTML="<div id=\"authGate\" class=\"auth-gate\"><div class=\"aut
         if(!has41)a.title='Advisory status unavailable';
         return a.outerHTML
     }
+    const filters=$('searchInput').closest('.fleet-filters');
+    function filter57(title){
+      const label=document.createElement('label'),select=document.createElement('select');
+      label.append(title,select);filters.append(label);
+      select.onchange=()=>render();return select
+    }
+    const operation=filter57('Operation'),type=filter57('Aircraft type');
+    function options57(select,field,all){
+      const value=select.value;select.replaceChildren(new Option(all,''));
+      for(const s of [...new Set(fleet.map(r=>r[field]).filter(Boolean))].sort())select.add(new Option(label(s),s));
+      if([...select.options].some(o=>o.value===value))select.value=value
+    }
+    const drawer=document.createElement('dialog');drawer.className='record57';
+    drawer.setAttribute('aria-label','Aircraft record');
+    ctx50.local.append(drawer);
+    const close=document.createElement('button');close.type='button';close.textContent='Close';close.onclick=()=>drawer.close();
+    const detail=document.createElement('div');
+    drawer.append(close,detail);
+    const openRecord=row=>{detail.innerHTML=card57(row);drawer.showModal();drawer.scrollTop=0};
     function render() {
         const current = fleet.filter(r => r.lifecycle_status === 'CURRENT');
         $('currentCount').textContent = current.length;
@@ -51,19 +70,39 @@ ctx50.local.innerHTML="<div id=\"authGate\" class=\"auth-gate\"><div class=\"aut
         $('otherCount').textContent = current.filter(r => !canHold(r) && !canRelease(r)).length;
         const search = $('searchInput').value.trim().toLowerCase();
         const rows = fleet.filter(r => (!$('lifecycleFilter').value || r.lifecycle_status === $('lifecycleFilter').value)
+            && (!operation.value||operation.value===r.fleet_class)&&(!type.value||type.value===r.aircraft_type)
             && (!$('statusFilter').value || r.operational_status === $('statusFilter').value)
             && [r.registration,r.aircraft_type,r.aircraft_name,r.current_location,r.fleet_class].some(v => String(v || '').toLowerCase().includes(search)));
         $('resultCount').textContent = `${rows.length} aircraft shown · ${fleet.length} in register`;
-        $('fleetList').innerHTML = rows.length ? rows.map(row => `<article class="aircraft-card ${canRelease(row) ? 'on-hold' : ''}">
+        const list=$('fleetList');list.classList.add('register57');
+        list.replaceChildren();
+        if(!rows.length){list.innerHTML='<p class="empty-state">No aircraft match these filters.</p>';return}
+        const columns=['Registration','Aircraft','Operation','Station','Status'];
+        const header=document.createElement('div');header.className='columns57';
+        for(const name of columns){const el=document.createElement('span');el.textContent=name;header.append(el)}
+        list.append(header);
+        const fragment=document.createDocumentFragment();
+        for(const row of rows){
+          const b=document.createElement('button');b.type='button';b.className='columns57';b.dataset.reg=row.registration;b.dataset.action='record';
+          const count=defects41.filter(d=>d.reg===row.registration).length;
+          const values=[row.registration,row.aircraft_type||'Unassigned',label(row.fleet_class),row.current_location||'—',label(row.lifecycle_status==='CURRENT'?row.operational_status:row.lifecycle_status)];
+          values.forEach((v,i)=>{
+            const cell=document.createElement('span');cell.textContent=v;cell.dataset.column=columns[i];b.append(cell);
+            if(i===1&&row.aircraft_name){const sub=document.createElement('span');sub.className='muted';sub.textContent=row.aircraft_name;cell.append(sub)}
+            if(i===4){cell.className='status57';cell.dataset.status=row.lifecycle_status==='CURRENT'?row.operational_status:row.lifecycle_status;if(count)cell.append(' · '+count+' open')}
+          });
+          fragment.append(b)
+        }
+        list.append(fragment)
+    }
+    function card57(row){return `<article class="aircraft-card ${canRelease(row) ? 'on-hold' : ''}">
             <div class="aircraft-top"><div><h4>${escape(row.registration)} · ${escape(row.aircraft_type)}</h4><p>${escape(row.aircraft_name || 'Unnamed aircraft')}</p><p class="muted">${escape(label(row.fleet_class))} · Location: <strong>${escape(row.current_location || 'Not recorded')}</strong></p></div>
             <div class="badges">${badge(row.lifecycle_status)}${badge(row.operational_status)}</div></div>
             ${row.tech_hold_reason || canRelease(row) ? `<div class="tech-details"><p class="reason">${escape(row.tech_hold_reason || 'No technical hold reason recorded.')}</p><p>Placed: ${escape(date(row.tech_hold_at))} · By: ${escape(row.tech_hold_by || 'Not recorded')}</p><p>${pirepLink(row.tech_hold_pirep_id)}</p></div>` : ''}
             ${row.returned_to_service_at ? `<p class="muted">Last released: ${escape(date(row.returned_to_service_at))} · ${escape(row.returned_to_service_by || 'Not recorded')}</p>` : ''}
-            <div class="aircraft-actions">${engineeringLink(row.registration)}${canHold(row) ? `<button class="fleet-button danger" data-action="hold" data-reg="${escape(row.registration)}">PLACE ON TECH HOLD</button>` : ''}
-            ${canRelease(row) ? `<button class="fleet-button primary" data-action="release" data-reg="${escape(row.registration)}">RETURN TO SERVICE</button>` : ''}
-            <button class="fleet-button" data-action="history" data-reg="${escape(row.registration)}">HOLD HISTORY</button></div></article>`).join('')
-            : '<p class="empty-state">No aircraft match these filters.</p>';
-    }
+            <div class="aircraft-actions">${engineeringLink(row.registration)}${canHold(row) ? `<button class="fleet-button danger" data-action="hold" data-reg="${escape(row.registration)}">Place on technical hold</button>` : ''}
+            ${canRelease(row) ? `<button class="fleet-button primary" data-action="release" data-reg="${escape(row.registration)}">Return to service</button>` : ''}
+            <button class="fleet-button" data-action="history" data-reg="${escape(row.registration)}">Hold history</button></div></article>`}
     async function loadFleet() {
         if (loading) return false;
         loading = true;
@@ -79,7 +118,7 @@ ctx50.local.innerHTML="<div id=\"authGate\" class=\"auth-gate\"><div class=\"aut
                 rows.push(...(data || []));
                 if (!data || data.length < 500) break;
             }
-            fleet = rows;
+            fleet = rows;options57(operation,'fleet_class','All operations');options57(type,'aircraft_type','All types');
             has41=false;defects41=[];
             const indicator=$('incidentCount41');
             if(indicator)indicator.hidden=true;
@@ -90,7 +129,7 @@ ctx50.local.innerHTML="<div id=\"authGate\" class=\"auth-gate\"><div class=\"aut
                 render()
             }).catch(()=>{});
             const reg=new URLSearchParams(ctx50.query).get('aircraft');
-            if(reg&&!loadFleet.opened){loadFleet.opened=true;$('searchInput').value=reg;$('lifecycleFilter').value='';requestAnimationFrame(()=>$('searchInput').scrollIntoView({block:'center'}))}
+            if(reg&&!loadFleet.opened){loadFleet.opened=true;$('searchInput').value=reg;$('lifecycleFilter').value='';const match=rows.find(r=>r.registration===reg);if(match)openRecord(match)}
 
             render();
             $('updatedAt').textContent = `UPDATED ${date(new Date().toISOString())}`;
@@ -183,11 +222,13 @@ ctx50.local.innerHTML="<div id=\"authGate\" class=\"auth-gate\"><div class=\"aut
             if (request === historyRequest) $('historyContent').textContent = `History unavailable. ${error.message || 'Try again.'}`;
         }
     }
-    $('fleetList').addEventListener('click',event => {
+    ctx50.local.addEventListener('click',event => {
         const button = event.target.closest('button[data-action]');
         if (!button || busy || loading) return;
         const row = fleet.find(r => r.registration === button.dataset.reg);
         if (!row) return;
+        if(button.dataset.action==='record'){openRecord(row);return}
+        if(drawer.open)drawer.close();
         if (button.dataset.action === 'history') history(row);
         else openAction(button.dataset.action,row);
     });
