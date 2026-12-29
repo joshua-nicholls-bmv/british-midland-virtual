@@ -510,6 +510,14 @@ ctx50.startEngineering=function(client,jobsNow){
   el(body,'h3',w.stage+' · '+w.station)
   el(body,'p',w.reason)
   el(body,'p',w.detail)
+  const trail=el(body,'ol','')
+  for(const [at,label] of [[w.opened,'Hold opened'],[w.started,'Repair started'],[w.finished,'Released']])if(at)el(trail,'li',fmt(at)+' · '+label)
+  client.rpc('bmg_pilot_engineering66',{p_reg:w.reg}).then(({data})=>{
+   const events=data?.records?.find(x=>x.hold===w.hold)?.events
+   if(!events?.length||!trail.isConnected||!ctx50.valid())return
+   trail.replaceChildren()
+   for(const [at,label] of [[w.opened,'Hold opened'],...(w.started&&!events.some(x=>x[1]==='Under repair')?[[w.started,'Repair started']]:[]),...events,...(w.finished&&!events.some(x=>x[1]==='Completed')?[[w.finished,'Released']]:[])].sort((a,b)=>Date.parse(a[0])-Date.parse(b[0])))el(trail,'li',fmt(at)+' · '+label)
+  }).catch(()=>{})
   metrics(body,[['Work',w.category],['Repair time',hours(w.minutes)],['Parts delay',hours(w.parts)],['Estimated cost',w.price?'£'+Number(w.price).toFixed(2):'Pending']])
   if(w.support)el(body,'p','Support · '+w.support+' · '+(w.job_status||'Onsite')+(w.return_status?' · Recovery to '+w.return_to+' · '+w.return_status:''))
   if(w.due)el(body,'p','Estimated completion · '+fmt(w.due))
@@ -558,8 +566,8 @@ ctx50.startEngineering=function(client,jobsNow){
    button.style.cssText='white-space:normal;height:auto;padding:10px 12px;'+(stage===queue64?'background:#154977;color:white':'')
   }
   const list=div(root)
-  for(const w of b.orders.filter(w=>queue64==='All'||queue64===w.stage).sort((a,b)=>Number(!!a.finished)-Number(!!b.finished))){
-   row(list,[['Aircraft',w.reg,w.station+' · WO-'+w.hold],['Work package',w.category,w.stage],['Progress',w.detail,w.finished?fmt(w.finished):w.due?'Due '+fmt(w.due):w.support||fmt(w.opened)]],()=>workDetails64(w),'Review')
+  for(const w of b.orders.filter(w=>queue64==='All'||queue64===w.stage).sort((a,b)=>Number(!!a.finished)-Number(!!b.finished)||(a.finished?Date.parse(b.finished)-Date.parse(a.finished):Date.parse(a.opened)-Date.parse(b.opened)))){
+   row(list,[['Aircraft',w.reg,w.station+' · WO-'+w.hold],['Work package',w.category,w.stage],['Progress',(!w.finished&&w.stage==='Awaiting dispatch'?'Waiting '+Math.max(0,Math.floor((Date.now()-Date.parse(w.opened))/3600000))+'h · ':'')+w.detail,w.finished?fmt(w.finished):w.due?'Due '+fmt(w.due):w.support||fmt(w.opened)]],()=>workDetails64(w),'Review')
   }
   if(!list.children.length)el(list,'p','No work orders in this queue.')
   if(b.limits.length)el(root,'h3','Deferred defects · simulation')
