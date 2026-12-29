@@ -16,12 +16,14 @@
       "Pilot guide"
     ],
     "content": [
+      "All active British Midland Virtual pilots can claim ferry flights, mobile callouts and mobile returns. You can choose a job directly in ACARS without joining a separate Engineering roster.",
+      "Flying the Citation CJ4? <a href=\"https://flightsim.to/addon/123779/british-midland-virtual-cj4-engineering-fleet-pack\">Download the British Midland Engineering CJ4 fleet pack from Flightsim.to</a> for G-BMTA, G-BMTB and G-BMTC. You can also find it in the <a href=\"/pilot-hub/liveries/\">Pilot Portal livery library</a>.",
       "<strong>1. Find a job in My Flight</strong>",
       "In ACARS, open <strong>My Flight</strong>. Set <strong>Operation</strong> to <strong>British Midland</strong> and <strong>Flight purpose</strong> to <strong>British Midland Engineering</strong>. When jobs are available, you can also use the Engineering shortcut on <strong>My Flight</strong>. Choose a job to read Karlos’s briefing before you commit.",
       "In <strong>ACARS V1.15.13</strong>, Karlos lists ferry flights, mobile callouts and crew returns in one dropdown. If the list is empty, select <strong>Refresh jobs</strong>.",
       "<a href=\"/assets/images/engineering/acars-mobile.png\" target=\"_blank\" rel=\"noopener\"><img class=\"news-inline-image\" loading=\"lazy\" width=\"1896\" height=\"999\" src=\"/assets/images/engineering/acars-mobile.png\" alt=\"ACARS My Flight screen showing Karlos’s Mobile job from EBOS to EGSS in G-BMTB, with Claim and prepare flight below the briefing.\">Open the ACARS screenshot at full size</a>",
       "<strong>2. Check which aircraft you’re flying</strong>",
-      "<strong>Mobile</strong> — Take the engineers and their kit to a grounded aircraft. In the screenshot, the job reads <strong>Mobile · EBOS → EGSS · G-BMTB</strong>. Fly G-BMTB from Ostend to London Stansted. G-BMEC stays on the ground at Stansted. Mobile jobs require crew authorisation.",
+      "<strong>Mobile</strong> — Take the engineers and their kit to a grounded aircraft. In the screenshot, the job reads <strong>Mobile · EBOS → EGSS · G-BMTB</strong>. Fly G-BMTB from Ostend to London Stansted. G-BMEC stays on the ground at Stansted.",
       "<strong>Mobile return</strong> — Bring the team and support aircraft back after the work is complete. Look for a separate return assignment and check the route before planning.",
       "<strong>Ferry</strong> — Take the aircraft named in the job to its inspection base. Check whether you’re operating a scheduled service or an empty positioning flight. You can review a future job, but you’ll need to wait until its opening date in UTC to claim it.",
       "<strong>3. Claim the job and prepare your flight</strong>",
