@@ -108,7 +108,7 @@ const control50=(()=>{
    waiting.role='status';reload.disabled=true;
    function deny(){if(valid()){surface.replaceChildren();node(surface,'p','Management access could not be confirmed. Refresh or sign in again.','notice');reload.disabled=false}}
    try{
-    const [lib,module,access]=await Promise.all([clientLibrary(),import('./tools50/'+key+'.js?v=60'),api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token).then(r=>r.json())]);
+    const [lib,module,access]=await Promise.all([clientLibrary(),import('./tools50/'+key+'.js?v=64'),api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token).then(r=>r.json())]);
     if(!valid())return;
     if(access[0]?.active!==true)return deny();
     const authKey='connect-control-'+crypto.randomUUID();
