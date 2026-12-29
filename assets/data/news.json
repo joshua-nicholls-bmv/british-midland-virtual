@@ -1,9 +1,43 @@
 [
   {
+    "id": 40,
+    "published": "2026-12-29",
+    "author": "British Midland Engineering",
+    "featured": true,
+    "title": "Flying for British Midland Engineering",
+    "category": "Operations",
+    "image": "/assets/images/home/aircraft-terminal-960.webp",
+    "summary": "Which aircraft should you fly when one is grounded away from base? Karlos explains ferry flights, mobile callouts and how to report a fault in ACARS.",
+    "tags": [
+      "Engineering",
+      "ACARS",
+      "Ferry flights",
+      "Mobile Engineering",
+      "Pilot guide"
+    ],
+    "content": [
+      "Imagine an A320 at Alicante with a hydraulic fault. Birmingham wants it back, but the aircraft is grounded. Which registration goes into SimBrief? For a mobile callout, it’s the support aircraft. The A320 stays on stand while you fly the engineers and their equipment out to meet it.",
+      "<strong>Finding your next job</strong>",
+      "Open <strong>My Flight</strong> in ACARS and select <strong>British Midland Engineering</strong> under <strong>Flight purpose</strong>. Choose an assignment and check the route, registration and instructions. Karlos will brief you on the job. If the list is empty, use <strong>Refresh jobs</strong> to check for new work.",
+      "<strong>Ferry</strong> means you’re taking a serviceable aircraft to an engineering base for inspection. Some returns use a scheduled service, while others are empty positioning flights. Check the planned week and opening date in UTC. If the job hasn’t opened yet, you can review it and come back later.",
+      "<strong>Mobile</strong> means you’re flying the support aircraft to a stranded aircraft. These jobs are available to authorised mobile crews. A <strong>mobile return</strong> brings the team and its kit back to base after the repair. Always check which registration Karlos has assigned you.",
+      "<strong>From claiming the job to parking on stand</strong>",
+      "Claim the assignment when you’re ready to fly. If it’s already yours, choose the resume option. ACARS prepares the flight details. Check the registration, flight number, callsign and both airports before generating your SimBrief plan. For an empty ferry, check the payload too.",
+      "Import your plan, read the dispatch briefing and start tracking in ACARS. After parking, end the flight and submit your report. Engineering uses the pilot, registration, flight number, route and timings to match a mobile crew’s arrival. If the report is awaiting review, the job may stay open until it clears.",
+      "<strong>Why some holds don’t produce a flight</strong>",
+      "A technical hold opens a work order. Birmingham (EGBB) and Edinburgh (EGPH) cover all fleet classes. East Midlands (EGNX) supports Foundry and European Cargo, while Wolverhampton Halfpenny Green (EGBO) handles Midland Aero Club aircraft.",
+      "When a suitable team is already on site, the work can take place there. With automatic dispatch enabled, a remote aircraft can receive a mobile callout from the nearest available support aircraft within range. If none is available, the job waits for cover.",
+      "Repairs take time, and parts delays can extend the estimate. Some work orders also need a manager’s sign-off. <strong>Wait for the fleet register to show the aircraft as available</strong> before planning another flight in it.",
+      "<strong>Spotted a fault during your flight?</strong>",
+      "Open <strong>Remarks &amp; defects</strong> in the post-flight debrief. Tell Engineering what happened, when you noticed it and what the aircraft indicated. For example, “The left navigation light stayed dark after engine start. We checked again on stand at Alicante and it was still out.”",
+      "Your report goes to Engineering for review. Filing it alone won’t ground the aircraft. If a defect is deferred, read the operating limits in ACARS before flying. The first limit reached, whether time or cycles, determines when the item is due for review."
+    ]
+  },
+  {
     "id": 39,
     "published": "2026-12-16",
     "author": "British Midland Group",
-    "featured": true,
+    "featured": false,
     "title": "British Midland Virtual Announces Its Biggest Network Expansion Yet",
     "category": "Group",
     "image": "/assets/images/home/network-preview.jpg",
