@@ -53,7 +53,7 @@
         <span class="eyebrow">TECHNICAL OPERATIONS</span><h2 id="actionTitle"></h2><p id="actionAircraft"></p>
         <fieldset id="holdFields"><legend>Technical hold details</legend>
             <label>Location (IATA or ICAO)<input id="holdLocation" maxlength="4" pattern="[A-Za-z]{3,4}" autocomplete="off" required></label>
-            <label>Reason<textarea id="holdReason" rows="4" maxlength="2000" required></textarea></label>
+            <label>Release after repair<select id="release72"><option value="auto">Automatic after final checks</option><option value="manual">Management sign-off</option></select></label><label>Reason<textarea id="holdReason" rows="4" maxlength="2000" required></textarea></label>
             <label>Associated PIREP ID (optional)<input id="holdPirep" type="text" maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="pirepHint"></label>
             <small id="pirepHint">Paste the full PIREP ID from its page URL (the value after id=), or leave blank.</small>
         </fieldset>
@@ -63,6 +63,6 @@
     </form>
 </dialog>
 <dialog id="historyDialog" aria-labelledby="historyTitle"><h2 id="historyTitle">Technical hold history</h2><div id="historyContent"></div><div class="dialog-actions"><button id="closeHistory" class="fleet-button">CLOSE</button></div></dialog>
-<script src="/management/fleet.js?v=41"></script>
+<script src="/management/fleet.js?v=72"></script>
 </body>
 </html>

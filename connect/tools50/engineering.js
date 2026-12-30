@@ -183,7 +183,22 @@ ctx50.startEngineering=function(client,jobsNow){
   const r=await client.rpc('bmg_local_inspection',{p_action:action,p_data:payload});
   if(r.error)throw r.error;return r.data
  }
- function getTimers46(){return timed46().catch(e=>({active:[],options:[],error:['PGRST202','42883'].includes(e.code)?'Install the inspection programme SQL to enable automatic grounding and release.':'Timer status unavailable. Refresh before starting work.'}))}
+ async function getTimers46(){
+  const [timers,board]=await Promise.all([inspectionTimers72(),client.rpc('bmg_orders64',{action64:'board',p:{}}).then(r=>r.error?null:r.data).catch(()=>null)])
+  return {...timers,orders:board?.orders}
+ }
+ function repairClock72(parent,a){
+  if(!a.due72)return
+  const n=el(parent,'strong','')
+  function update(){
+   if(!n.isConnected)return
+   const m=Math.ceil((Date.parse(a.due72)-Date.now())/60000)
+   n.textContent=m>0?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m remaining':'Timer elapsed · refresh for release status'
+   if(m>0)setTimeout(update,15000)
+  }
+  setTimeout(update,0)
+ }
+ function inspectionTimers72(){return timed46().catch(e=>({active:[],options:[],error:['PGRST202','42883'].includes(e.code)?'Install the inspection programme SQL to enable automatic grounding and release.':'Timer status unavailable. Refresh before starting work.'}))}
  async function send46(action,payload){
   if(busy)return;
   const id=serial;busy=true;notice.textContent='Checking current aircraft status…';
@@ -733,6 +748,19 @@ ctx50.startEngineering=function(client,jobsNow){
   const trip=job&&job.number+' · '+job.dep+' → '+job.dest+' · '+job.state;
   const running=s.timers?.active.find(t=>t.reg===reg);
   if(running)return item(running.problem?0:2,running.problem?'Grounded - release delayed':'Grounded - '+(running.kind==='Routine'?'Line check':'Extended service')+' in progress',running.problem||'Expected release '+fmt(running.release_at),'View timer',inspect);
+  const w=s.timers?.orders?.find(o=>o.reg===reg&&!o.finished)
+  if(w){
+   const review=()=>workDetails64(w)
+   if(w.stage==='Awaiting release')return item(0,'Awaiting release',w.detail||'Review the hold','Review release',fleet)
+   if(w.started){
+    const label=w.support?'Engineers on site · '+w.support:'Local repair in progress'
+    const note=(w.due?'Repair due '+fmt(w.due)+' · ':'')+(w.auto_release?'Automatic after checks':'Manual sign-off required')
+    return {...item(2,label,note,'Review work',review),due72:w.due}
+   }
+   if(w.job_status==='COMPLETED'||w.report)return item(1,'Checking arrival',w.detail||'Review the flight report','Review work',review)
+   if(w.job||w.stage==='Engineers en route')return item(1,w.stage,w.detail||'Support assigned','View support job',()=>change('mobile'))
+  }
+  if(f.availability==='TECH_HOLD'&&!s.timers?.orders)return item(0,'Grounded','Work orders unavailable · refresh before dispatch','Review hold',fleet)
   if(mobile)return item(1,mobile.support_registration===reg?'Support aircraft assigned':status45(f),m,'View support job',()=>change('mobile'));
   if(f.availability==='TECH_HOLD'){
    if(job)return item(0,'Grounded',trip,'Review assignment',()=>change('dispatch'));
@@ -798,7 +826,7 @@ ctx50.startEngineering=function(client,jobsNow){
   const timers=new Map((s.timers?.active||[]).map(j=>[j.reg,j]));
   const dueRegs=new Set(due?.map(p=>p.reg));
   const alerts=queue.filter(a=>dueRegs.has(a.f.reg));
-  const running=a=>timers.has(a.f.reg)&&!timers.get(a.f.reg).problem;
+  const running=a=>!!a.due72||timers.has(a.f.reg)&&!timers.get(a.f.reg).problem;
   function group(title,items,progress,alert=false){
   const section=div(root,alert?'inspectionAlerts58':'section58');
   if(alert){section.tabIndex=-1;section.setAttribute('role','region');section.setAttribute('aria-label',title)}
@@ -824,7 +852,7 @@ ctx50.startEngineering=function(client,jobsNow){
      else if(job&&a.reason&&a.reason!==job.number+' · '+job.dep+' → '+job.dest+' · '+job.state)el(task,'span',a.reason);
      if(job&&a.label==='View assignment')a={...a,run:()=>assignment58(job),label:'View assignment'};
     }else{el(task,'strong',progress?a.headline.replace('Grounded - ',''):a.headline);el(task,'span',a.reason)}
-    const t=s.timers?.active.find(v=>v.reg===a.f.reg);if(t)clock51(task,t);action45(r,a)
+    const t=s.timers?.active.find(v=>v.reg===a.f.reg);if(t)clock51(task,t);repairClock72(task,a);action45(r,a)
    }
    if(limit<items.length)btn(list,'Show all '+items.length+' aircraft',()=>draw(items.length))
   }
@@ -924,7 +952,7 @@ ctx50.startEngineering=function(client,jobsNow){
  const client=ctx50.db;
  const $=id=>ctx50.byId(id);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- let busy=false,jobs=[],fleet=[];
+ let busy=false,jobs=[],fleet=[],dispatchOrders72=null;
  function tell(text){$('message').textContent=text;}
  async function rpc(name,args){const {data,error}=await client.rpc(name,args);if(error)throw error;return data;}
  async function authorise(){const {data,error}=await client.auth.getUser();if(error||!data.user)throw new Error('Please sign in to Management.');$('managerName').textContent=await rpc('bmv_fleet_manager_identity',{});}
@@ -935,13 +963,15 @@ ctx50.startEngineering=function(client,jobsNow){
  }
  function render(){
   const reserved=new Set(jobs.filter(j=>['OPEN','CLAIMED'].includes(j.status)).map(j=>j.support_registration));
-  $('grounded').innerHTML='<option value="">Select aircraft</option>'+fleet.filter(r=>['TECH_HOLD','AWAITING_RELEASE'].includes(r.operational_status)).map(r=>`<option value="${esc(r.registration)}">${esc(r.registration)} · ${esc(r.current_location||'Location missing')}</option>`).join('');
+  $('grounded').innerHTML='<option value="">Select aircraft</option>'+fleet.filter(r=>r.operational_status==='TECH_HOLD'&&dispatchOrders72&&!dispatchOrders72.some(w=>w.reg===r.registration&&!w.finished&&(w.job||w.started||w.report||w.stage==='Awaiting release'))&&!jobs.some(j=>j.grounded_registration===r.registration&&['OPEN','CLAIMED'].includes(j.status))).map(r=>`<option value="${esc(r.registration)}">${esc(r.registration)} · ${esc(r.current_location||'Location missing')}</option>`).join('');
   $('support').innerHTML='<option value="">Select support aircraft</option>'+fleet.filter(r=>r.fleet_class==='TECH_OPS'&&r.operational_status==='AVAILABLE'&&!reserved.has(r.registration)).map(r=>`<option value="${esc(r.registration)}">${esc(r.registration)} · ${esc(r.aircraft_type)}</option>`).join('');
   $('jobs').innerHTML=jobs.length?jobs.map(j=>`<article class="job"><span class="badge">${esc(j.status)}</span><h4>${esc(j.departure)} → ${esc(j.destination)} · ${j.flight_number?`BMA${esc(j.flight_number)}${esc(j.flight_suffix||'T')}`:'Flight number assigned on claim'}</h4><p>Support: <strong>${esc(j.support_registration)}</strong> · Grounded: ${esc(j.grounded_registration)} · Pilot: ${esc(j.claimed_pilot_id||'Unassigned')}</p><p class="briefing">${esc(j.briefing)}</p>${j.completion_notes?`<p>Closing notes: ${esc(j.completion_notes)}</p>`:''}<p><small>Job ${esc(j.id)} · ${esc(new Date(j.created_at).toLocaleString('en-GB'))}</small></p><div class="job-actions">${j.discord_message_id?`<button data-action="sync" data-id="${esc(j.id)}">SYNC DISCORD</button>`:j.status==='OPEN'?`<button data-action="publish" data-id="${esc(j.id)}">${j.publish_started_at?'CHECK PUBLICATION':'PUBLISH TO DISCORD'}</button>`:''}${j.status==='CLAIMED'?`<button data-action="COMPLETED" data-id="${esc(j.id)}">COMPLETE JOB</button>`:''}${['OPEN','CLAIMED'].includes(j.status)?`<button data-action="CANCELLED" data-id="${esc(j.id)}">CANCEL JOB</button>`:''}</div></article>`).join(''):'<p class="muted">No jobs yet. If no support aircraft appear, activate an appropriate engineering aircraft through your fleet administration first.</p>';
  }
  async function load(){
   await authorise();
-  const results=await Promise.all([client.from('tech_ops_jobs').select('*').order('created_at',{ascending:false}).limit(500),client.from('fleet').select('registration,aircraft_type,fleet_class,operational_status,current_location').eq('lifecycle_status','CURRENT')]);
+  const results=await Promise.all([client.from('tech_ops_jobs').select('*').order('created_at',{ascending:false}).limit(500),client.from('fleet').select('registration,aircraft_type,fleet_class,operational_status,current_location').eq('lifecycle_status','CURRENT'),Promise.resolve(client.rpc('bmg_orders64',{action64:'board',p:{}})).catch(()=>null)]);
+  const board72=results.pop()
+  dispatchOrders72=board72?.data?.orders||null
   for(const r of results)if(r.error)throw r.error;
   jobs=results[0].data||[];fleet=results[1].data||[];render();ctx50.local.dispatchEvent(new Event('jobs41'));
  }

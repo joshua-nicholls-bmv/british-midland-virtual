@@ -179,7 +179,22 @@ window.startEngineering=function(client,jobsNow){
   const r=await client.rpc('bmg_local_inspection',{p_action:action,p_data:payload});
   if(r.error)throw r.error;return r.data
  }
- function getTimers46(){return timed46().catch(e=>({active:[],options:[],error:['PGRST202','42883'].includes(e.code)?'Install the inspection programme SQL to enable automatic grounding and release.':'Timer status unavailable. Refresh before starting work.'}))}
+ async function getTimers46(){
+  const [timers,board]=await Promise.all([inspectionTimers72(),client.rpc('bmg_orders64',{action64:'board',p:{}}).then(r=>r.error?null:r.data).catch(()=>null)])
+  return {...timers,orders:board?.orders}
+ }
+ function repairClock72(parent,a){
+  if(!a.due72)return
+  const n=el(parent,'strong','')
+  function update(){
+   if(!n.isConnected)return
+   const m=Math.ceil((Date.parse(a.due72)-Date.now())/60000)
+   n.textContent=m>0?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m remaining':'Timer elapsed · refresh for release status'
+   if(m>0)setTimeout(update,15000)
+  }
+  setTimeout(update,0)
+ }
+ function inspectionTimers72(){return timed46().catch(e=>({active:[],options:[],error:['PGRST202','42883'].includes(e.code)?'Install the inspection programme SQL to enable automatic grounding and release.':'Timer status unavailable. Refresh before starting work.'}))}
  async function send46(action,payload){
   if(busy)return;
   const id=serial;busy=true;notice.textContent='Checking current aircraft status…';
@@ -515,6 +530,19 @@ window.startEngineering=function(client,jobsNow){
   const trip=job&&job.number+' · '+job.dep+' → '+job.dest+' · '+job.state;
   const running=s.timers?.active.find(t=>t.reg===reg);
   if(running)return item(running.problem?0:2,running.problem?'Grounded - release delayed':'Grounded - '+(running.kind==='Routine'?'Line check':'Extended service')+' in progress',running.problem||'Expected release '+fmt(running.release_at),'View timer',inspect);
+  const w=s.timers?.orders?.find(o=>o.reg===reg&&!o.finished)
+  if(w){
+   const review=fleet
+   if(w.stage==='Awaiting release')return item(0,'Awaiting release',w.detail||'Review the hold','Review release',fleet)
+   if(w.started){
+    const label=w.support?'Engineers on site · '+w.support:'Local repair in progress'
+    const note=(w.due?'Repair due '+fmt(w.due)+' · ':'')+(w.auto_release?'Automatic after checks':'Manual sign-off required')
+    return {...item(2,label,note,'Review work',review),due72:w.due}
+   }
+   if(w.job_status==='COMPLETED'||w.report)return item(1,'Checking arrival',w.detail||'Review the flight report','Review work',review)
+   if(w.job||w.stage==='Engineers en route')return item(1,w.stage,w.detail||'Support assigned','View support job',()=>change('mobile'))
+  }
+  if(f.availability==='TECH_HOLD'&&!s.timers?.orders)return item(0,'Grounded','Work orders unavailable · refresh before dispatch','Review hold',fleet)
   if(mobile)return item(1,mobile.support_registration===reg?'Support aircraft assigned':status45(f),m,'View support job',()=>change('mobile'));
   if(f.availability==='TECH_HOLD'){
    if(job)return item(0,'Grounded',trip,'Review assignment',()=>change('dispatch'));
@@ -582,7 +610,7 @@ window.startEngineering=function(client,jobsNow){
    for(const a of queue.slice(0,limit)){
     const r=div(list,'task45');r.dataset.rank=a.rank;
     const ac=div(r);btn(ac,a.f.reg,()=>record(a.f),'reg45');el(ac,'span',(a.f.model||'Unassigned')+' · '+(a.f.station||'Unknown'));
-    const task=div(r);el(task,'strong',a.headline);el(task,'span',a.reason);action45(r,a)
+    const task=div(r);el(task,'strong',a.headline);el(task,'span',a.reason);repairClock72(task,a);action45(r,a)
    }
    if(limit<queue.length)btn(list,'Show all '+queue.length+' aircraft',()=>draw(queue.length))
   }

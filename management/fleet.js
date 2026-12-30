@@ -118,6 +118,7 @@
         const hold = action === 'hold';
         $('actionTitle').textContent = hold ? 'Place on Tech Hold' : 'Return to Service';
         $('actionAircraft').textContent = `${row.registration} · ${row.aircraft_type} · ${label(row.operational_status)}`;
+        if(hold)$('release72').value='auto';
         $('holdFields').hidden = !hold;
         $('holdFields').disabled = !hold;
         $('releaseNote').hidden = hold;
@@ -155,7 +156,7 @@
                 }
                 args = {...args,p_location:location,p_reason:reason,p_pirep_id:pirep || null,p_grounded_by:actor.display_name || actor.userId};
             } else args.p_released_by = actor.display_name || actor.userId;
-            const {error} = await client.rpc(hold ? 'place_aircraft_on_tech_hold' : 'return_aircraft_to_service',args);
+            const {error} = hold ? await client.rpc('bmg_orders64',{action64:'hold',p:{reg:args.p_registration,location:args.p_location,reason:args.p_reason,pirep:args.p_pirep_id,category:'Inspection',parts:0,automatic:$('release72').value==='auto'}}) : await client.rpc('return_aircraft_to_service',args);
             if (error) throw error;
             saved = true;
             $('actionDialog').close();
