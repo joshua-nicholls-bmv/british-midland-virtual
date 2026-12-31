@@ -831,6 +831,11 @@ function filterReviewQueue() {
 // ------------------------------------------------------------
 
 async function loadReviewCentre() {
+    try {
+      const ui=await import('/management/review81.js?v=1')
+      await ui.queue(supabaseClient,reviewQueue,openFlightReport)
+      return
+    } catch(error){console.warn('Using standard review queue',error)}
 
     hideError();
 

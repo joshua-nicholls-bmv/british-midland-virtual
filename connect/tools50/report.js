@@ -2105,17 +2105,28 @@ if(!info){
  return;
 }
 original.classList.add('fr-old');
-if(!open)return;
+const go81=id=>ctx50.navigate('/connect/manage/report/?id='+encodeURIComponent(id));
+const enhance81=async()=>{
+ try{
+  const ui=await import('/management/review81.js?v=1')
+  await ui.report({db:supabaseClient,root,f,pages,show,open,go:go81,ask:x=>crew53.ask(x),table,title,msg,utc})
+ }catch(error){console.warn('Using standard report',error)}
+};
+if(!open){await enhance81();return;}
 $('fr-action').innerHTML=title('Management decision')+'<form><label>Private management notes<textarea name="note" maxlength="2000" rows="3"></textarea></label><label>Feedback visible in the Pilot Portal<textarea name="feedback" maxlength="2000" rows="3"></textarea></label><label>Action<select name="choice" required><option value="">Select a decision</option>'+Object.keys(labels).filter(k=>k!=='reply'&&!(k==='clarification'&&last?.action==='clarification')).map(k=>'<option value="'+k+'">'+({cleared:'Clear report',advisory:'Issue advisory',training:'Refer for training',clarification:'Request clarification',rejected:'Reject report'})[k]+'</option>').join('')+'</select></label>'+msg('Clarification keeps the report open. Training records an advisory and referral. Other decisions close this review. Feedback is required except when clearing.')+'<button>Record decision</button><p role="status"></p></form>';
 const form=$('fr-action').querySelector('form');
 form.onsubmit=async e=>{
  e.preventDefault();const choice=form.elements.choice.value,note=form.elements.note.value.trim(),message=form.elements.feedback.value.trim(),status=form.querySelector('p[role]'),btn=form.querySelector('button');
  if(!message&&choice!=='cleared'){status.textContent='Enter feedback for the pilot.';return}
- if(btn.disabled||!await crew53.ask(labels[choice]+' · '+f.flight_number+'\n'+(message?'Pilot will see:\n'+message:'No pilot message.')+'\n\nRecord permanently?'))return;
- btn.disabled=true;status.textContent='Saving review…';
- try{const {error}=await supabaseClient.rpc('bmv_review_update',{report:f.id,previous:last?.id??0,choice,note,message});if(error)throw error;ctx50.reload()}
- catch{status.textContent='Decision not confirmed. Reload to check the latest history before retrying.';btn.disabled=false}
+ if(form.dataset.busy||btn.disabled||!await crew53.ask(labels[choice]+' · '+f.flight_number+'\n'+(message?'Pilot will see:\n'+message:'No pilot message.')+'\n\nRecord permanently?'))return;
+ if(form.dataset.busy)return;
+ form.dataset.busy='1';btn.disabled=true;status.textContent='Saving review…';
+ try{const {error}=await supabaseClient.rpc('bmv_review_update',{report:f.id,previous:last?.id??0,choice,note,message});if(error)throw error;
+ const next=e.submitter?.dataset.next;
+ if(next&&choice==='cleared')go81(next);else ctx50.reload()}
+ catch{status.textContent='Decision not confirmed. Reload to check the latest history before retrying.';btn.disabled=false;delete form.dataset.busy}
 };
+await enhance81();
 }
 
 

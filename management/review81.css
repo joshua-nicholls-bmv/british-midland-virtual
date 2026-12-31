@@ -1,0 +1,29 @@
+.rc81{container-type:inline-size;color:#082844;font:15px/1.45 system-ui,sans-serif;min-width:0}
+.rc81 *{box-sizing:border-box;overflow-wrap:anywhere}
+.rc81 .rc-bar,#fr.rc81 nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
+.rc81 .rc-bar[role=group]{justify-content:flex-start}
+.rc81 .rc-bar h2{margin:0;color:#082844}
+.rc81 input,.rc81 button,#fr.rc81 button,#fr.rc81 textarea,#fr.rc81 select{font:inherit;border:1px solid #c6d7e5;border-radius:9px;background:#fff;padding:10px 13px;max-width:100%;color:#103956;min-height:44px}
+.rc81 button,#fr.rc81 button{cursor:pointer;font-weight:650}
+.rc81 input{width:min(100%,330px)}
+.rc81 button[aria-pressed=true],#fr.rc81 button[aria-pressed=true],#fr.rc81 form button{color:white;background:#103956;border-color:#103956}
+.rc81 button:hover:not(:disabled),#fr.rc81 button:hover:not(:disabled){background:#185581;color:white}
+.rc81 button:disabled,#fr.rc81 button:disabled{opacity:.48;cursor:default}
+.rc81 .rc-list button.rc-row{display:grid;grid-template-columns:1fr 1.25fr 1.25fr 1.6fr auto;width:100%;text-align:left;gap:14px;align-items:center;padding:15px 10px;border:0;border-bottom:1px solid #d7e3eb;border-radius:0}
+.rc81 button.rc-row small{display:block;color:inherit;opacity:.84;font-weight:400}
+.rc81 .rc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(305px,31%);gap:16px;align-items:start}
+#fr.rc81 [data-panel],.rc81 .rc-side{background:#fff;border:1px solid #d7e3eb;border-radius:14px;padding:16px;min-width:0}
+#fr.rc81 .rc-side{position:sticky;top:12px;max-height:calc(100dvh - 30px);overflow:auto}
+#fr.rc81 nav{margin-top:0}
+#fr.rc81 nav button{flex:1 1 auto}
+#fr.rc81 .findings{padding:14px;border-left:4px solid #296995;background:#eff6fc;border-radius:9px}
+#fr.rc81 .flag{border-color:#be4718;background:#fff5e7}
+#fr.rc81 h3{margin:14px 0 6px;font-size:17px}
+#fr.rc81 p{margin:6px 0 12px}
+#fr.rc81 summary{padding:12px 0;cursor:pointer;font-weight:700}
+#fr.rc81 details{border-top:1px solid #d7e3eb;margin-top:14px}
+#fr.rc81 form button{width:100%;margin:4px 0}
+#fr.rc81 .rc-side .rc-bar{margin-top:0}
+#fr.rc81 .rc-side p{font-size:13px}
+#fr.rc81 .fr-scroll{overflow:auto}
+@container (max-width:850px){.rc81 .rc-grid{grid-template-columns:100%}#fr.rc81 .rc-side{position:static;max-height:none}.rc81 .rc-list button.rc-row{grid-template-columns:1fr 1fr;gap:7px}.rc81 .rc-list button.rc-row>b{grid-column:1/-1}}
