@@ -65,7 +65,7 @@ const crewRoom=(()=>{
             if(item===articles[0])el(caption,'span','Read story →','storyRead');
             b.onclick=()=>story(item,b);
         }
-        if(!articles.length)empty('crewNews','No company stories published yet.');
+        if(!articles.length)empty('crewNews','No news yet.');
         $('crewMore').hidden=limit>=articles.length;
     }
     $('crewMore').onclick=()=>{limit+=5;news();};
@@ -84,13 +84,13 @@ const crewRoom=(()=>{
             el(summary,'span',[route,e.aircraft].filter(Boolean).join(' · '));
             el(details,'p',e.description||'No further details published.');
         }
-        if(current){current.events37=upcoming;centre37.events(current)}if(!upcoming.length)empty('crewEvents','No upcoming events scheduled.');
+        if(current){current.events37=upcoming;centre37.events(current)}if(!upcoming.length)empty('crewEvents','No upcoming events.');
     }
     let roster=[],filter='all',availability='';
     const key=f=>String(f.pilot_id||f.flight_id||'').trim().toUpperCase();
     async function online(force){
         const s=current,old=state.get('crewPilots');
-        if(old?.busy||(!force&&old&&Date.now()-old.at<29000))return;
+        if(old?.busy||(!force&&old&&Date.now()-old.at<($('crew').hidden?59000:29000)))return;
         const entry={at:Date.now(),busy:true};
         state.set('crewPilots',entry);
         const rows=async path=>{
@@ -167,7 +167,7 @@ const crewRoom=(()=>{
     }
     function update(force=false){
         if(!current||document.hidden||($('crew').hidden&&$('lounge').hidden)||(!$('crew').hidden&&!$('crewReader').hidden))return;
-        if(!$('crew').hidden||!$('lounge').hidden)online(force);
+        if(force||!$('crew').hidden||$('lounge').dataset.duty!=='on')online(force);
         if(events.some(e=>Date.parse(e.starts_at)<=Date.now())){
             events=events.filter(e=>Date.parse(e.starts_at)>Date.now());calendar();
         }

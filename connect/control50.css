@@ -350,3 +350,27 @@ dialog.record57 :is(.report-data-grid,.pilot-detail-grid,.fr-metrics){grid-templ
 .workspace .content .inspectionAlerts58 .task45:last-child{border-bottom:0;padding-bottom:4px}
 .tabs .count51{white-space:nowrap}
 @container(max-width:760px){.inspectionAlerts58{padding:10px}.inspectionAlerts58 .engPrimary{width:100%}}
+
+/* Connect review surfaces inherit crew colours, including night mode. */
+:host .content .rc81,:host .content .rc81 .rc-bar h2{color:var(--ink)}
+:host .content .rc81 .rc-bar input,:host .content .rc81 button:not([aria-pressed=true]):not(:hover),:host .content #fr.rc81 :is(textarea,select,[data-panel],.rc-side),:host .content #fr.rc81 nav button[aria-pressed=false]:not(:hover){
+ color:var(--ink);background:var(--panel);border-color:var(--line)
+}
+:host .content #fr.rc81 form button:not(:hover),:host .content .rc81 button[aria-pressed=true]{background:#154e79;color:white;border-color:#39749d}
+:host .content #fr.rc81 .findings{color:var(--ink);background:var(--tint);border-inline-start:4px solid var(--link)}
+:host .content #fr.rc81 .findings.flag{border-inline-start-color:#e78b42}
+:host .content #fr.rc81>header{padding:18px;background:#082745;color:white;border-radius:14px;border-left:4px solid var(--accent)}
+:host .content #fr.rc81>header :is(h2,small,p,b){color:white}
+:host .content #fr.rc81 .fr-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:10px;margin:14px 0}
+:host .content #fr.rc81 .fr-metrics>div{padding:12px;background:var(--tint);border-radius:10px}
+:host .content #fr.rc81 .fr-metrics small{display:block;color:var(--muted)}
+:host .content #fr.rc81 .rc-side :is(select,textarea){display:block;width:100%;margin:6px 0 14px}
+:host .content #fr.rc81 :is(td,th){color:var(--ink);border-color:var(--line)}
+:host .content #fr.rc81 th{background:var(--tint)}
+:host .content .rc81 :is(button,summary,select,textarea,input):focus-visible{outline:3px solid var(--mc-focus);outline-offset:2px}
+:host .content .rc81 .rc-list button.rc-row:hover{background:var(--tint);color:var(--ink)}
+@container management (max-width:650px){
+ :host .content .rc81 .rc-bar input{width:100%}
+ :host .content #fr.rc81 nav{display:grid;grid-template-columns:1fr 1fr}
+ :host .content #fr.rc81 [data-panel]{padding:12px}
+}

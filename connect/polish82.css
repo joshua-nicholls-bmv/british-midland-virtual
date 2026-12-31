@@ -1,0 +1,68 @@
+/* Midland Connect · shared crew surfaces */
+body{--mc-accent:#ff5366;--mc-soft:#153750;--mc-focus:#86caff;--mc-warn:#ffd39a;--mc-edge:#33506a}
+body.day{--mc-soft:#edf4fa;--mc-focus:#0068ac;--mc-warn:#8b3709;--mc-edge:#c1d1df;--bg:#e8eff5}
+body :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--mc-focus);outline-offset:3px}
+#app :is(button,a,input,select,textarea),#gate :is(button,input){touch-action:manipulation}
+#gate form{border-radius:18px;border:1px solid var(--line);box-shadow:0 12px 38px #00163115}
+#gate input,#gate #submit{min-height:48px;border-radius:10px}
+#app :is(.homePanel,.opsModule,#rdList article,#devices article,#crew article,#briefing article){border-radius:16px;border:1px solid var(--line);box-shadow:0 4px 12px #031e3408}
+#app :is(.homeHead,.row,.dlHead){row-gap:10px}
+#app :is(.homeHead,.crewBanner,.dTitle,.dlHead) h2{line-height:1.2;text-wrap:balance}
+#app #mainRail button[aria-current=page]{background:#174569;color:white;box-shadow:inset 3px 0 var(--mc-accent)}
+#app #mainRail button:focus-visible{outline-color:#a7dbff}
+#app #lounge .modes49{gap:12px}
+#app #lounge .switch49{display:inline-flex;align-items:center;gap:3px;padding:4px;background:var(--panel);border:1px solid var(--mc-edge);border-radius:13px}
+#app #lounge .switch49 button{min-height:44px;padding:8px 15px;border-radius:9px;font-weight:650;color:var(--muted)}
+#app #lounge .switch49 button[aria-pressed=true]{color:white;background:#10476f;box-shadow:0 2px 4px #031c3020}
+#app #lounge .switch49 button:not([aria-pressed=true]):hover{background:var(--mc-soft);color:var(--ink)}
+#app #lounge .hero49{padding:clamp(22px,3vw,42px);box-shadow:inset 4px 0 #eb3047;isolation:isolate}
+#app #lounge .hero49 h1{margin:10px 0 6px;letter-spacing:-.04em;overflow-wrap:anywhere}
+#app #lounge .hero49 p{margin:0 0 20px;color:#e1effc;font-weight:550}
+#app #lounge .hero49 small{letter-spacing:.12em}
+#app #lounge .links49 button{min-height:44px;border-radius:10px;font-weight:650}
+#app #lounge .links49 button+button{background:#072640ce;color:#fff;border:1px solid #86a6c3}
+#app #lounge .links49 button:hover{background:#dcedfc;color:#092645}
+#app #lounge .wx51 button{gap:6px;padding:15px 18px}
+#app #lounge .wx51 small{font:650 .78rem/1.4 system-ui;letter-spacing:.065em;text-transform:uppercase;color:var(--link)}
+#app #lounge .wx51 span{font-size:.94rem}
+#app #lounge .wx51 button:hover,#app #lounge .flight49 button:hover{background:var(--mc-soft);border-color:var(--link)}
+#app #lounge .flight49 button,#app #lounge .quick53 button{min-height:46px;border-radius:10px}
+#app :is(#status,.strip51,.opsModule){font-variant-numeric:tabular-nums}
+#app #status[data-state=issue],#app:has(#lounge:not([hidden])) #status[data-state=issue]{display:block;color:var(--mc-warn);font-weight:650}
+#app #status[data-state=ready]::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#209c7c;margin-right:6px}
+#app #status[data-state=issue]::before{content:"! ";font-weight:800}
+#app :is(#devices,#briefing,#resources,#crew,#telex) :is(textarea,select,input:not([type=checkbox],[type=radio])){border-radius:10px;min-height:44px;max-width:100%}
+#app :is(#devices,#briefing,#resources,#crew,#telex) button:not([hidden]){min-height:44px;border-radius:10px}
+#app #devices p,#app #releaseStatus{max-width:68ch;line-height:1.55}
+#app #releaseStatus:not(:empty){background:var(--panel);border-inline-start:3px solid var(--link);padding:14px 18px;border-radius:8px}
+#app #rdTabs,#app .pilotFilter{gap:6px;flex-wrap:wrap}
+#app #rdTabs button[aria-pressed=true],#app .pilotFilter button[aria-pressed=true]{background:#12456e;color:#fff}
+@media(min-width:900px){
+ #app:has(#lounge:not([hidden])) #identity38 #who{display:block;max-width:18vw;font-size:.94rem}
+ #app .modes49 strong{font-size:1.5rem}
+}
+@media(max-width:740px){
+ #app #lounge .modes49{margin-bottom:12px;gap:10px}
+ #app #lounge .modes49 strong{font-size:1.22rem}
+ #app #lounge .switch49 button{padding:7px 12px}
+ #app #lounge .hero49{padding:22px 18px;border-radius:14px}
+ #app #lounge .hero49 small{letter-spacing:.07em;font-size:.68rem}
+ #app #lounge .hero49 h1{font-size:clamp(1.65rem,7vw,2.1rem)}
+ #app #lounge .links49 button{flex:1 1 auto;padding-inline:10px}
+ #app #lounge .wx51 button{padding:12px 14px}
+ #app #lounge .flight49{gap:6px}
+ #app #lounge .flight49 button{padding-inline:6px}
+ #app #status[data-state=issue]{flex:1 0 100%;order:9;margin:0}
+ #app #mainRail button{min-height:46px}
+ #app #mainRail button[aria-current=page]{box-shadow:inset 0 3px var(--mc-accent)}
+ #app #mainRail{padding-bottom:env(safe-area-inset-bottom)}
+ #app{padding-bottom:calc(102px + env(safe-area-inset-bottom))}
+}
+@media(max-width:500px){
+ #app #lounge .switch49{width:100%}
+ #app #lounge .switch49 button{flex:1;white-space:nowrap;padding-inline:4px}
+ #app #lounge .modes49 strong{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ #app *,#app *::before,#app *::after{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}

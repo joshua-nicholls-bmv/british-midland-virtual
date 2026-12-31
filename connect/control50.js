@@ -13,7 +13,7 @@ const control50=(()=>{
  }
  function create(host){
   const root=host.attachShadow({mode:'open'});
-  const css=node(root,'link');css.rel='stylesheet';css.href='/connect/control50.css?v=58';
+  const css=node(root,'link');css.rel='stylesheet';css.href='/connect/control50.css?v=82';
   const top=node(root,'div','','tools');
   const title=node(top,'div');node(title,'small','British Midland Group');const heading=node(title,'h1','Management');
   function button(to,label,action){const b=node(to,'button',label);b.type='button';b.onclick=action;return b}
@@ -249,4 +249,5 @@ const control50=(()=>{
   if(panel.open&&!document.hidden&&panel.getClientRects().length){tick();if(Date.now()-last>=60000)load()}
  },1000)
 })()
+
 

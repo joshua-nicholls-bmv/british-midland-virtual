@@ -126,7 +126,8 @@ function render(s){
     const f=fresh?live:b?{departure:b.Departure,arrival:b.Arrival,flight_number:b.Flight,registration:b.Registration,aircraft:b.Aircraft}:plan;
     duty.render(s,fresh,plan,uk);companyOps.dutyLine(s);pilotHome.paint(s);if(s.opsDesk)dispatchDesk.arrival(s,s.opsDesk.receipt);
     const dep=f?.departure||next?.Departure,arr=f?.arrival||next?.Arrival;
-    write('status',s.problem?'Some data unavailable':s.checked?'Checked '+s.checked+' UTC':'Checking ACARS…');
+    $('status').dataset.state=s.problem?'issue':s.checked?'ready':'checking';
+    write('status',s.liveError?'Flight data unavailable · Retry with Refresh':s.partial?'Notices unavailable · Retry with Refresh':s.checked?'Checked '+s.checked+' UTC':'Checking ACARS…');
     write('source',fresh?'Live · '+live.flight_phase:b?'Company release · '+new Date(s.release.issued_at).toISOString().slice(11,16)+' UTC':plan?'Last filed plan · '+new Date(plan.filed_at).toISOString().slice(11,16)+' UTC':next?'Next rostered flight · '+when(next)+' UK':'Midland Connect');
     write('route',dep&&arr?dep+' – '+arr:'No flight selected');
     write('airframe',f?[f.flight_number,f.aircraft,f.registration].filter(Boolean).join('  ·  '):next?next.Flight:'Prepare a flight in BMAcars.');
@@ -225,7 +226,7 @@ async function getRelease(background=false){
     const s=current;
     if(!s||s.reading||s.accepting)return;
     s.reading=true;
-    if(background!==true)write('releaseStatus','Checking desktop dispatch…');
+    if(background!==true)write('releaseStatus','Checking for a briefing…');
     const previous=s.release;
     const load=async fields=>{
         const response=await api('/rest/v1/midland_connect_dispatch?select='+fields+'&owner_id=eq.'+encodeURIComponent(s.uid)+'&limit=1',s.token);
@@ -247,7 +248,7 @@ async function getRelease(background=false){
             resetRelease();
             s.release=null;
             
-            write('releaseStatus',mismatch?'This release does not match your current flight. Import the matching plan in ACARS.':'Import a SimBrief flight in ACARS. The briefing will appear here automatically.');
+            write('releaseStatus',mismatch?'This release does not match your current flight. Import the matching plan in ACARS.':'Import your SimBrief plan in ACARS. Your briefing will appear here.');
             return;
         }
         if(row.revision!==s.release?.revision){
@@ -278,14 +279,14 @@ async function getRelease(background=false){
             companyBrief(row);s.lastBriefNotice=s.noticeText;hub.sync();
         }
         $('dispatchReady').hidden=!!active||!!row.accepted_at;
-        write('releaseStatus',active?'Active flight · Company briefing':row.briefing.NotamsOmitted?'Large release. Review NOTAMs and accept on desktop ACARS.':row.accepted_at?'Accepted in Connect. Check the desktop briefing window.':'Pair in Devices and keep the matching desktop briefing open while you review.');
+        write('releaseStatus',active?'Active flight · Company briefing':row.briefing.NotamsOmitted?'Review the full NOTAMs and accept this briefing in ACARS.':row.accepted_at?'Accepted in Connect. Check the desktop briefing window.':'Pair in Devices and keep the matching desktop briefing open while you review.');
         $('consent').hidden=$('accept').hidden=!!active||!!row.accepted_at||!!row.briefing.NotamsOmitted;
         $('accept').disabled=!$('reviewed').checked;
     }catch(e){
         if(current!==s)return;
         resetRelease();s.release=null;
         
-        write('releaseStatus',e.message==='404'?'Briefing sync is awaiting activation. Continue on desktop ACARS.':'Briefing unavailable. Refresh or use desktop ACARS.');
+        write('releaseStatus',e.message==='404'?'Briefing sync is unavailable. Open the briefing in ACARS.':'Briefing unavailable. Refresh or use desktop ACARS.');
     }finally{
         s.reading=false;
         if(current===s)datalink.update(s);
@@ -308,7 +309,7 @@ $('accept').onclick=async()=>{
         $('accept').hidden=$('consent').hidden=true;
         if(ok===true){
             s.release.accepted_at=new Date().toISOString();$('dispatchReady').hidden=true;render(s);
-            write('releaseStatus','Accepted. Allow up to 10 seconds for the open desktop briefing to update.');
+            write('releaseStatus','Accepted. ACARS may take up to 10 seconds to update.');
         }else{
             resetRelease();s.release=null;
             write('releaseStatus','Pair in Devices and check the briefing is current. Refresh before accepting again.');
