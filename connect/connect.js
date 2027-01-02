@@ -72,7 +72,7 @@ function closeDoc(){
 function lock(message){
     const old=current;
     
-    shell49.reset();unified38.clear();centre37.clear();pilotHome.clear();resourceDesk.clear();companyOps.clear();watchBoard.leave(old);dispatchDesk.clear();current=null;
+    launch87.reset();shell49.reset();unified38.clear();centre37.clear();pilotHome.clear();resourceDesk.clear();companyOps.clear();watchBoard.leave(old);dispatchDesk.clear();current=null;
     crewMail.clear();crewRoom.clear();datalink.clear();flightMail.clear();hub.clear();
     radioPanel.reset();progressPanelUI.reset();arrivalDesk.reset();flightDeck.reset();
     resetOps();
@@ -109,13 +109,14 @@ $('login').onsubmit=async e=>{
         render(current);
         write('who',[p.nickname,p.pilot_id].filter(Boolean).join(' · '));
         if(!location.hash.startsWith('#resources/'))view('lounge');
-        openResource85();if(current?.uid===uid)refresh(true);
+        openResource85();launch87.start(current);if(current?.uid===uid)refresh(true);
     }catch{lock('Could not sign in. Check your account and connection.');}
     finally{$('submit').disabled=false;}
 };
 $('submit').disabled=false;
 const when=l=>l.Day+' '+l.Time;
 function render(s){
+    launch87.signal(s);
     const now=Date.now();
     const live=s.live;
     const age=now-Date.parse(live?.last_heartbeat);
@@ -186,7 +187,7 @@ async function refresh(full=false){
     s.checked=new Date().toISOString().slice(11,16);
     s.busy=false;
     $('refresh').disabled=false;
-    render(s);dispatchDesk.sync();hub.sync();flightMail.sync();crewMail.sync();
+    render(s);launch87.check(s);dispatchDesk.sync();hub.sync();flightMail.sync();crewMail.sync();
     movingMap.update();arrivalDesk.sync();progressPanelUI.render();companyOps.sync();if(!$("home").hidden&&s.live)progressPanelUI.enter();
     getRelease(true);
 }

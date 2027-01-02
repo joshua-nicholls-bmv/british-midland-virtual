@@ -70,7 +70,7 @@ const centre37=(()=>{
   const top=make(grid,'div','row55 labels55');for(const h of head)node(top,'span',h);
   const slice=rows.slice(page55*size,(page55+1)*size);
   for(const r of slice)renderRow(grid,r);
-  if(!rows.length)make(grid,'p','empty55',search.value&&picker.value==='Flights'?'No matching entries. Try another flight or airport.':'No flights recorded yet.');
+  if(!rows.length)make(grid,'p','empty55',search.value&&picker.value==='Flights'?'No matching entries. Try another flight or airport.':'Your first submitted ACARS report will appear here.');
   if(picker.value==='Flights'&&rows.length){
    const total=slice.reduce((n,r)=>n+(Number(r.block_minutes)||0),0);
    make(root,'p','total55','Page total · '+slice.length+' '+(slice.length===1?'flight':'flights')+' · '+dur(total)+' block')
@@ -176,8 +176,11 @@ const centre37=(()=>{
   }catch{s.issue37=true}
   finally{s.loading37=false}
   if(current!==s)return;
-  write('recent37',s.reports37?.length?'':s.issue37?'History unavailable':'No reports yet.');
-  for(const r of s.reports37?.slice(0,3)||[])btn($('recent37'),label(r)+' · '+(r.flight_score??'—')+'/100',()=>report(r));
+  write('recent37',s.reports37?.length?'':s.issue37?'History unavailable':'File a flight in ACARS to see your latest results here.');
+  for(const [i,r] of (s.reports37?.slice(0,3)||[]).entries()){
+   const b=btn($('recent37'),label(r)+' · '+(r.flight_score??'—')+'/100',()=>report(r));
+   if(!i){b.className='latest87';b.textContent='';node(b,'strong','Last flight · '+label(r));node(b,'span','Block '+dur(r.block_minutes)+' · Airborne '+dur(r.airborne_minutes)+' · Score '+(r.flight_score??'—')+'/100 →')}
+  }
   draw(s);phase(s)
  }
  search.oninput=()=>{page55=0;draw(current)};picker.onchange=()=>section55(picker.value);

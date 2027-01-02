@@ -66,11 +66,11 @@ const crewRoom=(()=>{
             if(item===articles[0])el(caption,'span','Read story →','storyRead');
             b.onclick=()=>story(item,b);
         }
-        if(!articles.length)empty('crewNews','No news yet.');
+        if(!articles.length)empty('crewNews','Company news will appear here when published.');
         $('crewMore').hidden=limit>=articles.length;
     }
     $('crewMore').onclick=()=>{limit+=5;news();};
-    function calendar(){pilotHome.events(events);
+    function calendar(){launch87.events(events);pilotHome.events(events);
         const box=$('crewEvents');
         const open=new Set([...box.querySelectorAll('details[open]')].map(d=>d.dataset.id));
         const upcoming=events.filter(e=>!e.cancelled&&Date.parse(e.starts_at)>Date.now());
@@ -85,7 +85,7 @@ const crewRoom=(()=>{
             el(summary,'span',[route,e.aircraft].filter(Boolean).join(' · '));
             el(details,'p',e.description||'No further details published.');
         }
-        if(current){current.events37=upcoming;centre37.events(current)}if(!upcoming.length)empty('crewEvents','No upcoming events.');
+        if(current){current.events37=upcoming;centre37.events(current)}if(!upcoming.length)empty('crewEvents','No events scheduled. The next group flight will appear here.');
     }
     let roster=[],filter='all',availability='';
     const key=f=>String(f.pilot_id||f.flight_id||'').trim().toUpperCase();
@@ -105,7 +105,7 @@ const crewRoom=(()=>{
             rows('public_live_operations?select=flight_id,pilot_id,pilot_name,flight_number,departure,arrival,registration,flight_phase,updated_at&order=updated_at.desc')
         ]);
         if(s!==current||state.get('crewPilots')!==entry)return;
-        entry.busy=false;
+        entry.busy=false;launch87.presence(s,presence.value);
         availability=presence.status==='rejected'?(flights.status==='rejected'?'Pilot list unavailable.':'Live flights only · Sign-in data unavailable.'):(flights.status==='rejected'?'Flight details unavailable.':'');
         const pilots=new Map();
         for(const f of flights.value||[]){
@@ -161,7 +161,7 @@ const crewRoom=(()=>{
             if(s!==current||state.get(id)!==entry)return;
             if(id==='crewPilots')write('pilotTotal','—');
             if(id==='crewNews')$('crewMore').hidden=true;
-            if(id==='crewEvents')events=[];
+            if(id==='crewEvents'){events=[];launch87.events([])}
             empty(id,'Unavailable right now. Tap Refresh to retry.');write(id==='crewNews'?'frontNews':'frontEvents','Unavailable right now. Tap Refresh to retry.');
             entry.at=0;
         }finally{entry.busy=false;}

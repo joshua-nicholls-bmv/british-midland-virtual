@@ -176,7 +176,7 @@ function mailbox(s){
         }
     }
     crewAlerts.observe(s);
-    if(!messages.length&&(s.sent||(!s.release&&!s.noticeText)))add('mail','p',s.sent?'No downlinks sent this session.':'No messages received yet.');
+    if(!messages.length&&(s.sent||(!s.release&&!s.noticeText)))add('mail','p',s.sent?'Sent messages will appear here during this session.':'Your inbox is clear. New company and flight messages will appear here.');
 }
 async function requestWeather(telex,report='metar',station){
     const s=current;

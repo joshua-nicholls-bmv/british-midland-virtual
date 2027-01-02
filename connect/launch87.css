@@ -1,0 +1,26 @@
+#app #mainRail #send87{color:white}
+#signal87{display:flex;align-items:center;gap:9px;margin-top:15px;color:#d4e3f6;font-size:.85rem;line-height:1.4}
+#signal87:before{content:"";height:8px;width:8px;border-radius:50%;background:#f3c567;flex:none}
+#signal87[data-on=yes]:before{background:#65e5b7}
+#mainRail .chip87,#mainRail #unread:not([hidden]){background:#bd183c;color:white;padding:3px 6px;font:700 11px/1.2 system-ui;min-width:19px;border-radius:18px;margin-left:5px;display:inline-block;text-align:center}
+#app #recent37 .latest87{background:#102e4c;color:#f7fbff;border:1px solid #416688;text-align:left;display:flex;flex-wrap:wrap;gap:6px 16px;padding:16px;width:100%;align-items:center;border-radius:12px;justify-content:space-between}
+#recent37 .latest87 span{font-size:.84rem;color:#d8eaff}
+#app #recent37 .latest87:hover{background:#1c476e}
+#short87{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#short87 button,#tour87{font-size:.86rem;min-height:44px;padding:8px 14px}
+dialog.intro87{width:min(94vw,550px);max-height:90dvh;overflow:auto;border:1px solid #315579;border-radius:17px;color:#f5faff;background:#08213a;padding:clamp(18px,4vw,30px);line-height:1.48;box-shadow:0 18px 70px #00102063}
+.intro87::backdrop{background:#010f20bb}
+dialog.intro87 :is(h2,strong,label){color:inherit}
+dialog.intro87 h2{font-size:1.75rem;margin:10px 0;overflow-wrap:anywhere}
+dialog.intro87 small{letter-spacing:.1em;font-weight:700;color:inherit}
+.intro87 small b{background:#ffda83;color:#10283a;padding:3px 7px;border-radius:4px}
+dialog.intro87 p{color:inherit;margin:.6em 0 1em;font-size:.95rem}
+.intro87 div{background:#194060;border-radius:10px;padding:16px 18px 4px}
+dialog.intro87 a{display:inline-block;color:inherit;padding:12px;font-weight:600}
+dialog.intro87 button{min-height:44px;background:#f2f7fc;color:#081d31;margin:3px 0;border:1px solid #b2c8db;padding:9px 15px;border-radius:9px}
+dialog.intro87 :is(#enter87,#email87){background:#be1735;color:white;border-color:#d82b48}
+dialog.intro87 textarea{background:#fafcff;color:#112a43;width:100%;margin:8px 0;border:1px solid #839eb3;border-radius:9px;padding:10px;font:inherit;box-sizing:border-box}
+body.day dialog.intro87{background:white;color:#092846}
+body.day .intro87 div{background:#edf4fa}
+#app footer{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+@media(max-width:740px){#mainRail button .chip87,#mainRail button #unread:not([hidden]){margin-left:3px;padding:2px 4px}#short87 button{flex:auto}#app footer{padding-bottom:90px}}

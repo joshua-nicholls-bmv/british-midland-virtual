@@ -58,7 +58,7 @@ const control50=(()=>{
    if(list){list.scrollIntoView({block:'center'});list.focus({preventScroll:true})}
    else show('engineering?tab=overview&focus=due')
   }
-  function counts52(){
+  function counts52(){queueMicrotask(()=>launch87.management());
    for(const [label,keys] of groups){
     const id=keys[0],h=heads[id];
     h.querySelector('i')?.remove();

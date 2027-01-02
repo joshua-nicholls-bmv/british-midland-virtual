@@ -60,7 +60,7 @@ const shell49=(()=>{
   crew53.load(s);
   try{
    const rows=await (await api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token)).json();
-   if(current===s&&rows[0]?.active===true){session=s;management.hidden=false;s.manager53=true;if(location.hash.startsWith('#manage/'))route53(location.hash.slice(8))}
+   if(current===s&&rows[0]?.active===true){session=s;management.hidden=false;s.manager53=true;s.checked87=0;launch87.check(s);if(location.hash.startsWith('#manage/'))route53(location.hash.slice(8))}
   else if(current===s&&location.hash.startsWith('#manage/')){management.hidden=true;write('source','Management access is required for this page.')} }catch{if(current===s)management.hidden=true}
  }
  function open(p){if(p!=='manage'&&session&&location.hash.startsWith('#manage/'))history.replaceState(null,'',location.pathname);
@@ -76,7 +76,7 @@ const shell49=(()=>{
   if(!s||s!==current)return;
   state=next;
   const on=manual??(state==='air'||state==='prep');
-  home.dataset.duty=on?'on':'off';
+  home.dataset.duty=on?'on':'off';if(!on&&!s.reports37&&!s.loading37&&s.live)centre37.load(s);
   const diversion=$('diversionBox');diversion.hidden=!on||state!=='air'||!s.live;if(diversion.hidden)diversion.open=false;
   choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(manual===!!i)));
   auto.setAttribute('aria-pressed',String(manual===null));
@@ -85,7 +85,7 @@ const shell49=(()=>{
   const l=state==='air'?s.live:null,b=state==='prep'?s.release?.briefing:null;
   draw51(s,l,b,on);
   status51.hidden=on||!l;status51.textContent=l&&!on?'Tracking '+l.flight_number+' · Return to flight deck →':'';
-  title.textContent=!on?'Welcome, '+(s.firstName||s.pilot):l?l.departure+' → '+l.arrival:b?b.Departure+' → '+b.Arrival:state==='post'?'Flight complete':'Plan your next flight';
+  launch87.signal(s);const hr87=new Date().getHours();title.textContent=!on?(hr87<12?'Good morning, ':hr87<18?'Good afternoon, ':'Good evening, ')+(s.firstName||s.pilot):l?l.departure+' → '+l.arrival:b?b.Departure+' → '+b.Arrival:state==='post'?'Flight complete':'Plan your next flight';
   info.textContent=!on?[s.pilot,l?'Off duty':b?'Briefing ready':'Off duty'].join('  ·  '):l?[l.flight_number,l.registration,l.flight_phase].filter(Boolean).join(' · '):b?[b.Flight,b.Registration,b.Block].filter(Boolean).join(' · '):state==='post'?'Your flight report is in My Logbook.':'Import your SimBrief plan in ACARS. Your briefing will appear here.';
   extra54.textContent=l?'Briefing':'Operations';
   extra54.onclick=()=>view(l?'briefing':'flight');

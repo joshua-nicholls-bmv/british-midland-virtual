@@ -59,7 +59,7 @@ const resourceDesk=(()=>{
   const recent=read('recent53'); const q=search.value.trim().toLowerCase();
   const results=items.filter(i=>(tab==='Saved'?pins.includes(i.id):tab==='Recent'?recent.includes(i.id):i.tab===tab)&&(!type.value||i.group===type.value)&&(special.getAttribute('aria-pressed')==='false'||i.special)&&(i.group+' '+i.name+' '+(i.source?.textContent||'')).toLowerCase().includes(q));
   list.replaceChildren();status.textContent=results.length+' of '+items.filter(i=>tab==='Saved'?pins.includes(i.id):tab==='Recent'?recent.includes(i.id):i.tab===tab).length+' resources';
-  if(!results.length){node(list,'p',tab==='Saved'&&!pins.length?'Use the star beside a resource to save it on this device.':'No matches. Try another search.');button(list,'Clear filters',()=>choose(tab));return}
+  if(!results.length){node(list,'p',tab==='Saved'&&!pins.length?'Use the star beside a resource to save it on this device.':tab==='Recent'&&!recent.length?'Open a document, guide or livery to find it here next time.':'No matches. Try another search.');button(list,'Clear filters',()=>choose(tab));return}
   if(tab==='Recent')results.sort((a,b)=>recent.indexOf(a.id)-recent.indexOf(b.id));for(const group of tab==='Recent'?['Recently opened']:[...new Set(results.map(i=>i.group))].sort()){
    const rows=tab==='Recent'?results:results.filter(i=>i.group===group);
    node(list,'h3',group+' · '+rows.length);
