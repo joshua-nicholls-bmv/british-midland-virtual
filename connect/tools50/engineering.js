@@ -127,7 +127,7 @@ ctx50.startEngineering=function(client,jobsNow){
  function review(d){
   const l=lookup(d.code),f=data.fleet.find(v=>v.reg===d.reg);
   open(ref(d)+' · '+d.reg);
-  el(body,'small',(d.code==='crew60'?'PILOT REPORT':d.report?'AUTOMATED SIMULATION':'MANUAL REPORT')+' / '+d.state);
+  el(body,'small',(d.code==='crew60'?'PILOT REPORT':d.code==='crew60'?'REPORTED DEFECT':d.report?'AUTOMATED SIMULATION':'MANUAL REPORT')+' / '+d.state);
   el(body,'h3','ATA '+l.ata+' · '+l.title);
   metrics(body,[['Station',d.station],['Flight',d.flight],['Category',l.severity],['Fleet status',text(f?.availability)]]);
   el(body,'p',fmt(d.opened));el(body,'p',d.details);el(body,'strong','Suggested review');el(body,'p',l.recommendation);
@@ -138,12 +138,46 @@ ctx50.startEngineering=function(client,jobsNow){
   if(['Dismissed','Resolved'].includes(d.state))return;
   if(['Minor','Deferred'].includes(l.severity)&&d.state!=='Escalated')btn(links,'Set dispatch limits',()=>defer64(d));
   const actions=[['','Choose an action']];
+  if(d.report&&d.code!=='crew60'&&f?.lifecycle==='CURRENT'&&f.availability==='AVAILABLE'&&f.station)actions.push(['ground83','Ground for inspection']);
   if(d.state==='New')actions.push(['Acknowledged','Acknowledge']);
   if(d.state!=='Escalated')actions.push(['Escalated','Escalate for management review']);
   actions.push(['Dismissed','Dismiss advisory'],['Resolved','Resolve and record completed maintenance']);
   const choice=select(body,'Management decision',actions),note=field(body,'Decision or completed work','textarea');
-  el(body,'p','Escalation flags this report only. Holds, dispatch jobs and releases remain manual.');
-  btn(body,'Save decision',()=>{if(!choice.value){notice.textContent='Select an action.';return}save('review',{id:d.id,version:d.version,state:choice.value},note)},'engPrimary')
+  const hint=el(body,'p','Escalation requests management review without grounding the aircraft.');
+  const submit=btn(body,'Save decision',async()=>{
+   if(busy)return;
+   if(!choice.value){notice.textContent='Select an action.';return}
+   if(choice.value!=='ground83')return save('review',{id:d.id,version:d.version,state:choice.value},note)
+   const reason=note.value.trim(),ticket=serial;
+   if(reason.length<3||reason.length>1000){notice.textContent='Enter a reason of 3 to 1000 characters.';note.focus();return}
+   const prompt='Ground '+d.reg+' at '+f.station+' for inspection? The aircraft will be unavailable until released. Engineering will arrange local or mobile support.';
+   busy=true;submit.disabled=choice.disabled=note.disabled=true;
+   try{
+    if(!await crew53.ask(prompt)||!ctx50.valid()||ticket!==serial||!dialog.open)return;
+    notice.textContent='Creating inspection order…';
+    const {data:result,error}=await client.rpc('bmg_ground_defect83',{p_id:d.id,p_version:d.version,p_station:f.station,p_note:reason});
+    if(error||!result?.hold){
+     if(ticket===serial)notice.textContent=error?.code==='P0001'?error.message:'Grounding unconfirmed. Refresh Engineering before retrying.';
+     return
+    }
+    if(ticket!==serial||!ctx50.valid())return;
+    dialog.close();await load(true);
+    info.textContent=d.reg+' grounded at '+result.station+' · Order '+result.hold+' · '+(result.job?'Mobile job created':result.stage==='Under repair'?'Inspection started':result.detail||result.stage)+' · '+info.textContent
+   }catch{if(ticket===serial)notice.textContent='Refresh Engineering to check the hold before retrying.'}
+   finally{busy=false;submit.disabled=choice.disabled=note.disabled=false}
+  },'engPrimary')
+  choice.onchange=async()=>{
+   const ground=choice.value==='ground83'
+   submit.textContent=ground?'Ground for inspection':'Save decision'
+   hint.textContent=ground?'Checking engineering cover at '+f.station+'…':'Escalation requests management review without grounding the aircraft.'
+   if(!ground)return
+   let bases
+   try{bases=(await client.rpc('bmg_engineering_planning',{p_action:'read',p_data:{}})).data?.bases}catch{}
+   if(choice.value!=='ground83')return
+   const local=Array.isArray(bases)&&bases.some(b=>b.icao===f.station&&(b.classes?.includes('*')||b.classes?.includes(f.class_name)))
+   hint.textContent=d.reg+' · '+f.station+' · '+(local?'Local inspection. No dispatch flight needed.':'Engineering checks local cover first. If a mobile team is needed, dispatch waits for an available aircraft in range.')+' Enter the reason below before confirming.'
+   note.parentElement.before(hint)
+  }
  }
  async function history(scope={},start=0){
   const id=open('Engineering audit · '+(scope.reg||(scope.id?'ATL '+scope.id:'All aircraft')));notice.textContent='Loading…';
