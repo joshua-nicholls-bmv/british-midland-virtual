@@ -40,24 +40,36 @@ const launch87=(()=>{
  $('send87').onclick=()=>{
   if($('railMore').getAttribute('aria-expanded')==='true')$('railMore').click();
   $('feedbackTime87').textContent=new Date().toISOString().slice(0,16).replace('T',' ')+' UTC';
-  $('feedbackPage87').textContent=document.querySelector('#mainRail [aria-current]')?.textContent.trim()||'Connect';
-  $('response87').textContent='';feedback.showModal()
+  $('feedbackPage87').textContent=document.querySelector('#mainRail [aria-current]')?.firstChild?.parentElement?.innerText.replace(/\d+$/,'').trim()||'Connect';
+  if(!pending)resetForm();feedback.showModal()
  };
  $('cancel87').onclick=()=>feedback.close();
- function draft(){
-   const msg=$('comment87').value.trim();
-   if(!msg){$('response87').textContent='Describe what happened first.';$('comment87').focus();return}
-   return ['Midland Connect BETA 1.1', $('feedbackPage87').textContent,$('feedbackTime87').textContent,msg].join('\n')
+ const send=$('submit88'),msg=$('comment87');
+ let pending=null;
+ function resetForm(){
+  pending=null;send.disabled=false;msg.disabled=false;msg.value='';$('response87').textContent='';
  }
- $('email87').onclick=()=>{
-   const text=draft();if(!text)return;
-   location.href='mailto:Contact.britishmidlandvirtual@gmail.com?subject=Midland%20Connect%20BETA%20feedback&body='+encodeURIComponent(text);
-   $('response87').textContent='Send the draft in your email app. If it didn’t open, copy your feedback for Discord.'
- };
- $('copy87').onclick=async()=>{
-   const text=draft();if(!text)return;
-   try{await navigator.clipboard.writeText(text);$('response87').textContent='Copied. Paste into a private message to management on Discord.'}
-   catch{$('comment87').select();$('response87').textContent='Copy the selected text manually.'}
+ async function inbox(s,body){return (await api('/rest/v1/rpc/connect_feedback88',s.token,body)).json()}
+ send.onclick=async()=>{
+  const s=current,text=msg.value.trim(),page=$('feedbackPage87').textContent.trim().slice(0,80)||'Connect';
+  if(!s||send.disabled)return;
+  if(!text){$('response87').textContent='Describe what happened first.';msg.focus();return}
+  if(!pending||pending.p_message!==text||pending.p_page!==page)pending={p_action:'send',p_id:crypto.randomUUID(),p_message:text,p_page:page};
+  const request=pending;
+  send.disabled=msg.disabled=true;
+  $('response87').textContent='Sending to management…';
+  try{
+   const result=await inbox(s,request);
+   if(current!==s||request!==pending)return;
+   if(result.received!==request.p_id)throw Error();
+   resetForm();$('response87').textContent='Feedback received by management. Thank you!';
+   send.disabled=true;msg.disabled=true;
+   if(s.manager53)s.review87=0;
+  }catch{
+   if(current!==s||request!==pending)return;
+   send.disabled=msg.disabled=false;
+   $('response87').textContent='Delivery unconfirmed. Your message is still here. Try sending it again.';
+  }
  };
  async function check(s){
    if(!s||current!==s||document.hidden||s.check87||Date.now()-s.checked87<60000)return;
@@ -71,7 +83,7 @@ const launch87=(()=>{
    }catch{if(current===s)presence(s,null)}
    finally{s.check87=false}
    if(s.manager53&&s===current&&(!s.review87||Date.now()-s.review87>119000)){
-    s.review87=Date.now();
+    s.review87=Date.now();inbox(s,{p_action:'count'}).then(r=>{if(s===current){s.feedback88=r.open;management()}}).catch(()=>{});
     try{
      const rows=await (await api('/rest/v1/pireps?select=id&requires_review=eq.true&limit=101',s.token)).json();
      if(current!==s||!s.manager53)return;
@@ -82,11 +94,11 @@ const launch87=(()=>{
  function management(){
    const s=current;
    if(!s?.manager53||mgr.hidden)return;
-   const queue=s.queue87||0;
+   const queue=s.queue87||0,unread=s.feedback88||0;
    const actions=Array.from(document.querySelectorAll('#manage button i.count51'));
    const seen=new Set(actions.map(c=>c.parentNode.firstChild.textContent.trim()+' · '+c.textContent).filter(Boolean));
-   const text=[queue?(queue>100?'100+':queue)+(queue===1?' report for review':' reports for review'):'',...seen].filter(Boolean).join(' · ');
-   badge(mgr,text?(queue?(queue>100?'100+':queue):'!'):0,text);
+   const text=[unread?unread+' open feedback':'',queue?(queue>100?'100+':queue)+(queue===1?' report for review':' reports for review'):'',...seen].filter(Boolean).join(' · ');
+   badge(mgr,text?(queue+unread>100?'100+':queue+unread||'!'):0,text);
    mgr.title=text||'Management'
  }
  function presence(s,rows){
@@ -98,7 +110,7 @@ const launch87=(()=>{
    if(!location.hash||location.hash==='#'){let seen=false;try{seen=localStorage.getItem('mc.intro87.'+s.uid)}catch{}if(!seen)showWelcome()}
  }
  function reset(){
-   box.close();feedback.close();$('comment87').value='';$('welcomeName87').textContent='';status.textContent='';badge(mgr,0);badge(crew,0);mgr.title='Management'
+   box.close();feedback.close();resetForm();$('welcomeName87').textContent='';status.textContent='';badge(mgr,0);badge(crew,0);mgr.title='Management'
  }
  return {start,signal,check,reset,events,presence,management}
 })();for(const [name,tab] of [['★ Saved','Saved'],['Recently opened','Recent'],['Checklists','library']]){

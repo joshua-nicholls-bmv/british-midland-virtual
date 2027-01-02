@@ -1,6 +1,6 @@
 'use strict';
 const control50=(()=>{
- const pages={admin:'Company tools',dashboard:'Dashboard',applications:'Applications',pilots:'Pilot directory',badges:'Awards',pireps:'Flight reports',reviews:'Review centre','live-operations':'Live operations',fleet:'Fleet',engineering:'Engineering',dispatch:'Inspection dispatch',vaa:'VATSIM Activity',pilot:'Pilot record',pirep:'Flight report',report:'Flight review'};
+ const pages={feedback:'Feedback inbox',admin:'Company tools',dashboard:'Dashboard',applications:'Applications',pilots:'Pilot directory',badges:'Awards',pireps:'Flight reports',reviews:'Review centre','live-operations':'Live operations',fleet:'Fleet',engineering:'Engineering',dispatch:'Inspection dispatch',vaa:'VATSIM Activity',pilot:'Pilot record',pirep:'Flight report',report:'Flight review'};
  const parentPage={admin:'dashboard',pilot:'pilots',pirep:'pireps',report:'reviews'};
  const node=(root,tag,text,cl)=>{const n=document.createElement(tag);if(cl)n.className=cl;if(text)n.textContent=text;root.append(n);return n};
  let sdk;
@@ -23,7 +23,7 @@ const control50=(()=>{
    if(refreshTarget?.isConnected){if(!refreshTarget.disabled)refreshTarget.click();return}
    show(path)
   });
-  const groups=[["Dashboard",["dashboard"]],["Fleet and Engineering",["fleet","engineering"]],["Flight Operations",["live-operations","pireps","reviews"]],["Pilots",["pilots","applications","badges"]],["VATSIM Activity",["vaa"]]];
+  const groups=[["Dashboard",["dashboard","feedback"]],["Fleet and Engineering",["fleet","engineering"]],["Flight Operations",["live-operations","pireps","reviews"]],["Pilots",["pilots","applications","badges"]],["VATSIM Activity",["vaa"]]];
   const rail=node(root,'nav','','groups52 tabs');rail.setAttribute('aria-label','Management sections');
   const chooser=node(root,'select');chooser.setAttribute('aria-label','Management section');
   const nav=node(root,'nav','','children52 tabs');nav.setAttribute('aria-label','Management tools');
@@ -108,7 +108,7 @@ const control50=(()=>{
    waiting.role='status';reload.disabled=true;
    function deny(){if(valid()){surface.replaceChildren();node(surface,'p','Management access could not be confirmed. Refresh or sign in again.','notice');reload.disabled=false}}
    try{
-    const [lib,module,access]=await Promise.all([clientLibrary(),import('./tools50/'+key+'.js?v=85'),api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token).then(r=>r.json())]);
+    const [lib,module,access]=await Promise.all([clientLibrary(),import('./tools50/'+key+'.js?v=88'),api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token).then(r=>r.json())]);
     if(!valid())return;
     if(access[0]?.active!==true)return deny();
     const authKey='connect-control-'+crypto.randomUUID();
@@ -169,7 +169,7 @@ const control50=(()=>{
      if(a.pathname.startsWith('/connect/manage/')){e.preventDefault();navigate(a.href)}
      if(a.pathname.startsWith('/pilot-hub/')){e.preventDefault();view('resources')}
     });
-    const context={badge(key,n){if(!valid())return;const b=buttons[key];b.querySelector('i')?.remove();if(parseInt(n)>0){const chip=node(b,'i',String(n),'count51');chip.setAttribute('aria-hidden','true')}counts52()},db,local,valid,navigate,deny,signal:off.signal,query:url.search,
+    const context={feedback:async body=>(await api('/rest/v1/rpc/connect_feedback88',s.token,body)).json(),updateFeedback(n){if(valid()){s.feedback88=n;context.badge('feedback',n)}},badge(key,n){if(!valid())return;const b=buttons[key];b.querySelector('i')?.remove();if(parseInt(n)>0){const chip=node(b,'i',String(n),'count51');chip.setAttribute('aria-hidden','true')}counts52()},db,local,valid,navigate,deny,signal:off.signal,query:url.search,
      interval(fn,ms){if(!valid())return;let running=false;const t=setInterval(async()=>{
       if(running||!valid()||document.hidden||!host.getClientRects().length)return;
       running=true;try{await fn()}catch(e){if(valid())console.warn('Management refresh failed',key)}finally{running=false}
@@ -178,6 +178,7 @@ const control50=(()=>{
      tab(t){if(!valid())return;path='engineering'+t;link53();sync52('engineering');heading.textContent=pages.engineering},
      byId:id=>local.querySelector('#'+CSS.escape(id)),pilot:s.pilot,firstName:s.firstName,show:key=>valid()&&show(key)};
     reload.disabled=false;
+    if(key==='dashboard')context.feedback({p_action:'count'}).then(r=>context.updateFeedback(r.open)).catch(()=>{});
     await module.mount(context);decorate();
     if(valid()&&!detail){
      refreshTarget=[...local.querySelectorAll('button')].find(b=>!b.closest('dialog')&&/^refresh( |$)/i.test(b.textContent.trim())&&(!b.closest('[hidden]')||b.id==='refresh'));
