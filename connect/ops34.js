@@ -169,7 +169,7 @@ const companyOps=(()=>{
    return Math.round(6880.13*Math.asin(Math.min(1,Math.sqrt(a))))
  }
  async function report(s,id,code,declare){
-   if(s!==current||s.live?.id!==id||!movingMap.chartData().plane)return status('Tracking changed. Refresh candidates.');
+   if($('diversionBox').hidden||s!==current||s.live?.id!==id||!movingMap.chartData().plane)return status('Tracking changed. Refresh candidates.');
    const request=(declare?'DIVERSION DECLARED':'DIVERSION ASSISTANCE REQUEST')+' · '+s.live.flight_number+' · '+s.live.arrival+' to '+code;
    if(!confirm(request+'\nNotify company dispatch and Discord?'))return;
    if(s.reporting)return;s.reporting=true;

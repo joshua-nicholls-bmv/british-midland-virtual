@@ -68,13 +68,13 @@ const control50=(()=>{
      for(const b of [h,buttons.engineering]){
       const chip=b.querySelector('i.count51');
       if(chip){
-       chip.textContent=parseInt(n)+' due';
+       chip.textContent=parseInt(n)+' to review';
        chip.removeAttribute('aria-hidden');
-       chip.title='Show aircraft due or overdue for inspection';
+       chip.title='Show aircraft needing a decision';
       }
      }
     }
-    options[id].textContent=label+(n?' ('+parseInt(n)+(id==='fleet'?(parseInt(n)===1?' inspection due':' inspections due'):'')+')':'')
+    options[id].textContent=label+(n?' ('+parseInt(n)+(id==='fleet'?(' to review'):'')+')':'')
    }
   }
   function link53(){if(owner===current&&owner)history.replaceState(null,'','#manage/'+path)}
@@ -108,7 +108,7 @@ const control50=(()=>{
    waiting.role='status';reload.disabled=true;
    function deny(){if(valid()){surface.replaceChildren();node(surface,'p','Management access could not be confirmed. Refresh or sign in again.','notice');reload.disabled=false}}
    try{
-    const [lib,module,access]=await Promise.all([clientLibrary(),import('./tools50/'+key+'.js?v=83'),api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token).then(r=>r.json())]);
+    const [lib,module,access]=await Promise.all([clientLibrary(),import('./tools50/'+key+'.js?v=85'),api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token).then(r=>r.json())]);
     if(!valid())return;
     if(access[0]?.active!==true)return deny();
     const authKey='connect-control-'+crypto.randomUUID();
@@ -196,58 +196,4 @@ const control50=(()=>{
  }
  return {create,clientLibrary}
 })();
-
-;(()=>{
- const panel=document.getElementById('maintenance66')
- if(!panel)return
- const pick=panel.querySelector('select'),list=panel.querySelector('div'),status=panel.querySelector('p')
- let session,seq=0,last=0
- const add=(node,tag,text)=>{const n=document.createElement(tag);n.textContent=text;node.append(n);return n}
- const stamp=t=>new Date(t).toISOString().slice(0,16).replace('T',' ')+' UTC'
- function tick(){
-  for(const n of list.querySelectorAll('[data-due]')){
-   const mins=Math.ceil((Date.parse(n.dataset.due)-Date.now())/60000)
-   n.textContent=mins>0?Math.floor(mins/60)+'h '+mins%60+'m to planned check · '+stamp(n.dataset.due):'Timer elapsed · awaiting confirmation'
-  }
- }
- async function load(){
-  if(!current||!panel.open||!panel.getClientRects().length)return
-  const id=++seq,s=session=current,reg=pick.value
-  last=Date.now();status.textContent='Checking Engineering…'
-  try{
-   const b=await (await api('/rest/v1/rpc/bmg_pilot_engineering66',s.token,{p_reg:reg||null})).json()
-   if(id!==seq||s!==current)return
-   list.replaceChildren()
-   if(!b?.records)throw Error()
-   pick.replaceChildren(new Option('Current work',''),...(b.registrations||[]).map(r=>new Option(r,r)))
-   pick.value=reg
-   const k=b.credits
-   status.textContent=k+' verified engineering flights · '+(k>=10?'Engineering veteran':k>=5?'Hangar regular':k?'First callout':'First callout unlocks after one flight')
-   if(!b.records.length)add(list,'p','No maintenance recorded for this selection.')
-   for(const w of b.records){
-    const card=add(list,'article','')
-    add(card,'small',w.station+' · '+w.category+(w.hold?' · WO-'+w.hold:''))
-    add(card,'h3',w.reg+' · '+w.stage)
-    if(!w.finished&&w.due&&w.stage!=='Awaiting release'){
-     add(card,'strong','').dataset.due=w.due
-     if(!w.auto_release)add(card,'p','Manual release required')
-    }
-    const d=add(card,'details','');add(d,'summary','Maintenance timeline')
-    const events=[[w.opened,w.hold?'Hold opened':'Inspection started'],...(w.events||[])]
-    if(w.started&&w.hold&&!events.some(e=>e[1]==='Under repair'))events.push([w.started,'Repair started'])
-    if(w.finished&&!events.some(e=>e[1]==='Completed'))events.push([w.finished,w.stage])
-    for(const [t,label] of events.filter(e=>e[0]).sort((a,b)=>Date.parse(a[0])-Date.parse(b[0])))add(d,'p',stamp(t)+' · '+label)
-   }
-   tick()
-  }catch{if(s===current&&id===seq){status.textContent='Maintenance unavailable. Refresh to retry.';list.replaceChildren()}}
- }
- pick.onchange=()=>{list.replaceChildren();load()}
- panel.ontoggle=()=>{if(panel.open)load()}
- panel.querySelector('button').onclick=load
- setInterval(()=>{
-  if(session!==current){session=current;seq++;panel.open=false;pick.replaceChildren(new Option('Current work',''));list.replaceChildren();status.textContent=''}
-  if(panel.open&&!document.hidden&&panel.getClientRects().length){tick();if(Date.now()-last>=60000)load()}
- },1000)
-})()
-
 

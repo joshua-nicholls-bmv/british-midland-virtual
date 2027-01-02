@@ -55,10 +55,10 @@ const progressPanelUI=(()=>{
         $('routeBar').value=track?.pct||0;
         write('progressNote',!track?'Waiting for a current position and route coordinates.':off?'Away from route · Direct distance only':track.pct+'% · '+(planned?'SimBrief route':'Direct route')+' · Estimates at current ground speed');
         values('tripValues',[['Remaining',remaining!=null?Math.round(remaining)+' NM':null],['Next fix',!off&&track?.next],['Time left',hours!=null?Math.round(hours*60)+' min':null],['ETA · UTC',hours!=null?utc(plane.time+hours*3600000):null]]);
-        write('fuelState',!l?'Start tracking in ACARS for live fuel.':f?'ACARS · '+utc(f.time)+' UTC':message||'Waiting for paired ACARS…');
+        write('fuelState',!l?'Start tracking in ACARS for live fuel.':f?'ACARS · '+utc(f.time)+' UTC':message||'Waiting for ACARS…');
         const projected=hours!=null&&f?.air&&f.rate>0&&Number.isFinite(f.kg)?f.kg-hours*f.rate:null;
         values('fuelValues',[['On board',kg(f?.kg)],['Used since start',kg(f?.used)],['Recent burn',f?.rate?kg(f.rate)+'/h':null],['Est. at arrival',projected<0?'Shortfall '+kg(-projected):kg(projected)]]);
-        write('fuelHint',!f?'Pair in Devices and keep desktop ACARS connected.':!Number.isFinite(f.kg)?'No valid fuel reading.':!f.rate?'Burn trend needs at least 90 seconds of continuous airborne readings.':'Estimate uses up to five minutes of fuel readings and current ground speed. Assumes normal simulator speed and unchanged conditions.');
+        write('fuelHint',!f?'Keep ACARS V2.0 signed in with this pilot ID.':!Number.isFinite(f.kg)?'No valid fuel reading.':!f.rate?'Burn trend needs at least 90 seconds of continuous airborne readings.':'Estimate uses up to five minutes of fuel readings and current ground speed. Assumes normal simulator speed and unchanged conditions.');
         arrivalDesk.update({remaining,next:!off&&track?.next,pct:!off?track?.pct:null,f,plane,match,hours,projected,eta:hours!=null?utc(plane.time+hours*3600000):null,tod:planned&&!off?track?.tod:null});
         const fuel=match&&current.release.briefing.FuelPlan;
         $('planFuel').hidden=!fuel;write('planValues',fuel||'');

@@ -39,6 +39,7 @@ const crewRoom=(()=>{
             function copy(node,target){
                 for(const child of node.childNodes){
                     if(child.nodeType===3)target.append(document.createTextNode(child.textContent));
+                    else if(child.nodeName==="IMG"&&/^\/assets\/images\/news\/[a-z-]+\.png$/.test(child.getAttribute("src"))){const img=el(target,"img");img.alt=child.alt;img.loading="lazy";img.src=child.getAttribute("src");img.style.cssText="width:100%;height:auto;border-radius:10px"}
                     else if(['STRONG','EM','B','I','BR'].includes(child.nodeName))copy(child,el(target,child.localName));
                     else if(!['SCRIPT','STYLE'].includes(child.nodeName))copy(child,target);
                 }

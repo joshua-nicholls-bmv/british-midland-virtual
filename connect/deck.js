@@ -1,7 +1,7 @@
 'use strict';
 // Karlos answers from this signed-in session only. No remote chat or simulator commands.
 const flightDeck=(()=>{
-    const labels={briefing:'Briefing',arrival:'Arrival briefing',map:'Moving map',progress:'Progress & fuel',coverage:'VATSIM coverage',wx:'Weather',devices:'Devices',roster:'Roster',refresh:'Refresh flight',telex:'Telex'};
+    const labels={briefing:'Briefing',arrival:'Arrival briefing',map:'Moving map',progress:'Progress & fuel',coverage:'VATSIM coverage',wx:'Weather',devices:'Settings',roster:'Roster',refresh:'Refresh flight',telex:'Telex'};
     const kg=n=>Number.isFinite(n)?Math.round(n).toLocaleString('en-GB')+' kg':'—';
     const valid=id=>/^[A-Z]{4}$/.test(id||'');
     let lastPhase='',key='',topic='brief',selection='',actionKey='',report=null,serial=0;
@@ -90,13 +90,13 @@ const flightDeck=(()=>{
             target=valid(station)?'wx':'briefing';
         }else if(!live){
             if(!s.checked)text='Checking the flight board, Captain…';
-            else if(topic!=='brief')text='Start tracking in ACARS and I’ll follow your flight here. Pair your desktop for live fuel readings.';
+            else if(topic!=='brief')text='Start tracking in ACARS and I’ll follow your flight here. Keep ACARS V2.0 signed in for fuel readings.';
             else if(s.release)text='I’ve got the release for '+s.release.briefing.Flight+', Captain. Let’s review it in Dispatch.';
             else if(dep&&arr)text='Planning '+dep+' to '+arr+'? Import the SimBrief plan in ACARS to bring it into Dispatch.';
             else text='Welcome aboard, Captain. Import a SimBrief plan in ACARS.';
             target='briefing';
         }else if(topic==='fuel'||topic==='brief'&&low){
-            if(!Number.isFinite(fuel?.kg)){text='No current fuel reading. Check your desktop pairing and simulator connection.';target='devices';}
+            if(!Number.isFinite(fuel?.kg)){text='No current fuel reading. Check your ACARS sign-in and simulator connection.';target='devices';}
             else{
                 text=kg(fuel.kg)+' on board. '+(Number.isFinite(projected)?'Estimated landing fuel '+kg(projected)+'. '+(low?'That’s below alternate plus final reserve of '+kg(d.minimum)+'. Check the fuel monitor.':Number.isFinite(d.minimum)?'Estimated margin above alternate plus final reserve is '+kg(projected-d.minimum)+'.':''):Number.isFinite(fuel.used)?kg(fuel.used)+' used since engine start.':'I’m waiting for a burn trend.');
                 target='progress';

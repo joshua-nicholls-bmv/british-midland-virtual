@@ -1,9 +1,45 @@
 [
   {
+    "id": 41,
+    "published": "2027-01-02",
+    "author": "British Midland Group",
+    "featured": true,
+    "title": "Your first flight with Midland Connect BETA and ACARS V2.0",
+    "category": "Operations",
+    "image": "/assets/images/news/connect-home.png",
+    "summary": "Where to find your logbook, prepare a flight and stay in touch with the crew during the Midland Connect beta.",
+    "tags": [
+      "Midland Connect",
+      "ACARS",
+      "Pilot guide"
+    ],
+    "content": [
+      "Start in <a href=\"/connect/\">Midland Connect BETA</a> on your phone, tablet or desktop. Both the Pilot Portal and Management Portal remain available during the beta. Keep <a href=\"/bmacars/\">ACARS V2.0</a> running on your simulator PC to plan, track and file each flight.",
+      "<strong>1. Find your aircraft and documents</strong>",
+      "Sign in to both with your existing pilot ID and password. There’s no pairing code. Choose Off duty in Connect, open Pilot resources and select Liveries to find your aircraft. Documents holds your SOPs and checklists. In the Crew Room you can see who’s online, read the news and check upcoming events.",
+      "<strong>2. Prepare your flight in ACARS</strong>",
+      "In Flight Dispatch, choose your operation, flight purpose and ATC provider. Enter a route and choose an available aircraft, or try Let Karlos pick. Follow the button at the bottom to plan in SimBrief, then import the completed plan into ACARS.",
+      "<img src=\"/assets/images/news/acars-dispatch.png\" alt=\"Flight Dispatch with the Innsbruck to Manchester flight and preparation checklist\" loading=\"lazy\" style=\"display:block;width:100%;height:auto;border-radius:12px\">",
+      "Open your briefing in ACARS. Check the matching flight number and route in Connect before reviewing the release. If you fly on VATSIM, check the prefile details before submitting them.",
+      "<strong>3. Go on duty</strong>",
+      "Connect ACARS to MSFS and start tracking. Check Active Flight for the flight phase, fuel, altitude and event log. Keep ACARS open throughout the flight.",
+      "<img src=\"/assets/images/news/acars-flight.png\" alt=\"BMA391 in cruise with the live profile and event log side by side\" loading=\"lazy\" style=\"display:block;width:100%;height:auto;border-radius:12px\">",
+      "Choose On duty in Connect to see flight progress, check weather or send a TELEX message. During a tracked flight, open Diversion assistance on the flight deck if you need to review alternatives.",
+      "<img src=\"/assets/images/news/connect-duty.png\" alt=\"The on-duty flight deck in Midland Connect BETA\" loading=\"lazy\" style=\"display:block;width:100%;height:auto;border-radius:12px\">",
+      "<strong>4. File your report</strong>",
+      "Once parked, end the flight in ACARS. In Debrief, review the timeline, landing and fuel figures. Add remarks or defects, select Complete flight and wait for confirmation before starting another flight.",
+      "<img src=\"/assets/images/news/acars-debrief.png\" alt=\"Sample debrief showing touchdown, block time and fuel used\" loading=\"lazy\" style=\"display:block;width:100%;height:auto;border-radius:12px\">",
+      "Switch to Off duty and open My logbook in Connect. Managers can use Management in the same account to review reports and manage the fleet, engineering and pilots.",
+      "<strong>Need help during the beta?</strong>",
+      "Read the <a href=\"/connect/guide/\">setup guide and common questions</a>. If something looks wrong, tell management on Discord which screen you used, the time in UTC and what happened. Leave passwords and private messages out of screenshots.",
+      "Images show sample flights from preview builds. Flight numbers, notices and version labels vary between examples."
+    ]
+  },
+  {
     "id": 40,
     "published": "2026-12-29",
     "author": "British Midland Engineering",
-    "featured": true,
+    "featured": false,
     "title": "How to fly a British Midland Engineering job",
     "category": "Operations",
     "image": "/assets/images/engineering/keeping-the-fleet-flying.png",

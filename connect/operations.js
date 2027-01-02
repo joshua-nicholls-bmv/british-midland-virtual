@@ -1,10 +1,10 @@
 'use strict';
 const link=async(s,action,value='',id=null)=>{
     if(!s||s!==current)throw Error('Sign in again.');
-    const response=await api('/rest/v1/rpc/connect_link',s.token,{p_action:action,p_value:value,p_id:id});
+    const response=await api('/rest/v1/rpc/connect_read85',s.token,{p_action:action,p_value:value,p_id:id});
     return response.json();
 };
-// The paired desktop has one request slot. Only wait on reads, never queue a control command.
+// The desktop has one request slot. Only wait on reads, never queue a control command.
 async function desktop(s,action,value=''){
     const background=action==='progress_read'||action==='taf';
     if(s.pendingRead&&(background||action==='status')){
@@ -23,7 +23,7 @@ async function desktop(s,action,value=''){
 async function desktopRequest(s,action,value){
     const job=await link(s,action,value);
     if(job.state==='busy')throw Error('Another request is pending. Try again shortly.');
-    if(!job.id)throw Error('Pair in Devices and keep ACARS running.');
+    if(!job.id)throw Error('Open ACARS V2.0 with the same pilot account and retry.');
     const until=Date.now()+30000;
     while(Date.now()<until){
         await new Promise(r=>setTimeout(r,2500));
@@ -33,25 +33,6 @@ async function desktopRequest(s,action,value){
     }
     throw Error('Desktop request expired. Please retry.');
 }
-async function deviceAction(action){
-    const s=current;
-    if(!s||s.linking)return;
-    s.linking=true;
-    write('pairStatus','Contacting desktop…');
-    try{
-        let message;
-        if(action==='status')message=await desktop(s,'status');
-        else{
-            const state=action==="pair"?await hub.pair(s): (await link(s,action)).state;
-            message=action==='disconnect'?'Disconnected.':state==='temporary'?'Paired temporarily. Install the device SQL for saved pairing.':state==='paired'?'Paired. This browser is remembered.':'Code invalid or expired. Generate a new one on desktop.';
-        }
-        if(s===current){write('pairStatus',message);hub.list();}
-    }catch(e){if(s===current)write('pairStatus',/^\d+$/.test(e.message)?'Pairing unavailable. Check desktop and database setup.':e.message);}
-    finally{if(s===current)$('pairCode').value='';s.linking=false;}
-}
-$('pairForm').onsubmit=e=>{e.preventDefault();deviceAction('pair');};
-$('ping').onclick=()=>deviceAction('status');
-$('unpair').onclick=()=>deviceAction('disconnect');
 let wake;
 async function keepAwake(){
     try{
@@ -115,7 +96,7 @@ async function fetchWx(s,id,type){
             return {type,raw};
         }catch{
             s.cache.delete(key);
-            return {type,error:type==='metar'?'No current VATSIM report returned.':'No NOAA forecast received. Check the desktop link in Devices and try again.'};
+            return {type,error:type==='metar'?'No current VATSIM report returned.':'No NOAA forecast received. Check your ACARS sign-in and try again.'};
         }
     })();
     s.cache.set(key,{time:Date.now(),promise});
@@ -235,9 +216,9 @@ $('inboxTab').onclick=()=>{current.sent=false;mailbox(current);};
 $('sentTab').onclick=()=>{current.sent=true;mailbox(current);};
 function resetOps(){
     $('awake').checked=false;keepAwake();
-    for(const form of ['weatherForm','sendWx','pairForm']){$(form).reset();$(form).querySelector('button').disabled=false;}
+    for(const form of ['weatherForm','sendWx']){$(form).reset();$(form).querySelector('button').disabled=false;}
     for(const id of ['station','destination'])delete $(id).dataset.manual;
-    for(const id of ['reports','mail','pairStatus','wakeStatus','unread'])write(id,'');
+    for(const id of ['reports','mail','wakeStatus','unread'])write(id,'');
     for(const box of document.querySelectorAll('.stations'))box.replaceChildren();
     $('unread').hidden=true;
 }

@@ -87,7 +87,15 @@
             client.rpc('bmg_engineering_console',{p_action:'board',p_data:{}}).then(({data,error})=>{
                 if(error||!data||fleet!==rows)return;
                 has41=true;defects41=data.cases||[];
-                if(indicator){indicator.textContent=defects41.length;indicator.hidden=false;indicator.title='Open engineering advisories'}
+                if(indicator){
+                  const pending=defects41.filter(d=>d.state==='New'||d.state==='Escalated')
+                  if(pending.length)client.rpc('bmg_orders64',{action64:'board',p:{}}).then(({data:work,error})=>{
+                   if(error||!work||fleet!==rows)return
+                   const linked=new Set(work.orders.filter(w=>!w.finished).map(w=>String(w.linked_defect)))
+                   const count=new Set(pending.filter(d=>!linked.has(String(d.id))).map(d=>d.reg)).size
+                   indicator.textContent=count;indicator.hidden=!count;indicator.title='Aircraft with defects awaiting review'
+                  }).catch(()=>{})
+                }
                 render()
             }).catch(()=>{});
             const reg=new URLSearchParams(location.search).get('aircraft');

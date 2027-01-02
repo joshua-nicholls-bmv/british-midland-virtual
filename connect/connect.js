@@ -21,6 +21,7 @@ function mode(day){
 try{mode(localStorage.getItem('connect.day')==='true');}catch{}
 $('mode').onclick=()=>mode(!document.body.classList.contains('day'));
 function view(page){
+    if(page!=='resources'&&location.hash.startsWith('#resources/'))history.replaceState(null,'',location.pathname);
     if(page==="home")page="lounge";if(page==="tools")page="briefing";
     if(page==='roster')page='lounge';
     shell49.open(page);
@@ -70,7 +71,7 @@ function closeDoc(){
 }
 function lock(message){
     const old=current;
-    if(old)link(old,'disconnect').catch(()=>{});
+    
     shell49.reset();unified38.clear();centre37.clear();pilotHome.clear();resourceDesk.clear();companyOps.clear();watchBoard.leave(old);dispatchDesk.clear();current=null;
     crewMail.clear();crewRoom.clear();datalink.clear();flightMail.clear();hub.clear();
     radioPanel.reset();progressPanelUI.reset();arrivalDesk.reset();flightDeck.reset();
@@ -107,8 +108,8 @@ $('login').onsubmit=async e=>{
         $('app').hidden=$('exit').hidden=$('menu').hidden=false;
         render(current);
         write('who',[p.nickname,p.pilot_id].filter(Boolean).join(' · '));
-        view('lounge');
-        await hub.resume(current);if(current?.uid===uid)refresh(true);
+        if(!location.hash.startsWith('#resources/'))view('lounge');
+        openResource85();if(current?.uid===uid)refresh(true);
     }catch{lock('Could not sign in. Check your account and connection.');}
     finally{$('submit').disabled=false;}
 };
@@ -279,7 +280,7 @@ async function getRelease(background=false){
             companyBrief(row);s.lastBriefNotice=s.noticeText;hub.sync();
         }
         $('dispatchReady').hidden=!!active||!!row.accepted_at;
-        write('releaseStatus',active?'Active flight · Company briefing':row.briefing.NotamsOmitted?'Review the full NOTAMs and accept this briefing in ACARS.':row.accepted_at?'Accepted in Connect. Check the desktop briefing window.':'Pair in Devices and keep the matching desktop briefing open while you review.');
+        write('releaseStatus',active?'Active flight · Company briefing':row.briefing.NotamsOmitted?'Review the full NOTAMs and accept this briefing in ACARS.':row.accepted_at?'Accepted in Connect. Check the desktop briefing window.':'Sign in to ACARS V2.0 with the same pilot ID and keep the matching desktop briefing open while you review.');
         $('consent').hidden=$('accept').hidden=!!active||!!row.accepted_at||!!row.briefing.NotamsOmitted;
         $('accept').disabled=!$('reviewed').checked;
     }catch(e){
@@ -312,7 +313,7 @@ $('accept').onclick=async()=>{
             write('releaseStatus','Accepted. ACARS may take up to 10 seconds to update.');
         }else{
             resetRelease();s.release=null;
-            write('releaseStatus','Pair in Devices and check the briefing is current. Refresh before accepting again.');
+            write('releaseStatus','Sign in to ACARS V2.0 with the same pilot ID and check the briefing is current. Refresh before accepting again.');
         }
     }catch{
         if(current===s)write('releaseStatus','Acceptance unconfirmed. Refresh to check or continue on desktop.');
@@ -322,3 +323,6 @@ $('accept').onclick=async()=>{
 
 
 
+
+function openResource85(){if(!current)return;const [tab,guide]=location.hash.split('?')[0].slice(11).split('/');if(location.hash.startsWith('#resources/')&&['Liveries','Documents','Guides','Management-team','Support'].includes(tab)){resourceDesk.choose(tab.replace('-',' '));view('resources');if(tab==='Guides'&&guide)resourceDesk.guide85(guide);}}
+addEventListener('hashchange',openResource85);

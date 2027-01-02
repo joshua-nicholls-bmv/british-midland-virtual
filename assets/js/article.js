@@ -33,7 +33,7 @@ try{
  const prose=el(article,'div','story-text');
  el(prose,'p','intro',a.summary);
  for(const paragraph of a.content){
- if(id===40 && /^<strong>[^<]+<\/strong>$/.test(paragraph)){
+ if((id===40||id===41) && /^<strong>[^<]+<\/strong>$/.test(paragraph)){
  const h=el(prose,'h2','',paragraph.slice(8,-9));h.style.cssText='margin:1.6em 0 .55em;font-size:1.3em;line-height:1.3';continue;
  }
  const p=el(prose,'p');p.innerHTML=paragraph;
@@ -41,6 +41,7 @@ try{
  const minutes=Math.max(1,Math.ceil(prose.textContent.trim().split(/\s+/).length/210));
  el(meta,'span','',minutes+' min read');
  const media=el(hero,'div','story-photo');const lead=photo(media,a);lead.fetchPriority='high';
+ if(id===41){lead.alt="Midland Connect BETA off-duty home";lead.style.objectFit="contain";media.style.background="#071c34"}
  if(id===40){lead.style.objectFit='contain';lead.style.objectPosition='center';lead.alt='British Midland Engineering — Keeping the fleet flying. A support jet above the clouds.';media.style.background='#001127'}
  const by=el(prose,'div','story-by');el(by,'strong','',a.author);
  link(by,'/news/','back-news','All news →');

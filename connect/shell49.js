@@ -16,7 +16,7 @@ const shell49=(()=>{
  const main=button(links,'',()=>{}),second=button(links,'',()=>{});
  const shortcut=home.querySelector('.shortcuts');
  banner.after(shortcut);
- const desk=el(home,'div','flight49');shortcut.after(desk);
+ const desk=el(home,'div','flight49');shortcut.after(desk);desk.after($('diversionBox'));
  const extra54=button(desk,'Briefing',()=>view('briefing'));
  button(desk,'Weather',()=>view('wx'));
  button(desk,'Checklists',()=>view('library'));
@@ -61,7 +61,7 @@ const shell49=(()=>{
   try{
    const rows=await (await api('/rest/v1/management_users?select=active&user_id=eq.'+encodeURIComponent(s.uid)+'&active=eq.true&limit=1',s.token)).json();
    if(current===s&&rows[0]?.active===true){session=s;management.hidden=false;s.manager53=true;if(location.hash.startsWith('#manage/'))route53(location.hash.slice(8))}
-  }catch{management.hidden=true}
+  else if(current===s&&location.hash.startsWith('#manage/')){management.hidden=true;write('source','Management access is required for this page.')} }catch{if(current===s)management.hidden=true}
  }
  function open(p){if(p!=='manage'&&session&&location.hash.startsWith('#manage/'))history.replaceState(null,'',location.pathname);
   mg.hidden=p!=='manage'||!session||session!==current;
@@ -71,12 +71,13 @@ const shell49=(()=>{
   }else management.removeAttribute('aria-current');
   if(p==='lounge'&&current)paint(current,state);rail.classList.remove('expanded');$('railMore').setAttribute('aria-expanded','false')
  }
- function reset(){crew53.reset();if(location.hash.startsWith('#manage/'))history.replaceState(null,'',location.pathname);key51='';time51=0;wx51.replaceChildren();status51.hidden=true;session=null;manual=null;state='rest';management.hidden=true;mg.hidden=true;control.clear();caption.textContent=title.textContent=info.textContent=''}
+ function reset(){$('diversionBox').hidden=true;$('diversionBox').open=false;crew53.reset();if(location.hash.startsWith('#manage/'))history.replaceState(null,'',location.pathname);key51='';time51=0;wx51.replaceChildren();status51.hidden=true;session=null;manual=null;state='rest';management.hidden=true;mg.hidden=true;control.clear();caption.textContent=title.textContent=info.textContent=''}
  function paint(s,next){
   if(!s||s!==current)return;
   state=next;
   const on=manual??(state==='air'||state==='prep');
   home.dataset.duty=on?'on':'off';
+  const diversion=$('diversionBox');diversion.hidden=!on||state!=='air'||!s.live;if(diversion.hidden)diversion.open=false;
   choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(manual===!!i)));
   auto.setAttribute('aria-pressed',String(manual===null));
   modeText.textContent=on?'Flight deck':'Crew home';

@@ -10,7 +10,7 @@ export function applicationAlert(a){
  const ecv=a.airline==='ECV';
  const users=ecv?['743747199883673630']:['1302378693901160579','563049560159813643'];
  return {channel:ecv?'1533120871412269127':'1526327360843026523',body:{
-  content:`🛫 **New ${ecv?'ECV':'British Midland'} pilot application**\n${users.map(id=>`<@${id}>`).join(' ')} — a new ${ecv?'European Cargo Virtual':'British Midland Virtual'} website application is ready for review.\n\n[Review applications](https://britishmidlandvirtual.co.uk/management/applications.html)`,
+  content:`🛫 **New ${ecv?'ECV':'British Midland'} pilot application**\n${users.map(id=>`<@${id}>`).join(' ')} — a new ${ecv?'European Cargo Virtual':'British Midland Virtual'} website application is ready for review.\n\n[Review applications](https://britishmidlandvirtual.co.uk/connect/#manage/applications)`,
   allowed_mentions:{parse:[],users},nonce:('a'+a.id.replaceAll('-','')).slice(0,25),enforce_nonce:true
  }};
 }

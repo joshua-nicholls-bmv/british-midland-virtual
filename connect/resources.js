@@ -36,7 +36,9 @@ const resourceDesk=(()=>{
  }
 
 
- function choose(name){close();tab=name;reset();render()}
+ let pendingGuide85;
+ function guide85(id){pendingGuide85=id;const item=items.find(i=>i.tab==="Guides"&&i.id===id&&i.source);if(item&&tab==="Guides"&&!$("resources").hidden){pendingGuide85=null;open(item)}}
+ function choose(name){pendingGuide85=null;close();tab=name;reset();render()}
  for(const name of ['Liveries','Documents','Guides','Management team','Support','Saved','Recent'])button($('rdTabs'),name,()=>choose(name));
  for(const [name,hint,page] of [['Download ACARS ↗','Latest Windows installer'],['Fleet liveries','Browse by aircraft','Liveries'],['SOPs & manuals','SOPs and checklists','Documents'],['Pilot guides','Setup and first flight','Guides']]){
   const root=$('quickResources'),a=page?button(root,'',()=>{choose(page);view('resources')}):link(root,'',installer);
@@ -80,7 +82,7 @@ const resourceDesk=(()=>{
   close();items=[];list.replaceChildren();status.textContent='Loading pilot resources…';
   const controller=request=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   try{
-   const response=await fetch('/connect/catalog53.html?v=53',{credentials:'omit',cache:'no-cache',signal:controller.signal});
+   const response=await fetch('/connect/catalog53.html?v=85',{credentials:'omit',cache:'no-cache',signal:controller.signal});
    if(!response.ok)throw Error();
    const html=await response.text();if(request!==controller)return;
    const template=document.createElement('template');template.innerHTML=html;
@@ -111,7 +113,7 @@ const resourceDesk=(()=>{
    }
    const old=type.value;type.replaceChildren(new Option('All aircraft',''));
    for(const g of [...new Set(rows.filter(i=>i.tab==='Liveries').map(i=>i.group))].sort())type.add(new Option(g,g));
-   type.value=old;items=rows;loaded=Date.now();render()
+   type.value=old;items=rows;loaded=Date.now();render();if(pendingGuide85)guide85(pendingGuide85)
   }catch{
    if(request===controller){status.textContent='The resource library is unavailable. ';button(status,'Retry',enter)}
   }finally{clearTimeout(timer);if(request===controller)request=null}
@@ -168,8 +170,8 @@ const resourceDesk=(()=>{
   }catch{if(ticket===serial){msg.textContent='Unable to open this document. Check your connection or sign in again.';button(content,'Retry',()=>open(i))}}
  }
  function clear(){
-  request?.abort();request=null;close();reset();items=[];pins=[];loaded=0;originButton=null;tab='Liveries';
+  pendingGuide85=null;request?.abort();request=null;close();reset();items=[];pins=[];loaded=0;originButton=null;tab='Liveries';
   list.replaceChildren();type.replaceChildren();status.replaceChildren()
  }
- return {catalogue:()=>items.slice(),enter,clear,choose,support:()=>{choose('Support');view('resources')}}
+ return {guide85,catalogue:()=>items.slice(),enter,clear,choose,support:()=>{choose('Support');view('resources')}}
 })();

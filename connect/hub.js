@@ -1,64 +1,7 @@
 'use strict';
 const checklists=[[{"name":"BEFORE START","items":["COCKPIT PREPARATION · COMPLETE","GEAR PINS AND COVERS · REMOVED","SIGNS · ON/ARMED OR AUTO","ADRIS · ALIGNED AND NAV","FUEL ONBOARD · KG CHECKED AND BALANCED","CREW SUPPLY · ON","T/O DATA · MCDU-PERF-T/O CHECKED","BARO/QNH · CHECKED AND SET PILOT/F.O","TRANSPONDER · SET SQUAWK CODE","WINDOWS AND DOORS · CLOSED AND ARMED","BEACON LIGHT · ON","THRUST LEVERS · IDLE","PARKING BRAKE · SET/ON","FIRE TEST · ENG 1, ENG 2 AND APU"]},{"name":"BEFORE PUSHBACK","items":["APU MASTER SWITCH · ON","APU START SWITCH ON · CONFIRM AVAILABLE","EXT POWER · DISCONNECT","APU BLEED · ON","PARKING BRAKE · OFF"]},{"name":"AFTER START","items":["APU MASTER SWITCH · OFF","ANTI ICE · AS REQUIRED","ECAM STATUS · CHECKED","PITCH TRIM · ECAM F/CTL SET","RUDDER TRIM · RESET/ZERO"]},{"name":"BEFORE TAXI","items":["TAXI LIGHT · ON","AUTOBRAKES · SET MAX","SPEEDBRAKES · ARMED","TO CONFIG · CHECKED/ECAM","PARKING BRAKE · OFF"]},{"name":"BEFORE TAKEOFF","items":["FLIGHT CONTROLS · CHECKED","FLIGHT INSTRUMENTS · CHECKED","TAKEOFF BRIEFING · CONFIRMED","FLAPS · CONFIRMED","FMA/TAKEOFF DATA (PFD) · READ AND CHECKED","TRANSPONDER/TCAS · SET TO TARA","WEATHER RADAR/PWS · ON","ECAM MEMO/T.O CONFIG · TAKEOFF NO BLUE","CABIN · SECURED","LANDING LIGHTS/STROBE LIGHTS · ON","PACKS · AS REQUIRED"]},{"name":"AFTER TAKEOFF","items":["LANDING GEAR · POSITIVE RATEUP","FLAPS · SPEEDCHECK - RETRACT","PACKS · ON","BARO/QNH · STANDARD AT TRANSTION ALTITUDE","LANDING LIGHTS · OFF AFTER FL100"]},{"name":"BEFORE DESCENT","items":["ATIS/WEATHER · AQUIRED","APPROACH DATA · MCDU/PERF/APPROACH - ENTERED","APPROACH BRIEFING · CONFIRMED"]},{"name":"DESCENT","items":["BARO/QNH · LOCAL AT TRANSTION ALTITUDE","LANDING LIGHTS · ON AT FL100"]},{"name":"APPROACH","items":["ECAM STATUS · CHECKED","SEAT BELT SIGNS · ON","BARO/QNH · CHECKED AN SET PILOT AND F.O","MDA/DH · SET/CHECKED","ENG MODE SELECT · AS REQUIRED"]},{"name":"LANDING","items":["CABIN · SECURED","AUTO THROTTLE · SPEED/OFF","GO AROUND ALTITUDE · FT - ENTERED INTO FCU","ECAM MEMO · LDG NO BLUE"]},{"name":"AFTER LANDING","items":["SPOILERS · DOWN","FLAPS · UP","LANDING/STROBE LIGHTS · OFF","TAXI LIGHTS · ON","APU MASTER SWITCH · ON","APU START SWITCH · CONFIRM AVAILABLE"]},{"name":"PARKING","items":["PARKING BRAKE/CHOCKS · ON AND SET","GPU · CONNECTED","EXT POWER · ON","APU/ APU BLEED · AS REQUIRED","TAXI LIGHTS · OFF","EXTERNAL LIGHTS · AS REQUIRED","Y ELEC PUMP · OFF","ENGINES · SHUTDOWN","TRANSPONDER · STANDBY/SET TO 2000","WEATHER RADAR/PWS · OFF","SEATBELT SIGNS · OFF"]},{"name":"SECURING","items":["ADRIS · OFF","CREW SUPPLY OXYGEN · OFF","APU BLEED · OFF","FUEL PUMPS · OFF","EMERGENGY EXIT LT · OFF","APU AND BAT · OFF"]}],[{"name":"BEFORE START","items":["COCKPIT PREPERATION · COMPLETE","GEAR PINS AND COVERS · REMOVED","IRS · NAV AND ALIGNED","SIGNS · ON/ARMED OR AUTO","MFD'S · ON","L/G SELECTOR · DOWN","WINDOW/PROBE HEAT · ON","FUEL ONBOARD · CHECKED AND BALANCED","T/O DATA · FMS-T/O CHECKED","BARO/QNH · CHECKED AND SET PILOT/F.O","TRANSPONDER · SET SQUAWK CODE","WINDOWS AND DOORS · CLOSED AND ARMED","BEACON LIGHT · ON","THRUST LEVERS · IDLE","PARKING BRAKE · SET/ON","FIRE TEST · ENG 1, ENG 2 AND APU"]},{"name":"BEFORE PUSHBACK","items":["APU MASTER SWITCH · ON","FLIGHT CONTROL LOCK · OFF","EXT POWER · DISCONNECT","PARKING BRAKE · OFF"]},{"name":"AFTER START","items":["APU MASTER SWITCH · AS REQUIRED","ANTI ICE · AS REQUIRED","ALERT LIGHTS · OUT","PITCH TRIM · F/CTL SET"]},{"name":"BEFORE TAXI","items":["TAXI LIGHT · ON","AUTOBRAKES · SET RTO","LIFT DUMPERS · ARMED","TO CONFIG · CHECKED","PARKING BRAKE · OFF"]},{"name":"BEFORE TAKEOFF","items":["FLIGHT CONTROLS · CHECKED","FLIGHT INSTRUMENTS · CHECKED","TAKEOFF BRIEFING · CONFIRMED","FLAPS · CONFIRMED","FMS/TAKEOFF DATA · READ AND CHECKED","TRANSPONDER/TCAS · SET TO TARA","WEATHER RADAR · ON","CABIN · SECURED","LANDING LIGHTS/STROBE LIGHTS · ON"]},{"name":"AFTER TAKEOFF","items":["LANDING GEAR · UP","FLAPS · SPEEDCHECK - RETRACT","BARO/QNH · STANDARD AT TRANSTION ALTITUDE","LANDING LIGHTS · OFF AT FL100"]},{"name":"BEFORE DESCENT","items":["ILS NAV AND COURSE · SET/ENTERED","ATIS/WEATHER · AQUIRED","APPROACH DATA · FMS/APPROACH - ENTERED","APPROACH BREIFING · CONFIRMED"]},{"name":"DESCENT","items":["BARO/QNH · LOCAL AT TRANSTION ALTITUDE","LANDING LIGHTS · ON AT FL100","LANDING · ALTITUDE SET"]},{"name":"APPROACH","items":["APPROACH SETTINGS · CHECKED","SEAT BELT SIGNS · ON","BARO/QNH · SET","MDA/DH · SET BOTH PILOT/F.O"]},{"name":"LANDING","items":["CABIN · SECURED","FLAPS · SET","GEAR · DOWN","MISSED APPROACH ALTITUDE · SET","LIFT DUMPERS · ARMED","AUTOBRAKES · ARMED"]},{"name":"AFTER LANDING","items":["FLIGHT CONTROLS · LOCKED","FLAPS · UP","LANDING/STROBE LIGHTS · OFF","TAXI LIGHTS · ON","APU MASTER SWITCH · ON","WEATHER RADAR · OFF"]},{"name":"PARKING","items":["PARKING BRAKE/CHECKS · ON AND SET","GPU · CONNECTED","EXT POWER · ON","APU · OFF","TAXI LIGHTS · OFF","EXTERNAL LIGHTS · AS REQUIRED","FUEL LEVERS · OFF","TRANSPONDER · STANDBY","WEATHER RADAR/PWS · OFF","SEATBELT SIGNS · OFF"]}]];
 const hub=(()=>{
-    const key=s=>'mc.device.'+s.uid;
     let storageKey='',data={},manual=false,generation=0;
-    function local(s){try{return localStorage.getItem(key(s))}catch{return null}}
-    async function resume(s){
-        const token=local(s);
-        if(!token)return;
-        try{
-            const r=await link(s,'remember',token);
-            if(s===current)write('pairStatus',r.state==='paired'?'Remembered device connected.':'Pair again to connect this browser.');
-        }catch{}
-    }
-    async function pair(s){
-        const capabilities=await link(s,'devices');
-        if(!Array.isArray(capabilities.devices)){
-            const legacy=await link(s,'pair',$('pairCode').value.trim().toUpperCase());
-            return legacy.state==='paired'?'temporary':legacy.state;
-        }
-        const token=local(s)||Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
-        const name=$('deviceName').value.trim()||(/Android|Mobile|iPad/i.test(navigator.userAgent)?'Phone or tablet':'Desktop browser');
-        const result=await link(s,'pair',token+':'+$('pairCode').value.trim()+':'+name);
-        if(result.state==='paired'&&s===current){
-            try{localStorage.setItem(key(s),token);}catch{throw Error('Paired for this session. Browser storage is unavailable.');}
-        }
-        return result.state;
-    }
-    async function list(){
-        const s=current,id=++generation;
-        if(!s)return;
-        try{
-            const {devices}=await link(s,'devices');
-            if(id!==generation||s!==current)return;
-            write('deviceList',!devices?'Device list unavailable. Refresh devices or reconnect to ACARS.':devices.length?'':'No devices paired.');
-            for(const d of devices||[]){
-                const box=add('deviceList','div','');box.className='row';
-                const name=document.createElement('input');name.maxLength=40;name.value=d.label;name.setAttribute('aria-label','Device name');
-                box.append(name);
-                if(d.here)box.append('This device');
-                for(const action of ['rename','forget']){
-                    const b=document.createElement('button');box.append(b);
-                    b.textContent=action==='rename'?'Save name':'Unpair';
-                    b.onclick=async()=>{
-                        if(action==='forget'&&!confirm('Unpair '+d.label+' and revoke control?'))return;
-                        if(action==='rename'&&!name.value.trim()){name.focus();return;}
-                        b.disabled=true;
-                        try{
-                            const res=await link(s,action,name.value,d.id);
-                            if(current!==s)return;
-                            if(!res.removed&&!res.renamed)throw Error();
-                            if(res.removed&&d.here)localStorage.removeItem(key(s));
-                            write('pairStatus',res.removed?'Device unpaired.':'Device renamed.');list();
-                        }catch{if(current===s)write('pairStatus','Device update unconfirmed. Refresh the list.');}
-                        finally{b.disabled=false;}
-                    };
-                }
-            }
-        }catch{if(current===s)write('deviceList','Device list unavailable.');}
-    }
-    $('listDevices').onclick=list;
     const fields=['Clearance / readback','Taxi instructions','Departure clearance','ATIS','General notes'];
     for(const label of fields){
         const row=add('padFields','label',label),area=document.createElement('textarea');
@@ -162,10 +105,10 @@ const hub=(()=>{
     function clear(){
         $('mgmtForm').querySelector('button').disabled=false;$('mgmtText').readOnly=false;generation++;storageKey='';data={};manual=false;
         $('scratch').close();mode(true);write('dlCount','0 / 800');write('dlFlight','');write('dlUnread','');
-        for(const a of document.querySelectorAll('#padFields textarea,#mgmtText,#squawk,#deviceName'))a.value='';
-        for(const id of ['deviceList','checks','checkStatus','delivery','notesState'])write(id,'');
+        for(const a of document.querySelectorAll('#padFields textarea,#mgmtText,#squawk'))a.value='';
+        for(const id of ['checks','checkStatus','delivery','notesState'])write(id,'');
         $('checkType').value='';
     }
-    return {sync,list,resume,pair,brief,clear,enter(page){if(page==='devices')list();if(page==='library')sync();}};
+    return {sync,brief,clear,enter(page){if(page==='library')sync();}};
 })();
 
